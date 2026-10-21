@@ -17,3 +17,9 @@
 - DNS survey (alpha=1, gamma=2): Re=400 decays (16x32x16). Re=600 and Re=1000 at 24x48x24 sustain 3D activity
   (E3d ~ 2e-3..7e-3) for 300 time units.
 PID 674
+- Homotopy run3 (alpha=1, gamma=2, Re=400, 16x32x16, time-stepper eigs in |kx|=alpha sector): the 2D streaky state
+  first loses stability OSCILLATORILY (complex pair, Re>0 from eps~0.0008). A REAL eigenvalue rose to a maximum of
+  -0.0053 at eps=0.0075 (near miss), then fell and merged into a complex pair at eps~0.009. No steady bifurcation up
+  to eps=0.0105; run stopped by PID 674 (kill), log kept (homotopy_a1g2Re400_run3.out).
+  Decision: repeat at Re=600 (DNS sustains 3D activity there), same box.
+PID 996

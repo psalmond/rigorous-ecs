@@ -1,0 +1,1 @@
+=== homotopy alpha=1.0 gamma=2.0 Re=600.0 grid 16x32x16  start Wed Oct 21 09:46:58 2026
