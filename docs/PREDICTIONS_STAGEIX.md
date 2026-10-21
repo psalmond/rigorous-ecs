@@ -21,3 +21,13 @@ Registered 2026-10-21, **before any run**. The hash of this file goes into `logs
 ## Amendments
 
 (Any change to a prediction is appended here with its date and reason, before the run it affects.)
+
+### Amendment 1 (2026-10-21, session 25): refinement predictions for the IX-1 equilibrium
+
+Added, not changed. Registered while ls_switch.py is continuing the 3D branch; the last point seen before registration is noted in the registration log. No refinement run had started.
+
+- **R1 (branch topology; weak, ~60 %).** The subcritical 3D branch from the pitchfork at ε_c* = 0.00361906 (α = 0.5, γ = 2, Re = 600) reaches ε = 0 with ε monotonically decreasing (no fold) at 32×64×24, a = 0.6.
+- **R2 (wall-normal resolution).** The ε = 0 state, interpolated Ny 64 → 96 and re-converged, changes E′ and D/D_lam by ≤ 1e−6 relative and E3d by ≤ 1e−5 relative. Newton needs ≤ 4 iterations.
+- **R3 (spanwise and streamwise resolution).** Nz 24 → 32 and Nx 32 → 48, separately: E′ and D/D_lam change by ≤ 1e−5 and E3d by ≤ 1e−4 (looser, because the dealiasing cutoffs are only 7 and 10 modes).
+- **R4.** W4 applies unchanged: once found and refined, the ε = 0 state has exactly 1 unstable eigenvalue in the symmetric subspace.
+- **Failure handling.** If R2 or R3 fails, the state is reported as unresolved and the grid is increased (rented machine if needed). No claim is made from a failed refinement.

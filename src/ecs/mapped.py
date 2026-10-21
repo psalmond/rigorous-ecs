@@ -282,3 +282,29 @@ def from_uniform(Wu, uh_uniform, Wm):
     for c in range(3):
         out[c][np.ix_(jx, np.arange(Wm.Ny), jz)] = hy[c][np.ix_(ix, np.arange(Wm.Ny), iz)] * sc
     return Wm.project(out)
+
+
+def refine_mapped(Wa, ha, Wb):
+    """Spectrally interpolate a hybrid state of WaleffeMapped Wa onto Wb (same map parameter a).
+    s: point values on a uniform periodic s-grid (period 4) -> Fourier zero-padding/truncation in s
+    (the Nyquist mode is dropped); x, z: copy the dealiased Fourier modes.  Exact for band-limited
+    data; the result is re-projected on Wb."""
+    assert abs(Wa.a - Wb.a) < 1e-14, "map parameter must agree"
+    Na, Nb = Wa.Ny, Wb.Ny
+    hs = sf.fft(ha, axis=2)
+    ms_a = np.rint(sf.fftfreq(Na) * Na).astype(int)
+    keep = np.abs(ms_a) < min(Na, Nb) / 2
+    hsb = np.zeros(ha.shape[:2] + (Nb,) + ha.shape[3:], complex)
+    hsb[:, :, ms_a[keep] % Nb, :] = hs[:, :, keep, :] * (Nb / Na)
+    hy = sf.ifft(hsb, axis=2)
+    out = np.zeros((3, Wb.Nx, Wb.Ny, Wb.Nz), complex)
+    def idx(N, M):
+        m = np.rint(sf.fftfreq(N) * N).astype(int)
+        k = np.abs(m) < min(N, M) / 3
+        return np.where(k)[0], m[k] % M
+    ix, jx = idx(Wa.Nx, Wb.Nx)
+    iz, jz = idx(Wa.Nz, Wb.Nz)
+    sc = (Wb.Nx * Wb.Nz) / (Wa.Nx * Wa.Nz)
+    for c in range(3):
+        out[c][np.ix_(jx, np.arange(Wb.Ny), jz)] = hy[c][np.ix_(ix, np.arange(Wb.Ny), iz)] * sc
+    return Wb.project(out)
