@@ -22,3 +22,5 @@
 2026-10-21T20:07:27Z PID 9089 : python3 scripts/refine_eq.py 0.5 2.0 600 0.6 32 96 24 32 96 32 results/refine_EQ_a05g2Re600_Ny96/xB.npy 0.0 EQ_a05g2Re600_ref_32x96x32
 2026-10-21T20:07:28Z PID 9097 : python3 scripts/eig_count.py 0.5 2.0 600 0.6 32 64 32 results/refine_EQ_a05g2Re600_Nz32/xB.npy 12 4.0 0.02 EQ_32x64x32
 2026-10-21T21:33:31Z STOP 9089
+2026-10-21T22:05:01Z STOP 9097
+2026-10-21T22:05:17Z PID 9999 : python3 scripts/eig_count.py 0.5 2.0 600 0.6 32 64 32 results/refine_EQ_a05g2Re600_Nz32/xB.npy 10 4.0 0.04 EQ_32x64x32

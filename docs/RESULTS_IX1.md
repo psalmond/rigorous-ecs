@@ -81,7 +81,16 @@ The −0.00708 and −0.01120 entries are ε-independent viscous modes, −(α²
 | z-spectrum | 1.2e−2 → 1.3e−6 at the cutoff (marginal) |
 | s-spectrum | 0.3 → ~1e−7 at Nyquist |
 
-**Status.** Not claimed until R2/R3 refinements pass. The z-direction is the weakest and is refined first.
+**Refinement (amendments 2–4).** The state persists in every direction.
+- x: Nx = 32 changes the invariants by < 1e−9.
+- y: Ny = 64 → 1e−4; Ny = 96 → 5e−10.
+- z: Nz = 24 → 8e−5; Nz = 32 → 1.5e−6; Nz = 40 → about 1e−8.
+
+R2 and R3 failed as registered (optimistic tolerances); R2b, R3b and R3-x passed. Lift-up amplifies truncation errors into the invariants by roughly 10³–10⁴.
+
+**Unstable directions (W4, amendment 5).** There are 5 in the symmetric subspace (2 pairs and 1 real): +0.0633 ± 0.368i, +0.0348, +0.0132 ± 1.155i. Not the edge state; W4 FAIL.
+
+**Status.** A numerically resolved equilibrium of unforced Waleffe flow at Re = 600 (α = 0.5, γ = 2). Evidence grade; no rigorous claim.
 
 ## Predictions
 

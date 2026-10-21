@@ -1,0 +1,16 @@
+=== eig count 32x64x32 a=0.6 Re=600.0 k=10 T=4.0 dt=0.04  Wed Oct 21 22:05:16 2026
+state check: |rhs|/|u| = 4.44e-13
+Arnoldi done in 5757s
+   lambda = +0.063336 +0.367589i   residual 8.0e-15
+   lambda = +0.063336 -0.367589i   residual 8.0e-15
+   lambda = +0.034835 +0.000000i   residual 4.0e-15
+   lambda = +0.013180 -1.154981i   residual 4.5e-15
+   lambda = +0.013180 +1.154981i   residual 4.5e-15
+   lambda = -0.004465 +0.001464i   residual 4.2e-15
+   lambda = -0.004465 -0.001464i   residual 4.2e-15
+   lambda = -0.021523 +0.018060i   residual 1.8e-14
+   lambda = -0.021523 -0.018060i   residual 1.8e-14
+   lambda = -0.028589 +0.000000i   residual 6.7e-10
+number of eigenvalues with Re > 0 among the 10 computed: 5  (complex pairs count 2)
+   smallest computed |mu| = exp(T*min Re) = 0.8919 (must be < 1 for the count to be complete)
+=== end Wed Oct 21 23:41:13 2026

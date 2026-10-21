@@ -53,3 +53,15 @@ Added, not changed. Registered while ls_switch.py is continuing the 3D branch; t
 - **R2b.** For Ny 96 → 128 the relative changes were E′ 5.20e−10, D 3.46e−10 and E3d 2.33e−10. **PASS** (≤ 2e−6).
 - **R3-x.** For Nx 32 → 48 (from 32×64×32) the relative changes were E′ 7.67e−10, D 5.08e−10 and E3d 3.45e−10. **PASS** (≤ 1e−5 / 1e−4).
 - **Summary.** The ε = 0 state persists under refinement in every direction. Resolution requirements: Nx ≥ 32, Ny ≥ 96 (a = 0.6), Nz ≥ 32 (≥ 40 for 1e−8).
+
+### Amendment 5 (2026-10-22, session 25): W4 scored
+
+- **W4 outcome.** For the ε = 0 equilibrium (32×64×32; time-stepper Arnoldi, T = 4, dt = 0.04, 10 eigenvalues, all residuals ≤ 7e−10), the rightmost eigenvalues in the symmetric subspace are:
+  - +0.063336 ± 0.367589i;
+  - +0.034835;
+  - +0.013180 ± 1.154981i;
+  - −0.004465 ± 0.001464i; −0.021523 ± 0.018060i; −0.028589.
+- **5 unstable** (2 complex pairs and 1 real). **FAIL** (predicted exactly 1).
+- The count is complete: every eigenvalue with |e^{λT}| > 0.892 was computed.
+- This state is not the edge state. Its two leading pairs resemble the 2D streak instabilities it bifurcated from (the 2D base had +0.070 ± 0.29i).
+- W4 as worded refers to "the lower branch". That branch has not yet been identified; this state may lie on a different family.
