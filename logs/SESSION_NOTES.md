@@ -166,3 +166,8 @@ PID 5145
 - Near eps ~ 0 GMRES degraded: the last arclength corrector iterations hit 800 its, and Newton at eps = 0 needed 202, then 800 (rel res 3e-4). The streak preconditioner ignores wave-mean coupling, which grows with E3d.
 - Newton at eps = 0 inside ls_switch: |G| 7.5e-5, 7.1e-5, 7.6e-7, 2.3e-10, 1.6e-10. It then crept at the round-off floor (GMRES rel res 0.69 at 800 its, because newton_fixed had no forcing term). Stopped (PID 7341). The final iterate was not saved, a design flaw now fixed: newton_fixed gains forcing=, stall=, and save= is used.
 - Re-polishing from x3d_last (eps = -0.0000995) with scripts/polish_eq.py (log logs/polish_EQ_a05g2Re600_32x64x24.out).
+- Refinement Nz 24 -> 32 (logs/refine_EQ_Nz32.out). The same state persists (Newton 2 its, |G| 8e-13). Relative changes: E' 7.8e-5, D 5.2e-5, E3d 3.0e-5. **R3 FAIL** for E' and D (predicted <= 1e-5). Scored in amendment 2 before further runs; R3b registered.
+- Nz 32 -> 40 run (PID 8534) stopped and logged as aborted (logs/refine_EQ_Nz40_aborted.out). The interpolated residual (7.3e-5) was as large as for 24 -> 32. Diagnosis: refine_mapped dropped the s-Nyquist mode (4e-6 of the state), so it was not an identity even on the same grid (residual 7.25e-5 for A -> A).
+  - Impact: only the Newton initial guess. The invariants come from states converged on each grid, so the R3 score stands.
+  - Fix: exact copy when Ny is unchanged; coarse Nyquist split +-1/2 when upsampling. Interpolation residuals are now 1e-12 (identity), 4.8e-7 (Nz 32 -> 40) and 1.1e-6 (Ny 64 -> 96).
+- Note: the s-spectrum shows a slight uptick at the s-Nyquist mode (9.2e-8 -> 1.9e-7). s is not dealiased (dealias_s=False). To be watched in R2.

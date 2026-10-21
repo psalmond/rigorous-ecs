@@ -291,12 +291,19 @@ def refine_mapped(Wa, ha, Wb):
     data; the result is re-projected on Wb."""
     assert abs(Wa.a - Wb.a) < 1e-14, "map parameter must agree"
     Na, Nb = Wa.Ny, Wb.Ny
-    hs = sf.fft(ha, axis=2)
-    ms_a = np.rint(sf.fftfreq(Na) * Na).astype(int)
-    keep = np.abs(ms_a) < min(Na, Nb) / 2
-    hsb = np.zeros(ha.shape[:2] + (Nb,) + ha.shape[3:], complex)
-    hsb[:, :, ms_a[keep] % Nb, :] = hs[:, :, keep, :] * (Nb / Na)
-    hy = sf.ifft(hsb, axis=2)
+    if Na == Nb:
+        hy = ha.copy()
+    else:
+        hs = sf.fft(ha, axis=2)
+        ms_a = np.rint(sf.fftfreq(Na) * Na).astype(int)
+        keep = np.abs(ms_a) < min(Na, Nb) / 2
+        hsb = np.zeros(ha.shape[:2] + (Nb,) + ha.shape[3:], complex)
+        hsb[:, :, ms_a[keep] % Nb, :] = hs[:, :, keep, :] * (Nb / Na)
+        if Nb > Na:  # coarse Nyquist mode = cos: split equally between +-Na/2 on the fine grid
+            ny = Na // 2
+            hsb[:, :, ny, :] += 0.5 * hs[:, :, ny, :] * (Nb / Na)
+            hsb[:, :, Nb - ny, :] += 0.5 * hs[:, :, ny, :] * (Nb / Na)
+        hy = sf.ifft(hsb, axis=2)
     out = np.zeros((3, Wb.Nx, Wb.Ny, Wb.Nz), complex)
     def idx(N, M):
         m = np.rint(sf.fftfreq(N) * N).astype(int)

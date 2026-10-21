@@ -1,0 +1,4 @@
+=== refine (32, 64, 32) -> (32, 64, 40)  alpha=0.5 gamma=2.0 Re=600.0 a=0.6 eps=0.0  Wed Oct 21 19:43:13 2026
+grid A: |G|=8.15e-13  E'=1.7633729204e-01 E3d=2.5815532377e-04 D/Dlam=0.5279223408
+interpolated to B: |G_B|=7.25e-05
+    newton p=0 it=0 |G|=7.254e-05
