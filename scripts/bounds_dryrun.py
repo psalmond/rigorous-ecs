@@ -32,9 +32,9 @@ uh = W.project(W.from_vec(np.load(path)))
 F = 3
 Wf = Waleffe(W.Lx, W.Lz, F * Nx, F * Ny, F * Nz, Re, syms=())
 uhf = np.zeros((3, F * Nx, F * Ny, F * Nz), complex)
-ix = np.fft.fftfreq(Nx) * Nx
-iy = np.fft.fftfreq(Ny) * Ny
-iz = np.fft.fftfreq(Nz) * Nz
+ix = np.rint(np.fft.fftfreq(Nx) * Nx)
+iy = np.rint(np.fft.fftfreq(Ny) * Ny)
+iz = np.rint(np.fft.fftfreq(Nz) * Nz)
 I = (ix.astype(int) % (F * Nx))[:, None, None]
 J = (iy.astype(int) % (F * Ny))[None, :, None]
 Kk = (iz.astype(int) % (F * Nz))[None, None, :]

@@ -91,19 +91,29 @@ phi = W.to_vec(phi_h)
 np.save(os.path.join(out, "phi.npy"), phi)
 json.dump(dict(eps_c=ec, lam_c=lc), open(os.path.join(out, "bifpoint.json"), "w"))
 P(f"bifurcation point eps_c={ec!r}, critical eigenvalue {lc:+.3e}; |phi|_x-mean = {np.abs(W.from_vec(phi)[:, 0]).max():.1e} (should be ~0)")
-# The streak preconditioner is exact at the 2D base and hence near-singular along the critical mode:
-# deflate it (rank-one Sherman-Morrison, see continuation.PrecondCache._deflated).
-pcache.deflate = phi
-pcache.Minv = None
 # ---- 2/3. arclength along (phi, 0)
 n = xc.size
 tx = phi/np.linalg.norm(phi); tp = 0.0
 x, q = xc, ec/EPS_SCALE
-ds = 0.01
+ds = float(os.environ.get("KELLER_DS", "0.01"))
+# Keller second-order predictor.  G is quadratic in x, so
+#   G(x_c + d phi) = d J phi + (1/2) D2G[d phi, d phi]   (G(x_c) = 0).
+# The quadratic term lives in the kx = 0, +-2 alpha harmonics, where the streak preconditioner is the
+# EXACT Jacobian at the 2D base and is nonsingular; so w2 = -M^-1 (non-alpha part) is exact.
+Mx0 = pcache.get(xc, q)
+amask = np.isclose(np.abs(W.KX), alpha)
+def keller_pred(ds):
+    x0 = xc + ds*np.sqrt(n)*tx
+    r0 = G(x0, q)
+    hr = W.from_vec(r0); hr[:, amask] = 0
+    xp = x0 - Mx0(W.to_vec(hr))
+    P(f"Keller predictor ds={ds:.4g}: |G| first-order {ct.rms(r0):.3e} -> second-order {ct.rms(G(xp, q)):.3e}")
+    return xp
 hit = None
 pts = []
 for step in range(400):
-    xn, qn, ok, its = ct.arclength(G, J, Gp, x, q, tx, tp, ds, pcache=pcache, log=P)
+    xp_kw = dict(x_pred=keller_pred(ds), p_pred=q) if not pts else {}
+    xn, qn, ok, its = ct.arclength(G, J, Gp, x, q, tx, tp, ds, pcache=pcache, log=P, coarse=True, **xp_kw)
     if not ok:
         ds *= 0.5; P(f"  step {step}: corrector failed; ds -> {ds:.3g}")
         if ds < 1e-4: hit = "ds too small"; break
@@ -126,9 +136,9 @@ if hit == "cross":
     h = W.project(W.from_vec(xe)); E, E3 = diag(xe)
     rel = W.norm(W.rhs(h))/W.norm(h); Dr = W.dissipation(h)/Re/(np.pi**2/4/Re)
     n_all = Nx*Ny*Nz
-    Cs = np.abs(sf.fft(h, axis=2)).max(axis=(0, 1, 3))/n_all; ms = np.abs(sf.fftfreq(Ny)*Ny).astype(int)
-    az = np.abs(h).max(axis=(0, 1, 2))/n_all; mz = np.abs(sf.fftfreq(Nz)*Nz).astype(int)
-    ax = np.abs(h).max(axis=(0, 2, 3))/n_all; mx = np.abs(sf.fftfreq(Nx)*Nx).astype(int)
+    Cs = np.abs(sf.fft(h, axis=2)).max(axis=(0, 1, 3))/n_all; ms = np.rint(np.abs(sf.fftfreq(Ny)*Ny)).astype(int)
+    az = np.abs(h).max(axis=(0, 1, 2))/n_all; mz = np.rint(np.abs(sf.fftfreq(Nz)*Nz)).astype(int)
+    ax = np.abs(h).max(axis=(0, 2, 3))/n_all; mx = np.rint(np.abs(sf.fftfreq(Nx)*Nx)).astype(int)
     P(f"EQUILIBRIUM eps=0: converged={ok} |R|/|u|={rel:.2e} E'={E:.8e} E3d={E3:.8e} D/Dlam={Dr:.8f}")
     P("   s-spectrum: " + " ".join(f"{Cs[ms == m].max():.1e}" for m in range(Ny//2)))
     P("   z-spectrum: " + " ".join(f"{az[mz == m].max():.1e}" for m in range(int(Nz/3)+1)))

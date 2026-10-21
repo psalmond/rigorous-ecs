@@ -273,7 +273,7 @@ def from_uniform(Wu, uh_uniform, Wm):
     hy = np.einsum("jk,cxkz->cxjz", E, uh_uniform[:, :, keep, :])
     out = np.zeros((3, Wm.Nx, Wm.Ny, Wm.Nz), complex)
     def idx(N, M):
-        m = (sf.fftfreq(N) * N).astype(int)
+        m = np.rint(sf.fftfreq(N) * N).astype(int)
         k = np.abs(m) < N / 3
         return np.where(k)[0], m[k] % M
     ix, jx = idx(Wu.Nx, Wm.Nx)

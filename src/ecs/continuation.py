@@ -108,12 +108,20 @@ def tangent(J, Gp, x, p, prev=None, rtol=1e-9, restart=800, maxiter=1, pcache=No
     return tx, tp
 
 
-def arclength(G, J, Gp, x, p, tx, tp, ds, tol=1e-10, maxit=12, rtol=1e-8, restart=800, maxiter=1, log=print, pcache=None):
-    """Predictor (along tangent) + Newton corrector on the bordered system.
-    Tangent (tx, tp) is a unit vector in the scaled norm (x/sqrt(n), p)."""
+def arclength(G, J, Gp, x, p, tx, tp, ds, tol=1e-10, maxit=12, rtol=1e-8, restart=800, maxiter=1, log=print, pcache=None,
+              x_pred=None, p_pred=None, coarse=False):
+    """Predictor (along tangent, or a supplied higher-order predictor x_pred/p_pred) + Newton corrector
+    on the bordered system; the constraint plane passes through the predictor with normal (tx, tp).
+    Tangent (tx, tp) is a unit vector in the scaled norm (x/sqrt(n), p).
+
+    coarse=True: two-level (Nicolaides) deflation of the near-kernel k = (-M^-1 gp, 1) of the bordered
+    system.  At a symmetry-breaking pitchfork with tangent ~ (phi, 0), k (the direction along the
+    symmetric branch) is an O(delta) near-null vector of the bordered Jacobian, and the preconditioned
+    GMRES drifts along it.  We solve  (I - Pi) A P y = (I - Pi) b,  Pi = c c^T/|c|^2, c = A k, and set
+    z = P y + beta k with beta = c^T (b - A P y)/|c|^2, so that  b - A z = (I - Pi)(b - A P y)."""
     n = x.size
-    xp_ = x + ds * tx * np.sqrt(n)
-    pp_ = p + ds * tp
+    xp_ = x + ds * tx * np.sqrt(n) if x_pred is None else x_pred.copy()
+    pp_ = p + ds * tp if p_pred is None else p_pred
     xc, pc = xp_.copy(), pp_
     for it in range(maxit):
         g = G(xc, pc)
@@ -150,9 +158,27 @@ def arclength(G, J, Gp, x, p, tx, tp, ds, tol=1e-10, maxit=12, rtol=1e-8, restar
                 def Minv(z, Mx=Mx):
                     return np.concatenate([Mx(z[:n]), z[n:]])
                 kind = "diag"
-        dz, info, its = _solve(A, -np.concatenate([g, [arc]]), n + 1, rtol, restart, maxiter, Minv)
-        log(f"      arclength corr it={it} |G|={gn:.2e} arc={arc:+.1e} gmres its={its} info={info}"
-            + ("" if pcache is None else f" ({kind})"))
+        b = -np.concatenate([g, [arc]])
+        if coarse and Minv is not None:
+            kvec = np.concatenate([-Mx(gp), [1.0]])
+            c = A @ kvec
+            cc = np.dot(c, c)
+
+            def Bop(v):
+                w = A @ Minv(v)
+                return w - c * (np.dot(c, w) / cc)
+            Bl = LinearOperator((n + 1, n + 1), matvec=Bop, dtype=float)
+            y, info, its = _solve(Bl, b - c * (np.dot(c, b) / cc), n + 1, rtol, restart, maxiter, None)
+            Py = Minv(y)
+            r = b - A @ Py
+            beta = np.dot(c, r) / cc
+            dz = Py + beta * kvec
+            kind += f"+coarse beta={beta:+.2e} |Ak|/|k|={np.sqrt(cc)/np.linalg.norm(kvec):.1e}"
+        else:
+            dz, info, its = _solve(A, b, n + 1, rtol, restart, maxiter, Minv)
+        lres = np.linalg.norm(A @ dz - b) / np.linalg.norm(b)
+        log(f"      arclength corr it={it} p={pc:.7f} |G|={gn:.2e} arc={arc:+.1e} gmres its={its} info={info} "
+            f"true rel res={lres:.1e}" + ("" if pcache is None else f" ({kind})"))
         if pcache is not None:
             pcache.last_its = its
         xc = xc + dz[:n]

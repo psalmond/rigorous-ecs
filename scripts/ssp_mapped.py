@@ -51,11 +51,11 @@ def diag(x):
 def tails(x):
     h = W.project(W.from_vec(x)); n = Nx*Ny*Nz
     Cs = np.abs(sf.fft(h, axis=2)).max(axis=(0, 1, 3))/n
-    ms = np.abs(sf.fftfreq(Ny)*Ny).astype(int)
+    ms = np.rint(np.abs(sf.fftfreq(Ny)*Ny)).astype(int)
     ts = [Cs[ms == m].max() for m in range(Ny//2)]
-    az = np.abs(h).max(axis=(0, 1, 2))/n; mz = np.abs(sf.fftfreq(Nz)*Nz).astype(int)
+    az = np.abs(h).max(axis=(0, 1, 2))/n; mz = np.rint(np.abs(sf.fftfreq(Nz)*Nz)).astype(int)
     tz = [az[mz == m].max() for m in range(int(Nz/3)+1)]
-    ax = np.abs(h).max(axis=(0, 2, 3))/n; mxx = np.abs(sf.fftfreq(Nx)*Nx).astype(int)
+    ax = np.abs(h).max(axis=(0, 2, 3))/n; mxx = np.rint(np.abs(sf.fftfreq(Nx)*Nx)).astype(int)
     tx = [ax[mxx == m].max() for m in range(int(Nx/3)+1)]
     return ts, tz, tx
 

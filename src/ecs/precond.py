@@ -38,8 +38,8 @@ class StreakPreconditioner:
         t0 = time.time()
         self.W = W
         Nx, Ny, Nz = W.Nx, W.Ny, W.Nz
-        mx = (sf.fftfreq(Nx) * Nx).astype(int)
-        mz = (sf.fftfreq(Nz) * Nz).astype(int)
+        mx = np.rint(sf.fftfreq(Nx) * Nx).astype(int)
+        mz = np.rint(sf.fftfreq(Nz) * Nz).astype(int)
         self.kz_idx = np.where(np.abs(mz) < Nz / 3)[0]
         self.kz = W.KZ[0, 0, self.kz_idx]
         self.kx_list = [i for i in range(Nx) if 0 <= mx[i] < Nx / 3]  # m >= 0; negatives by conjugation

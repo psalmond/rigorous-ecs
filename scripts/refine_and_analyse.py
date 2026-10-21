@@ -22,7 +22,7 @@ def pad(W_from, W_to, uh):
     """Spectral interpolation (exact for band-limited fields)."""
     out = np.zeros((3, W_to.Nx, W_to.Ny, W_to.Nz), complex)
     def idx(N, M):
-        m = (np.fft.fftfreq(N) * N).astype(int)
+        m = np.rint(np.fft.fftfreq(N) * N).astype(int)
         keep = np.abs(m) < N / 2  # drop Nyquist
         return np.where(keep)[0], (m[keep] % M)
     ix, jx = idx(W_from.Nx, W_to.Nx)
@@ -38,9 +38,9 @@ def spectra(W, uh):
     """max |coefficient| (normalised) versus |mode index| along each axis."""
     n = W.Nx * W.Ny * W.Nz
     a = np.abs(uh).max(axis=0) / n
-    mx = np.abs(np.fft.fftfreq(W.Nx) * W.Nx).astype(int)
-    my = np.abs(np.fft.fftfreq(W.Ny) * W.Ny).astype(int)
-    mz = np.abs(np.fft.fftfreq(W.Nz) * W.Nz).astype(int)
+    mx = np.rint(np.abs(np.fft.fftfreq(W.Nx) * W.Nx)).astype(int)
+    my = np.rint(np.abs(np.fft.fftfreq(W.Ny) * W.Ny)).astype(int)
+    mz = np.rint(np.abs(np.fft.fftfreq(W.Nz) * W.Nz)).astype(int)
     sx = [a[mx == m].max() for m in range(mx.max() + 1)]
     sy = [a[:, my == m].max() for m in range(my.max() + 1)]
     sz = [a[:, :, mz == m].max() for m in range(mz.max() + 1)]

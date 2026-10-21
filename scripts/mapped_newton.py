@@ -56,7 +56,7 @@ def invariants(W, h):
 
 def s_tail(W, h):
     C = np.abs(sf.fft(h, axis=2))
-    ms = np.abs(sf.fftfreq(W.Ny) * W.Ny).astype(int)
+    ms = np.rint(np.abs(sf.fftfreq(W.Ny) * W.Ny)).astype(int)
     n = W.Nx * W.Ny * W.Nz
     return [C[:, :, ms == m, :].max() / n for m in range(W.Ny // 2 + 1)]
 
