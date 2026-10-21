@@ -115,6 +115,8 @@ class WaleffeMapped:
             self._s_index[name] = (R[1] * j + int(round(ay * Ny / 4.0))) % Ny
 
     def set_Re(self, Re):
+        if float(Re) != self.Re:
+            self._cn_cache = {}   # CN block inverses depend on Re (cache is keyed by dt only)
         self.fh *= self.Re / float(Re)
         self.Re = float(Re)
 

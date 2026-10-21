@@ -65,3 +65,9 @@ Added, not changed. Registered while ls_switch.py is continuing the 3D branch; t
 - The count is complete: every eigenvalue with |e^{λT}| > 0.892 was computed.
 - This state is not the edge state. Its two leading pairs resemble the 2D streak instabilities it bifurcated from (the 2D base had +0.070 ± 0.29i).
 - W4 as worded refers to "the lower branch". That branch has not yet been identified; this state may lie on a different family.
+
+### Amendment 6 (2026-10-22, session 25): W1 made specific for this family (registered before the run)
+
+- **W1a.** Continued downward in Re at ε = 0 (32×64×32, a = 0.6, same box), the equilibrium of section 6 of RESULTS_IX1 reaches a saddle-node at Re_SN ∈ [120, 500]. The literature value for this box, from the reduced model, is a lower-branch saddle-node near Re ≈ 136. Our state has 5 unstable directions and may belong to a different family, hence the wide interval.
+- **W1b.** Beyond the fold the branch returns toward higher Re with E3d smaller than on the side we started from. That is, our state is the upper (higher-E3d) member of the pair. Confidence ~55 %.
+- **Failure handling.** If no fold appears down to Re = 80, W1a fails. If the solver loses the branch (corrector failure with ds < 1e−5), that is reported as such, not as a fold.
