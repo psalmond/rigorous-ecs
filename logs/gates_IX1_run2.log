@@ -1,0 +1,10 @@
+G1   PASS  value=7.815e-17  criterion: ||rhs(laminar)||/||laminar|| <= 1e-13
+G2a  PASS  value=1.365e-08  criterion: max err vs exact TG decay at dt=T/200 <= 1e-6
+G2b  PASS  value=2.000e+00  criterion: observed dt-order >= 1.8 (CN on linear part; nonlinear term is a pure gradient)
+G3   PASS  value=2.206e-15  criterion: idempotence, |k.u|, symmetry deviation all <= 1e-13
+G3c  PASS  value=5.003e-15  criterion: symmetry generators commute: <= 1e-13
+G6   PASS  value=2.359e-15  criterion: rhs(S u) = S rhs(u) for wall, s1, s2: rel <= 1e-12
+G5   PASS  value=1.080e-12  criterion: central-FD Jacobian agreement <= 1e-9 (quadratic N: FD exact up to roundoff)
+G4   PASS  value=5.124e-07  criterion: energy budget dE = int(P_in - D) dt, mismatch / int(D)dt <= 1e-4
+elapsed 2.3s
+ALL PASS
