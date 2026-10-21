@@ -19,3 +19,9 @@
 | Waleffe flow facts | Linearly stable at all Re; ECS are born in saddle-node bifurcations at Re = O(100) (Beaume, Knobloch, Chini, Julien) | Good warm-up |
 
 **Re-check list before any public claim:** arXiv full-text search for "computer-assisted" together with Couette, Waleffe or "coherent"; Liu's and Watanabe's 2026 output; the Lessard and van den Berg groups; the OpenAI release index.
+
+## Part C: box selection (2026-10-22)
+
+- Beaume, Knobloch et al. (arXiv:1407.2980; WHOI GFD report): lower-branch exact coherent states of Waleffe flow for **α = 0.5 (Lx = 4π), Lz = π**. The case reported is at Re = 400. Their reduced model has a lower-branch saddle-node near Re ≈ 136. These results come from the reduced (asymptotic) model; full Navier–Stokes confirmation is listed as future work.
+- A figure of "Re = 666" quoted in session notes was misattributed and is **retracted**.
+- Decision: the IX-1 search moves to α = 0.5, γ = 2. In the α = 1 box, the streaks' first instability is oscillatory, at both Re = 400 and Re = 600.

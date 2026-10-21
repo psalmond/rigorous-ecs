@@ -1,0 +1,3 @@
+2026-10-21T15:35:24Z PID 5560 : python3 scripts/keller_switch.py 0.5 2.0 600 32 64 24 0.6 results/sspm_a05g2Re600_32x64x24_a06/x2d_eps0.00340.npy 0.0034 -0.01133 results/sspm_a05g2Re600_32x64x24_a06/x2d_eps0.00380.npy 0.0038 0.00722 a05g2Re600
+2026-10-21T16:08:44Z STOP 5560
+2026-10-21T16:09:29Z PID 5817 : python3 scripts/keller_switch.py 0.5 2.0 600 32 64 24 0.6 results/sspm_a05g2Re600_32x64x24_a06/x2d_eps0.00340.npy 0.0034 -0.01133 results/sspm_a05g2Re600_32x64x24_a06/x2d_eps0.00380.npy 0.0038 0.00722 a05g2Re600

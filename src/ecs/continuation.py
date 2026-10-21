@@ -21,15 +21,39 @@ def rms(v):
 class PrecondCache:
     """Holds a preconditioner built at some state; rebuilt when GMRES gets slow."""
 
-    def __init__(self, factory, rebuild_its=40, log=print):
+    def __init__(self, factory, rebuild_its=40, log=print, deflate=None, sigma=1.0):
         self.factory, self.rebuild_its, self.log = factory, rebuild_its, log
         self.Minv = None
         self.last_its = 10**9
+        self.deflate, self.sigma = deflate, sigma   # near-null vector u of M (e.g. a critical mode)
 
     def get(self, x, p):
         if self.Minv is None or self.last_its > self.rebuild_its:
-            self.Minv = self.factory(x, p)
+            M0 = self.factory(x, p)
+            self.Minv = M0 if self.deflate is None else self._deflated(M0)
+            self.last_its = 0
         return self.Minv
+
+    def _deflated(self, M0):
+        """Rank-one Sherman-Morrison deflation of a near-singular preconditioner.
+        With r = M^-1 u (|r| >> |u| when u is near the range image of the critical mode),
+        M' = M + sigma u r^T/|r| has M' r = u (1/|r| + sigma): the near-zero singular value
+        is lifted to O(sigma) and M' = M on r-perp.  Inverse:
+            M'^-1 z = y - sigma r (rhat . y) / (1 + sigma |r|),   y = M^-1 z."""
+        u = self.deflate / np.linalg.norm(self.deflate)
+        r = M0(u)
+        nr = np.linalg.norm(r)
+        rh = r / nr
+        if nr < 10.0:
+            self.log(f"      deflation skipped: |M^-1 u| = {nr:.2e} (u not near-null)")
+            return M0
+        self.log(f"      deflation: |M^-1 u| = {nr:.3e} (amplification of the critical direction removed)")
+        sig = self.sigma
+
+        def Minv(z):
+            y = M0(z)
+            return y - sig * r * np.dot(rh, y) / (1.0 + sig * nr)
+        return Minv
 
 
 def _solve(A, b, n, rtol, restart, maxiter, Minv):
@@ -107,10 +131,28 @@ def arclength(G, J, Gp, x, p, tx, tp, ds, tol=1e-10, maxit=12, rtol=1e-8, restar
         Minv = None
         if pcache is not None:
             Mx = pcache.get(xc, pc)
-
-            def Minv(z, Mx=Mx):
-                return np.concatenate([Mx(z[:n]), z[n:]])
-        dz, _, its = _solve(A, -np.concatenate([g, [arc]]), n + 1, rtol, restart, maxiter, Minv)
+            # Bordering algorithm (Keller; Govaerts): exact inverse of the bordered preconditioner
+            #   B = [[M, gp], [tx^T/sqrt(n), tp]]  via its Schur complement.  Unlike diag(M^-1, 1) this stays
+            #   well conditioned at a bifurcation point, where M (~J) is singular along the critical mode
+            #   but the arclength row controls that direction.
+            #   Caveat: if M is block-diagonal in a symmetry index (here kx) and gp, tx live in different
+            #   blocks, the Schur complement s_ vanishes identically and B is singular; then fall back to
+            #   diag(M^-1, 1) (first step off a symmetry-breaking pitchfork, tp = 0).
+            w_ = Mx(gp)
+            s_ = tp - np.dot(tx, w_) / np.sqrt(n)
+            if abs(s_) > 1e-8 * (1.0 + np.linalg.norm(w_) / np.sqrt(n)):
+                def Minv(z, Mx=Mx, w_=w_, s_=s_):
+                    y0 = Mx(z[:n])
+                    zz = (z[n] - np.dot(tx, y0) / np.sqrt(n)) / s_
+                    return np.concatenate([y0 - w_ * zz, [zz]])
+                kind = "bordered"
+            else:
+                def Minv(z, Mx=Mx):
+                    return np.concatenate([Mx(z[:n]), z[n:]])
+                kind = "diag"
+        dz, info, its = _solve(A, -np.concatenate([g, [arc]]), n + 1, rtol, restart, maxiter, Minv)
+        log(f"      arclength corr it={it} |G|={gn:.2e} arc={arc:+.1e} gmres its={its} info={info}"
+            + ("" if pcache is None else f" ({kind})"))
         if pcache is not None:
             pcache.last_its = its
         xc = xc + dz[:n]

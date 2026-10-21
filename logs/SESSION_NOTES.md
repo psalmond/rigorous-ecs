@@ -82,3 +82,55 @@ PID 2935
   (c) Laminar scan (logs/laminar_spectrum_scan_Re600.log): spurious laminar instability ONLY at a=0.6, Ny=32
   (under-resolved walls); a=0.6 Ny>=64 stable and converged (-0.00833).  New spectral gate M9 registered.
 PID 3552
+- graded run PID 3552 stopped (31 min, 1 eps step): preconditioner rebuilt every Newton it (66 s) + sym basis rebuilt per eig. Fixed (reuse with rebuild_its=25; cached sym basis); resumed from x2d_eps0.00020.
+PID 4147
+- ROOT CAUSE OF THE ARTIFACT (logs/sspm_a1g2Re600_16x64x24_a06_run2.out vs logs/homotopy_a1g2Re600_run1.out):
+  at eps=4e-4 the resolved graded 2D state has the same energy as the coarse one (E'=4.6044e-3 both) and the same
+  oscillatory pair (+0.00905+-1.3639i vs +0.00937+-1.3638i), but the coarse REAL unstable eigenvalue +0.0232
+  (the branch-switch point of the coarse 'equilibrium') and the +0.0135+-0.37i pair are ABSENT on the resolved grid
+  (real mode stays -0.00833).  The coarse 3D branch bifurcated from a spurious eigenvalue.  Artifact verdict
+  strengthened from 'probable' to 'established at evidence grade'.
+- 2D-step Newton slowness diagnosed (logs/diag_2d_newton.log): GMRES accurate (true rel res 2e-8, 1-5 its) but
+  full Newton steps rejected (damped to 1/8) because lift-up makes the streak response O(Re)-sensitive to eps and the
+  zeroth-order predictor is too far.  Fix: secant predictor.  Also: the real symmetric eigenvalue -0.00833 is a pure
+  viscous mode (-(kx^2+kz^2)/Re = -5/600), uncoupled to the streaks; not the sought instability.  Run PID 4147
+  stopped at eps~8e-4; restart from saved eps=6e-4 (with 4e-4 as secant history), deps=4e-4.
+PID 4540
+- alpha=1 graded run3 (PID 4540) stopped at eps=1e-3: secant predictor works (2 Newton its, 67 s/step), but the
+  streaks' first instability remains OSCILLATORY (+0.042+-1.26i at eps=1e-3); steady mode was a near miss at Re=400
+  too.  R1 check: lower-branch Waleffe-flow states are documented for alpha=0.5 (Lx=4pi), Lz=pi, Re=400 (Beaume et
+  al., reduced model; lower-branch saddle-node ~ Re 136 in that model).  ('Re=666' I quoted earlier is NOT in those
+  sources -- retracted.)  Switching to alpha=0.5, Nx=32.  Eigen/gate blocks now built only for the needed harmonic.
+PID 4648
+- alpha=0.5 run1 (PID 4648): first 2D step laminar->eps=4e-4 FAILED (12 its, damped 1/8; no secant history).
+  2D streak states are x-independent, hence identical for any alpha: transplanted the alpha=1 graded states
+  (eps=6e-4, 1e-3) onto the 32-point x grid; resume alpha=0.5 from eps=1e-3 with secant history.
+PID 4799
+- Detector fixed BEFORE it could misfire: steady bifurcation now = parity flip of #(real positive symmetric
+  eigenvalues) (degree theory / sign of det J); a complex pair landing on the real axis (Im 0.57->0.51->0.45, extrapolated
+  collision eps~5e-3) changes the count by 2 and is NOT a steady bifurcation.  Run PID 4799 stopped at eps=2.2e-3
+  (parity 0 so far: no real positive symmetric eigenvalues); resumed from eps=2.2e-3 with secant history 1.8e-3.
+PID 4944
+- PARITY FLIP DETECTED between eps=3.4e-3 and 3.8e-3: a streak-coupled real symmetric eigenvalue rose
+  -0.0335 (eps 3.0e-3) -> -0.0113 (3.4e-3) -> +0.0072 (3.8e-3).  BUG: selection used min|lambda| and picked the viscous
+  -0.00708 mode instead of the crossing +0.00722 one.  Stopped (PID 4944) before the branch switch could use it; fixed
+  (smallest positive when the count rises); re-run from eps=3.4e-3 (history 3.0e-3).
+PID 5145
+- Branch switch at eps=3.8e-3 (PID 5145): Newton it0 GMRES 245 its (~25 min), step 0.5, |G| 3.3e-2 -> 2.5e-2.  Stopped.
+  Reasons: (i) switching off the bifurcation point onto a probably SUBCRITICAL branch; (ii) ~5 s per matvec.
+  Plan: Keller branch switching from the bracketed bifurcation point eps_c~3.64e-3 (tangent = critical eigenvector);
+  profile and speed up the mapped operators.
+- INCIDENT (process management): launching with `cd ... && nohup python ... &` backgrounds a SUBSHELL, so `$!`
+  recorded the subshell PID; `kill $PID` then killed the subshell and the python child survived.  Orphan PID 2563
+  (continue_Re.py, the coarse-artifact Re continuation) ran ~11:15-15:31 at 100% of one core, writing to
+  logs/cont_Re_down.out.  Audit of all other logs: every other run's log stops at its recorded stop time; no other
+  orphans.  Impact: WALL-CLOCK times recorded 11:15-15:31 are inflated ~2x (31-min steps, '6 s matvec', '25 min GMRES');
+  iteration counts and all scientific conclusions unaffected.  Uncontended matvec on 32x64x24: 0.45 s.
+  Fix: scripts/launch.sh (PID = python process itself) and scripts/stop.sh (kills the process and its children).
+5560
+
+## Session 25b: Keller first step stalled (2026-10-21)
+- Run PID 5560: the first arclength corrector from the bifurcation point did not complete in 32 min (4 preconditioner rebuilds, i.e. GMRES > 40 its each solve). Stopped with scripts/stop.sh 5560.
+- Diagnosis: the streak preconditioner is *exact* at the 2D base, so at eps_c it is singular along the critical mode phi (lambda = 1.4e-4); M^-1 amplifies phi ~1e4. Rebuilding gives the same M (mean flow unchanged by a phi perturbation), so rebuilds were wasted.
+- A bordered (Schur-complement) preconditioner alone does NOT fix it: M is block-diagonal in kx, gp lives in kx = 0 and the tangent phi in kx = +-alpha, so the Schur complement is identically 0 at tp = 0. Code now detects this and falls back to diag.
+- Fix: rank-one Sherman-Morrison deflation M' = M + sigma u r^T/|r|, r = M^-1 phi (PrecondCache.deflate); skipped automatically when |r| < 10. Relaunched with KELLER_RESUME=0.0036220 (log logs/keller_a05g2Re600_r2.out); arclength now logs GMRES its per corrector iteration.

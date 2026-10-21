@@ -33,7 +33,7 @@ from scipy.linalg import lu_factor, lu_solve
 
 
 class StreakPreconditioner:
-    def __init__(self, W, h, log=None, batch=256, keep_dense=()):
+    def __init__(self, W, h, log=None, batch=256, keep_dense=(), only=None):
         """W: WaleffeMapped; h: base state (hybrid, projected)."""
         t0 = time.time()
         self.W = W
@@ -43,6 +43,8 @@ class StreakPreconditioner:
         self.kz_idx = np.where(np.abs(mz) < Nz / 3)[0]
         self.kz = W.KZ[0, 0, self.kz_idx]
         self.kx_list = [i for i in range(Nx) if 0 <= mx[i] < Nx / 3]  # m >= 0; negatives by conjugation
+        if only is not None:
+            self.kx_list = [i for i in self.kx_list if i in only]
         self.neg_of = {i: (-mx[i]) % Nx for i in self.kx_list}
         nz = len(self.kz_idx)
         mz_act = mz[self.kz_idx]
@@ -190,7 +192,17 @@ def block_vec_to_field(pc, i, v, theta=0.0):
     return h
 
 
+_SYM_BASIS_CACHE = {}
+
+
 def block_sym_basis(pc, i):
+    key = (pc.W.Nx, pc.W.Ny, pc.W.Nz, pc.W.Lx, pc.W.Lz, pc.W.a, tuple(pc.W.syms), i)
+    if key not in _SYM_BASIS_CACHE:
+        _SYM_BASIS_CACHE[key] = _block_sym_basis(pc, i)
+    return _SYM_BASIS_CACHE[key]
+
+
+def _block_sym_basis(pc, i):
     """Orthonormal basis of the block-i subspace invariant under the symmetries that act
     WITHIN a single streamwise harmonic (those with no x-reflection: 'wall', 's1').
     The remaining generator (s2, x-reflection) pairs harmonic i with -i and only fixes
