@@ -33,7 +33,7 @@ from scipy.linalg import lu_factor, lu_solve
 
 
 class StreakPreconditioner:
-    def __init__(self, W, h, log=None, batch=256, keep_dense=(), only=None):
+    def __init__(self, W, h, log=None, batch=256, keep_dense=(), only=None, single=False):
         """W: WaleffeMapped; h: base state (hybrid, projected)."""
         t0 = time.time()
         self.W = W
@@ -64,6 +64,8 @@ class StreakPreconditioner:
             M = self._dense_block(i, batch)
             if i in keep_dense:
                 self.dense[i] = M.copy()
+            if single:  # complex64 LU: half the memory; only the preconditioner is approximated
+                M = M.astype(np.complex64)
             self.lu[i] = lu_factor(M, overwrite_a=True, check_finite=False)
         self.build_time = time.time() - t0
         if log:
@@ -137,7 +139,7 @@ class StreakPreconditioner:
         out = r.copy()
         for i in self.kx_list:
             blk = r[:, i][:, :, self.kz_idx].reshape(-1)
-            sol = lu_solve(self.lu[i], blk, check_finite=False).reshape(self.shape)
+            sol = lu_solve(self.lu[i], blk.astype(self.lu[i][0].dtype), check_finite=False).astype(complex).reshape(self.shape)
             tmp = out[:, i].copy()
             tmp[:, :, self.kz_idx] = sol
             out[:, i] = tmp
@@ -145,7 +147,7 @@ class StreakPreconditioner:
             if j != i:
                 # real fields: harmonic -kx at kz <-> conj of harmonic +kx at -kz, so M_{-i} = Pz conj(M_i) Pz
                 bn = r[:, j][:, :, self.kz_idx][:, :, self.zperm]
-                xs = lu_solve(self.lu[i], np.conj(bn).reshape(-1), check_finite=False).reshape(self.shape)
+                xs = lu_solve(self.lu[i], np.conj(bn).reshape(-1).astype(self.lu[i][0].dtype), check_finite=False).astype(complex).reshape(self.shape)
                 soln = np.conj(xs)[:, :, self.zperm]
                 tmp = out[:, j].copy()
                 tmp[:, :, self.kz_idx] = soln
