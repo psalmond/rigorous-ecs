@@ -1,0 +1,53 @@
+=== stokes branch switch alpha=1.0 gamma=2.0 Re=600.0 grid 16x32x16 eps=0.0004  Wed Oct 21 10:40:30 2026
+sanity |G(x2d)| = 1.33e-12
+real unstable eigenvalue +0.02317 (residual 1.4e-14)
+    newton p=0.0004 it=0 |G|=4.267e-02
+      step=1
+    newton p=0.0004 it=1 |G|=1.011e-02
+      step=0.5
+    newton p=0.0004 it=2 |G|=8.922e-03
+      step=0.5
+    newton p=0.0004 it=3 |G|=5.760e-03
+      step=0.5
+    newton p=0.0004 it=4 |G|=4.760e-03
+      step=1
+    newton p=0.0004 it=5 |G|=2.571e-03
+      step=1
+    newton p=0.0004 it=6 |G|=6.970e-05
+      step=1
+    newton p=0.0004 it=7 |G|=4.962e-07
+      step=1
+    newton p=0.0004 it=8 |G|=2.065e-11
+try amp=+0.02: ok=True  E'=9.7753e-03  E3d=1.651e-05  (121s)
+  step 0: p=0.000398  tangent_p=-2.323e-02  ds=6.67e-05  corrector its=1
+3D  eps=+0.000398  E'=9.78115e-03  E3d=1.6660e-05  dp/ds=-2.32e-02
+  step 1: p=0.000396  tangent_p=-2.327e-02  ds=0.0001  corrector its=1
+3D  eps=+0.000396  E'=9.78998e-03  E3d=1.6877e-05  dp/ds=-2.33e-02
+  step 2: p=0.000393  tangent_p=-2.332e-02  ds=0.00015  corrector its=1
+3D  eps=+0.000393  E'=9.80323e-03  E3d=1.7203e-05  dp/ds=-2.33e-02
+  step 3: p=0.000387  tangent_p=-2.341e-02  ds=0.000225  corrector its=1
+3D  eps=+0.000387  E'=9.82309e-03  E3d=1.7693e-05  dp/ds=-2.34e-02
+  step 4: p=0.000379  tangent_p=-2.353e-02  ds=0.000338  corrector its=2
+3D  eps=+0.000379  E'=9.85286e-03  E3d=1.8426e-05  dp/ds=-2.35e-02
+  step 5: p=0.000368  tangent_p=-2.369e-02  ds=0.000506  corrector its=2
+3D  eps=+0.000368  E'=9.89748e-03  E3d=1.9526e-05  dp/ds=-2.37e-02
+  step 6: p=0.000349  tangent_p=-2.393e-02  ds=0.000759  corrector its=2
+3D  eps=+0.000349  E'=9.96439e-03  E3d=2.1174e-05  dp/ds=-2.39e-02
+  step 7: p=0.000322  tangent_p=-2.423e-02  ds=0.00114  corrector its=2
+3D  eps=+0.000322  E'=1.00648e-02  E3d=2.3641e-05  dp/ds=-2.42e-02
+  step 8: p=0.000280  tangent_p=-2.461e-02  ds=0.00171  corrector its=2
+3D  eps=+0.000280  E'=1.02158e-02  E3d=2.7324e-05  dp/ds=-2.46e-02
+  step 9: p=0.000217  tangent_p=-2.503e-02  ds=0.00256  corrector its=2
+3D  eps=+0.000217  E'=1.04446e-02  E3d=3.2800e-05  dp/ds=-2.50e-02
+  step 10: p=0.000119  tangent_p=-2.541e-02  ds=0.00384  corrector its=2
+3D  eps=+0.000119  E'=1.07964e-02  E3d=4.0884e-05  dp/ds=-2.54e-02
+  step 11: p=-0.000028  tangent_p=-2.559e-02  ds=0.00577  corrector its=2
+3D  eps=-0.000028  E'=1.13536e-02  E3d=5.2670e-05  dp/ds=-2.56e-02
+stop reason: {'cross': True}
+    newton p=0 it=0 |G|=7.122e-05
+      step=1
+    newton p=0 it=1 |G|=2.877e-08
+      step=1
+    newton p=0 it=2 |G|=1.124e-14
+EQUILIBRIUM eps=0: converged=True  E'=1.124459e-02  E3d=5.046687e-05  |R|/|u|=8.36e-16
+=== end Wed Oct 21 10:53:23 2026

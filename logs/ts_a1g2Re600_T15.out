@@ -1,0 +1,7 @@
+=== ts branch switch T=15.0 alpha=1.0 gamma=2.0 Re=600.0 grid 16x32x16 eps=0.0004  Wed Oct 21 10:28:40 2026
+sanity: |G(x2d)|/|x| = 1.56e-12  (2D state must be a fixed point)
+real unstable eigenvalue +0.02317 (residual 1.4e-14)
+try amp=+0.02
+  ts-newton it= 0  |G|/|x|=1.941e-01
+            gmres its=180 info=3 (409.1s) step=0.0654 |dx|/|x|=2.50e-02
+  ts-newton it= 1  |G|/|x|=1.768e-01

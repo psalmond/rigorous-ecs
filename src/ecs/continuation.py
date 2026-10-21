@@ -18,7 +18,7 @@ def rms(v):
     return np.linalg.norm(v) / np.sqrt(v.size)
 
 
-def newton_fixed(G, J, x, p, tol=1e-11, maxit=25, rtol=1e-6, restart=200, maxiter=4, log=print):
+def newton_fixed(G, J, x, p, tol=1e-11, maxit=25, rtol=1e-8, restart=800, maxiter=1, log=print, save=None):
     n = x.size
     for it in range(maxit):
         g = G(x, p)
@@ -35,12 +35,15 @@ def newton_fixed(G, J, x, p, tol=1e-11, maxit=25, rtol=1e-6, restart=200, maxite
                 break
             lam *= 0.5
         x = xt
+        if save is not None:
+            np.save(save, x)
+        log(f"      step={lam:.3g}")
         if lam < 1e-3:
             return x, False
     return x, rms(G(x, p)) < tol
 
 
-def tangent(J, Gp, x, p, prev=None, rtol=1e-9, restart=120, maxiter=10):
+def tangent(J, Gp, x, p, prev=None, rtol=1e-9, restart=800, maxiter=1):
     n = x.size
     A = LinearOperator((n, n), matvec=lambda v: J(x, p, v), dtype=float)
     dxdp, _ = gmres(A, -Gp(x, p), rtol=rtol, restart=restart, maxiter=maxiter)
@@ -52,7 +55,7 @@ def tangent(J, Gp, x, p, prev=None, rtol=1e-9, restart=120, maxiter=10):
     return tx, tp
 
 
-def arclength(G, J, Gp, x, p, tx, tp, ds, tol=1e-10, maxit=12, rtol=1e-7, restart=120, maxiter=8, log=print):
+def arclength(G, J, Gp, x, p, tx, tp, ds, tol=1e-10, maxit=12, rtol=1e-8, restart=800, maxiter=1, log=print):
     """Predictor (along tangent) + Newton corrector on the bordered system.
     Tangent (tx, tp) is a unit vector in the scaled norm (x/sqrt(n), p)."""
     n = x.size

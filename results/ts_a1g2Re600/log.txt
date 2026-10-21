@@ -1,0 +1,23 @@
+=== ts branch switch alpha=1.0 gamma=2.0 Re=600.0 grid 16x32x16 eps=0.0004  Wed Oct 21 10:08:03 2026
+sanity: |G(x2d)|/|x| = 6.92e-13  (2D state must be a fixed point)
+real unstable eigenvalue +0.02317 (residual 1.4e-14)
+try amp=+0.02
+  ts-newton it= 0  |G|/|x|=1.551e-02
+            gmres its=120 info=0 (81.8s) step=1 |dx|/|x|=2.11e-02
+  ts-newton it= 1  |G|/|x|=4.612e-03
+            gmres its=180 info=3 (127.4s) step=0.102 |dx|/|x|=5.00e-02
+  ts-newton it= 2  |G|/|x|=4.339e-03
+            gmres its=180 info=3 (125.3s) step=1 |dx|/|x|=3.89e-02
+  ts-newton it= 3  |G|/|x|=2.887e-03
+            gmres its=180 info=3 (124.0s) step=1 |dx|/|x|=3.86e-02
+  ts-newton it= 4  |G|/|x|=1.958e-03
+            gmres its=178 info=0 (129.8s) step=1 |dx|/|x|=2.24e-02
+  ts-newton it= 5  |G|/|x|=9.648e-04
+            gmres its=180 info=3 (133.1s) step=1 |dx|/|x|=2.22e-02
+  ts-newton it= 6  |G|/|x|=7.921e-04
+            gmres its=180 info=3 (134.1s) step=0.125 |dx|/|x|=1.01e-02
+  ts-newton it= 7  |G|/|x|=7.262e-04
+            gmres its=180 info=3 (130.7s) step=0.125 |dx|/|x|=1.22e-02
+  ts-newton it= 8  |G|/|x|=7.190e-04
+            gmres its=160 info=0 (115.6s) step=1 |dx|/|x|=1.34e-02
+  ts-newton it= 9  |G|/|x|=6.321e-04

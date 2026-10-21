@@ -1,0 +1,2 @@
+restart=200: its=1800 info=9 true rel res=9.84e-02 time=30s;  history@200: 4.1e-01 3.3e-01 1.7e-01 1.1e-01 1.0e-01 1.0e-01 9.9e-02 9.9e-02 9.8e-02
+restart=600: its=550 info=0 true rel res=9.18e-09 time=16s;  history@200: 4.1e-01 2.4e-02

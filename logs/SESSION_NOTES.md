@@ -23,3 +23,23 @@ PID 674
   to eps=0.0105; run stopped by PID 674 (kill), log kept (homotopy_a1g2Re400_run3.out).
   Decision: repeat at Re=600 (DNS sustains 3D activity there), same box.
 PID 996
+- Laminar check at Re=600 (|kx|=1): leading eig -0.0399 (16x32x16) / -0.0395 (24x48x24): laminar stable as
+  expected; the real instability of the streaky state is genuine.
+- Homotopy Re=600 run1: a REAL unstable eigenvalue (+0.0232) already at eps=0.0004 -> branch switch. Stokes-
+  preconditioned Newton failed to converge for amp=+-0.05 (E3d stuck 1.3e-5, several minutes each). Stopped by PID
+  996. Decision: switch to time-stepper Newton (phi_T(u) - u = 0, Viswanath / Channelflow style).
+PID 1308
+- ts-Newton run (T=4, dt=0.02) at Re=600 from x2d(eps=4e-4)+0.02*phi: |G|/|x| 1.55e-2 -> 6.3e-4 in 9 steps, then
+  stalled; GMRES hit maxiter (info=3, ~180 its) every step: T=4 leaves too many slow modes. Stopped (PID 1308).
+  Decision: T=15, dt=0.025; Newton now saves every iterate.
+PID 1672
+- ts-Newton T=15: first GMRES 180 its/409 s, step 0.065, |G|/|x| 0.194 -> 0.177. Worse than T=4. Stopped (PID 1672).
+- KEY FINDING (logs/gmres_stokes_probe_Re600.log): on the Stokes-preconditioned Jacobian at the Re=600 2D state,
+  restarted GMRES(200) STAGNATES at 1e-1 after 1800 its, while GMRES(600) converges to 9e-9 in 550 its (16 s).
+  All earlier Newton stalls are attributable to restarted GMRES. Defaults changed: restart=800, maxiter=1, rtol=1e-8.
+PID 1892
+- EQUILIBRIUM FOUND (logs/bs_a1g2Re600.out): branch switch converged quadratically at eps=4e-4 (E3d=1.65e-5);
+  arclength continuation in eps (12 steps, corrector 2 its each) crossed eps=0 smoothly with E3d increasing;
+  Newton at eps=0: |G| 7.1e-5 -> 2.9e-8 -> 1.1e-14.  Unforced Waleffe flow, alpha=1, gamma=2, Re=600,
+  16x32x16: E'=1.124459e-02, E3d=5.046687e-05, |R|/|u|=8.4e-16.  Saved results/EQ_waleffe_a1g2_Re600_16x32x16.npy.
+  Provisional until resolution refinement.

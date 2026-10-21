@@ -89,6 +89,8 @@ class Waleffe:
         lam[0] = np.sqrt(2.0) * np.sin(np.pi * Yg / 2.0)
         self.lam = lam
         self.lamh = self.spec(lam)
+        # optional extra (homotopy) body force, spectral, already projected; zero by default
+        self.gh = np.zeros_like(self.fh)
         # cached symmetry phases
         self._phase = {}
         for name, (s, R, a) in SYMS.items():
@@ -159,7 +161,7 @@ class Waleffe:
 
     def rhs(self, uh):
         """du/dt for the projected system."""
-        return self.nonlin(uh) - self.K2 / self.Re * uh + self.project(self.fh)
+        return self.nonlin(uh) - self.K2 / self.Re * uh + self.project(self.fh) + self.gh
 
     # ---------------------------------------------------------------- norms
     def norm(self, uh):
@@ -192,7 +194,7 @@ class Waleffe:
     # ---------------------------------------------------------------- time stepping (CNAB2)
     def step(self, uh, dt, nsteps, Nprev=None):
         Lop = -self.K2 / self.Re
-        fh = self.project(self.fh)
+        fh = self.project(self.fh) + self.gh
         a = (1 + 0.5 * dt * Lop) / (1 - 0.5 * dt * Lop)
         b = dt / (1 - 0.5 * dt * Lop)
         N0 = self.nonlin(uh) if Nprev is None else Nprev
