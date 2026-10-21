@@ -14,3 +14,4 @@ Re=  471.255  E'=9.61582e-03  E3d=8.0767e-05  D/Dlam=0.94723  tail_y=3.9e-04  ta
 Re=  445.952  E'=8.25593e-03  E3d=9.4082e-05  D/Dlam=0.94983  tail_y=4.2e-04  tail_z=4.5e-04  dRe/ds=-9.984e-01
   step 7: corrector failed, ds -> 0.127
   step 8: corrector failed, ds -> 0.0633
+  step 9: corrector failed, ds -> 0.0316

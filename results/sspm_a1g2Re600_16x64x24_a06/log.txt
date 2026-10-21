@@ -1,1 +1,9 @@
 === graded SSP alpha=1.0 gamma=2.0 Re=600.0 grid 16x64x24 a=0.6  Wed Oct 21 12:26:57 2026
+M9 PASS: laminar rightmost (sym class) -0.008333-0.00000i ; at 1.5xNy -0.008333-0.00000i
+      streak preconditioner: 6 kx blocks of size 2880, built in 62.5s
+      streak preconditioner: 6 kx blocks of size 2880, built in 64.6s
+      streak preconditioner: 6 kx blocks of size 2880, built in 64.8s
+      streak preconditioner: 6 kx blocks of size 2880, built in 63.0s
+      streak preconditioner: 6 kx blocks of size 2880, built in 64.1s
+2D eps=0.00020 E'=1.1552e-03  rightmost block-1 eigs (sym fraction): -0.00833+0.0000i(1.00)  -0.00833-0.0000i(1.00)  -0.01219-1.3740i(0.71)  -0.01219+1.3740i(0.71)  -0.01245-0.0000i(1.00)
+      streak preconditioner: 6 kx blocks of size 2880, built in 62.1s
