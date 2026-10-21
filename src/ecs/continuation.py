@@ -64,17 +64,27 @@ def _solve(A, b, n, rtol, restart, maxiter, Minv):
     return dx, info, nit[0]
 
 
-def newton_fixed(G, J, x, p, tol=1e-11, maxit=25, rtol=1e-8, restart=800, maxiter=1, log=print, save=None, pcache=None):
+def newton_fixed(G, J, x, p, tol=1e-11, maxit=25, rtol=1e-8, restart=800, maxiter=1, log=print, save=None, pcache=None,
+                 forcing=None, stall=None):
+    """Damped Newton-Krylov at fixed parameter.
+    forcing: inexact-Newton forcing term (linear rtol = max(rtol, forcing)).
+    stall:   stop (returning converged=True) once |G| < stall and an iteration fails to reduce |G| by 2x:
+             the round-off floor of the residual evaluation has been reached."""
     n = x.size
+    gprev = None
     for it in range(maxit):
         g = G(x, p)
         gn = rms(g)
         log(f"    newton p={p:.6g} it={it} |G|={gn:.3e}")
         if gn < tol:
             return x, True
+        if stall is not None and gprev is not None and gn < stall and gn > 0.5 * gprev:
+            log(f"      round-off floor reached (|G| {gprev:.2e} -> {gn:.2e}); accepting")
+            return x, True
+        gprev = gn
         A = LinearOperator((n, n), matvec=lambda v: J(x, p, v), dtype=float)
         Minv = None if pcache is None else pcache.get(x, p)
-        dx, info, its = _solve(A, -g, n, rtol, restart, maxiter, Minv)
+        dx, info, its = _solve(A, -g, n, rtol if forcing is None else max(rtol, forcing), restart, maxiter, Minv)
         if pcache is not None:
             pcache.last_its = its
         nit = [its]
@@ -109,7 +119,7 @@ def tangent(J, Gp, x, p, prev=None, rtol=1e-9, restart=800, maxiter=1, pcache=No
 
 
 def arclength(G, J, Gp, x, p, tx, tp, ds, tol=1e-10, maxit=12, rtol=1e-8, restart=800, maxiter=1, log=print, pcache=None,
-              x_pred=None, p_pred=None, coarse=False):
+              x_pred=None, p_pred=None, coarse=False, forcing=None):
     """Predictor (along tangent, or a supplied higher-order predictor x_pred/p_pred) + Newton corrector
     on the bordered system; the constraint plane passes through the predictor with normal (tx, tp).
     Tangent (tx, tp) is a unit vector in the scaled norm (x/sqrt(n), p).
@@ -159,6 +169,7 @@ def arclength(G, J, Gp, x, p, tx, tp, ds, tol=1e-10, maxit=12, rtol=1e-8, restar
                     return np.concatenate([Mx(z[:n]), z[n:]])
                 kind = "diag"
         b = -np.concatenate([g, [arc]])
+        rt = rtol if forcing is None else max(rtol, forcing)
         if coarse and Minv is not None:
             kvec = np.concatenate([-Mx(gp), [1.0]])
             c = A @ kvec
@@ -168,14 +179,14 @@ def arclength(G, J, Gp, x, p, tx, tp, ds, tol=1e-10, maxit=12, rtol=1e-8, restar
                 w = A @ Minv(v)
                 return w - c * (np.dot(c, w) / cc)
             Bl = LinearOperator((n + 1, n + 1), matvec=Bop, dtype=float)
-            y, info, its = _solve(Bl, b - c * (np.dot(c, b) / cc), n + 1, rtol, restart, maxiter, None)
+            y, info, its = _solve(Bl, b - c * (np.dot(c, b) / cc), n + 1, rt, restart, maxiter, None)
             Py = Minv(y)
             r = b - A @ Py
             beta = np.dot(c, r) / cc
             dz = Py + beta * kvec
             kind += f"+coarse beta={beta:+.2e} |Ak|/|k|={np.sqrt(cc)/np.linalg.norm(kvec):.1e}"
         else:
-            dz, info, its = _solve(A, b, n + 1, rtol, restart, maxiter, Minv)
+            dz, info, its = _solve(A, b, n + 1, rt, restart, maxiter, Minv)
         lres = np.linalg.norm(A @ dz - b) / np.linalg.norm(b)
         log(f"      arclength corr it={it} p={pc:.7f} |G|={gn:.2e} arc={arc:+.1e} gmres its={its} info={info} "
             f"true rel res={lres:.1e}" + ("" if pcache is None else f" ({kind})"))

@@ -161,3 +161,8 @@ PID 5145
   - eps = 0.00360160: Newton 2 its (4.3e-5 -> 2.9e-10 -> 1.1e-14); GMRES 11-14 its with the fixed preconditioner. E3d = 1.172e-6; amplitude <x - x_c, v> = 0.4001 (target 0.4).
   - eps = 0.00357977: E3d = 2.639e-6 (ratio 2.25 = 1.5^2, as for a pitchfork); amplitude 0.6002.
   - The branch lies at eps < eps_c: subcritical, as the normal form predicted.
+- ls_switch stopped after step 6 (eps = 0.00321520; PID 6745) to add the inexact-Newton forcing term. The last corrector iteration had been running GMRES to 800 its against the round-off floor (rel res 3e-5 at |G| = 3e-10), about 6 min per step plus a preconditioner rebuild. Resumed with LS_RESUME=1, LS_FORCING=1e-3 (logs/ls_a05g2Re600_r2.out).
+- 3D branch continued from eps = 0.00321520 to eps = -0.00009946 (crossing) with eps monotonically decreasing and no fold (consistent with R1, registered before). E3d grew 2.7e-5 -> 2.65e-4; deps/ds drifted -9.96e-3 -> -9.55e-3. With the forcing term, steps took ~1-4 min.
+- Near eps ~ 0 GMRES degraded: the last arclength corrector iterations hit 800 its, and Newton at eps = 0 needed 202, then 800 (rel res 3e-4). The streak preconditioner ignores wave-mean coupling, which grows with E3d.
+- Newton at eps = 0 inside ls_switch: |G| 7.5e-5, 7.1e-5, 7.6e-7, 2.3e-10, 1.6e-10. It then crept at the round-off floor (GMRES rel res 0.69 at 800 its, because newton_fixed had no forcing term). Stopped (PID 7341). The final iterate was not saved, a design flaw now fixed: newton_fixed gains forcing=, stall=, and save= is used.
+- Re-polishing from x3d_last (eps = -0.0000995) with scripts/polish_eq.py (log logs/polish_EQ_a05g2Re600_32x64x24.out).

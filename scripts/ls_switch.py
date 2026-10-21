@@ -67,74 +67,82 @@ qc = json.load(open(os.path.join(src, "bifpoint.json")))["eps_c"] / EPS_SCALE
 n = xc.size
 P(f"base: eps_c={qc*EPS_SCALE:.8f}  |G(x_c)|={ct.rms(G(xc, qc)):.2e}")
 
-# ---------------- normal form
-t0 = time.time()
-Mc = StreakPreconditioner(W, W.project(W.from_vec(xc)), log=P, keep_dense=(i1,))
-def blk(v): return W.from_vec(v)[:, i1][:, :, Mc.kz_idx].reshape(-1)
-def nonalpha(v):
-    h = W.from_vec(v); h[:, amask] = 0; return W.to_vec(h)
-def D2(u, v, x=xc, q=qc): return G(x+u+v, q) - G(x+u, q) - G(x+v, q) + G(x, q)
-U, S, Vh = svd(Mc.dense[i1])
-psi, vb = U[:, -1], Vh[-1].conj()
-P(f"alpha block: smallest singular values {S[-3:]}  ({time.time()-t0:.0f}s)")
-# real symmetric field from vb: choose the phase that makes it symmetric
-best = None
-for th in np.linspace(0, np.pi, 65):
-    f = block_vec_to_field(Mc, i1, vb, th)
-    fr = W.norm(W.project_sym(f)) / W.norm(f)
-    if best is None or fr > best[0]: best = (fr, th)
-P(f"null vector: symmetric fraction {best[0]:.6f} at phase {best[1]:.4f}")
-v = W.to_vec(W.project(block_vec_to_field(Mc, i1, vb, best[1])))
-v /= np.linalg.norm(v)
-xq = -Mc(Gp())
-w2 = -Mc(nonalpha(0.5*D2(v, v)))
-s0 = np.vdot(psi, blk(J(xc, qc, v)))
-mu = np.vdot(psi, blk(D2(xq, v)))
-c3 = np.vdot(psi, blk(D2(v, w2)))
-r = c3/mu
-qcs = qc - (s0/mu).real
-P(f"s0={s0:.3e}  mu={mu:.4e}  c3={c3:.4e}  c3/mu={r:.5e} (imag/real={abs(r.imag/r.real):.1e}: should be ~0)")
-P(f"|v|=1 |x_q|={np.linalg.norm(xq):.3e} |w2|={np.linalg.norm(w2):.3e}; |J v|={np.linalg.norm(J(xc, qc, v)):.2e}")
-r = r.real
-kind = "SUBcritical (3D branch at eps < eps_c)" if r > 0 else "SUPERcritical (3D branch at eps > eps_c)"
-P(f"exact pitchfork eps_c* = {qcs*EPS_SCALE:.8f};  q - q_c* = {-r:+.5e} a^2  -> {kind}")
-json.dump(dict(eps_c_star=qcs*EPS_SCALE, c3_over_mu=r, mu=[mu.real, mu.imag], c3=[c3.real, c3.imag],
-               s0=[s0.real, s0.imag], sigma_min=float(S[-1]), sigma_next=float(S[-2])),
-          open(os.path.join(out, "normal_form.json"), "w"), indent=1)
-np.save(os.path.join(out, "v.npy"), v); np.save(os.path.join(out, "w2.npy"), w2); np.save(os.path.join(out, "xq.npy"), xq)
-del Mc, U, Vh
-
-def ansatz(a):
-    qa = qcs - r*a*a
-    return xc + (qa - qc)*xq + a*v + a*a*w2, qa
-for a in (0.1, 0.2, 0.4, 0.8, 1.6):
-    xa, qa = ansatz(a)
-    g = G(xa, qa); h = W.from_vec(g)
-    ga = h.copy(); ga[:, ~amask] = 0
-    P(f"   ansatz a={a:.2f}: eps={qa*EPS_SCALE:.8f}  |G| rms {ct.rms(g):.2e} (alpha part {ct.rms(W.to_vec(ga)):.2e})")
-
-# ---------------- first 3D point: Newton at fixed q(a)
+RESUME = os.environ.get("LS_RESUME")
+FORCING = float(os.environ.get("LS_FORCING", "1e-3"))
 pcache = ct.PrecondCache(factory, rebuild_its=40, log=P)
-pts = []
-def newton_at(a):
-    xa, qa = ansatz(a)
-    P(f"Newton on the 3D branch at a={a}, eps={qa*EPS_SCALE:.8f}")
-    pcache.Minv = None
-    x, ok = ct.newton_fixed(G, J, xa, qa, tol=1e-11, maxit=20, log=P, pcache=pcache)
-    E, E3 = diag(x)
-    amp = np.dot(x - xc, v)
-    P(f"   -> converged={ok}  E'={E:.6e} E3d={E3:.5e}  <x-x_c, v>={amp:.4f} (target {a})")
-    return x, qa, ok
-x1, q1, ok1 = newton_at(A0)
-if not ok1:
-    P("stop reason: first Newton failed"); sys.exit(1)
-np.save(os.path.join(out, f"x3d_a{A0:.3f}.npy"), x1)
-x2, q2, ok2 = newton_at(1.5*A0)
-if not ok2:
-    P("stop reason: second Newton failed"); sys.exit(1)
-np.save(os.path.join(out, f"x3d_a{1.5*A0:.3f}.npy"), x2)
-for (xx, qq) in ((x1, q1), (x2, q2)):
-    E, E3 = diag(xx); pts.append(dict(eps=qq*EPS_SCALE, E=E, E3d=E3))
+if RESUME:
+    pts = json.load(open(os.path.join(out, "branch.json")))
+    x2 = np.load(os.path.join(out, "x3d_last.npy")); q2 = pts[-1]["eps"]/EPS_SCALE
+    x1 = np.load(os.path.join(out, "x3d_prev.npy")); q1 = pts[-2]["eps"]/EPS_SCALE
+    P(f"resume from eps={q2*EPS_SCALE:.8f} (prev {q1*EPS_SCALE:.8f}); |G|={ct.rms(G(x2, q2)):.2e}, {ct.rms(G(x1, q1)):.2e}")
+else:
+    # ---------------- normal form
+    t0 = time.time()
+    Mc = StreakPreconditioner(W, W.project(W.from_vec(xc)), log=P, keep_dense=(i1,))
+    def blk(v): return W.from_vec(v)[:, i1][:, :, Mc.kz_idx].reshape(-1)
+    def nonalpha(v):
+        h = W.from_vec(v); h[:, amask] = 0; return W.to_vec(h)
+    def D2(u, v, x=xc, q=qc): return G(x+u+v, q) - G(x+u, q) - G(x+v, q) + G(x, q)
+    U, S, Vh = svd(Mc.dense[i1])
+    psi, vb = U[:, -1], Vh[-1].conj()
+    P(f"alpha block: smallest singular values {S[-3:]}  ({time.time()-t0:.0f}s)")
+    # real symmetric field from vb: choose the phase that makes it symmetric
+    best = None
+    for th in np.linspace(0, np.pi, 65):
+        f = block_vec_to_field(Mc, i1, vb, th)
+        fr = W.norm(W.project_sym(f)) / W.norm(f)
+        if best is None or fr > best[0]: best = (fr, th)
+    P(f"null vector: symmetric fraction {best[0]:.6f} at phase {best[1]:.4f}")
+    v = W.to_vec(W.project(block_vec_to_field(Mc, i1, vb, best[1])))
+    v /= np.linalg.norm(v)
+    xq = -Mc(Gp())
+    w2 = -Mc(nonalpha(0.5*D2(v, v)))
+    s0 = np.vdot(psi, blk(J(xc, qc, v)))
+    mu = np.vdot(psi, blk(D2(xq, v)))
+    c3 = np.vdot(psi, blk(D2(v, w2)))
+    r = c3/mu
+    qcs = qc - (s0/mu).real
+    P(f"s0={s0:.3e}  mu={mu:.4e}  c3={c3:.4e}  c3/mu={r:.5e} (imag/real={abs(r.imag/r.real):.1e}: should be ~0)")
+    P(f"|v|=1 |x_q|={np.linalg.norm(xq):.3e} |w2|={np.linalg.norm(w2):.3e}; |J v|={np.linalg.norm(J(xc, qc, v)):.2e}")
+    r = r.real
+    kind = "SUBcritical (3D branch at eps < eps_c)" if r > 0 else "SUPERcritical (3D branch at eps > eps_c)"
+    P(f"exact pitchfork eps_c* = {qcs*EPS_SCALE:.8f};  q - q_c* = {-r:+.5e} a^2  -> {kind}")
+    json.dump(dict(eps_c_star=qcs*EPS_SCALE, c3_over_mu=r, mu=[mu.real, mu.imag], c3=[c3.real, c3.imag],
+                   s0=[s0.real, s0.imag], sigma_min=float(S[-1]), sigma_next=float(S[-2])),
+              open(os.path.join(out, "normal_form.json"), "w"), indent=1)
+    np.save(os.path.join(out, "v.npy"), v); np.save(os.path.join(out, "w2.npy"), w2); np.save(os.path.join(out, "xq.npy"), xq)
+    del Mc, U, Vh
+
+    def ansatz(a):
+        qa = qcs - r*a*a
+        return xc + (qa - qc)*xq + a*v + a*a*w2, qa
+    for a in (0.1, 0.2, 0.4, 0.8, 1.6):
+        xa, qa = ansatz(a)
+        g = G(xa, qa); h = W.from_vec(g)
+        ga = h.copy(); ga[:, ~amask] = 0
+        P(f"   ansatz a={a:.2f}: eps={qa*EPS_SCALE:.8f}  |G| rms {ct.rms(g):.2e} (alpha part {ct.rms(W.to_vec(ga)):.2e})")
+
+    # ---------------- first 3D point: Newton at fixed q(a)
+    pts = []
+    def newton_at(a):
+        xa, qa = ansatz(a)
+        P(f"Newton on the 3D branch at a={a}, eps={qa*EPS_SCALE:.8f}")
+        pcache.Minv = None
+        x, ok = ct.newton_fixed(G, J, xa, qa, tol=1e-11, maxit=20, log=P, pcache=pcache)
+        E, E3 = diag(x)
+        amp = np.dot(x - xc, v)
+        P(f"   -> converged={ok}  E'={E:.6e} E3d={E3:.5e}  <x-x_c, v>={amp:.4f} (target {a})")
+        return x, qa, ok
+    x1, q1, ok1 = newton_at(A0)
+    if not ok1:
+        P("stop reason: first Newton failed"); sys.exit(1)
+    np.save(os.path.join(out, f"x3d_a{A0:.3f}.npy"), x1)
+    x2, q2, ok2 = newton_at(1.5*A0)
+    if not ok2:
+        P("stop reason: second Newton failed"); sys.exit(1)
+    np.save(os.path.join(out, f"x3d_a{1.5*A0:.3f}.npy"), x2)
+    for (xx, qq) in ((x1, q1), (x2, q2)):
+        E, E3 = diag(xx); pts.append(dict(eps=qq*EPS_SCALE, E=E, E3d=E3))
 # secant tangent in the scaled norm
 d = np.concatenate([(x2 - x1)/np.sqrt(n), [q2 - q1]])
 ds = np.linalg.norm(d); t = d/ds
@@ -143,7 +151,7 @@ x, q = x2, q2
 P(f"secant tangent: deps/ds={tp*EPS_SCALE:+.3e}, initial ds={ds:.3e}")
 hit = None
 for step in range(600):
-    xn, qn, okc, its = ct.arclength(G, J, Gp, x, q, tx, tp, ds, pcache=pcache, log=P)
+    xn, qn, okc, its = ct.arclength(G, J, Gp, x, q, tx, tp, ds, pcache=pcache, log=P, forcing=FORCING)
     if not okc:
         ds *= 0.5; P(f"  step {step}: corrector failed; ds -> {ds:.3g}")
         if ds < 1e-5: hit = "ds too small"; break
@@ -154,6 +162,8 @@ for step in range(600):
     E, E3 = diag(x)
     pts.append(dict(eps=q*EPS_SCALE, E=E, E3d=E3))
     P(f"3D eps={q*EPS_SCALE:+.8f} E'={E:.6e} E3d={E3:.5e} deps/ds={tp*EPS_SCALE:+.2e} ds={ds:.3g} its={its}")
+    if os.path.exists(os.path.join(out, "x3d_last.npy")):
+        os.replace(os.path.join(out, "x3d_last.npy"), os.path.join(out, "x3d_prev.npy"))
     np.save(os.path.join(out, "x3d_last.npy"), x)
     json.dump(pts, open(os.path.join(out, "branch.json"), "w"), indent=1)
     if its <= 3: ds = min(ds*1.4, 0.08)
