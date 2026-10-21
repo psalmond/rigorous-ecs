@@ -1,0 +1,8 @@
+=== refine (32, 96, 24) -> (32, 96, 32)  alpha=0.5 gamma=2.0 Re=600.0 a=0.6 eps=0.0  Wed Oct 21 20:07:27 2026
+grid A: |G|=3.83e-13  E'=1.7634143076e-01 E3d=2.5815926637e-04 D/Dlam=0.5279141747
+interpolated to B: |G_B|=3.00e-05
+    newton p=0 it=0 |G|=3.000e-05
+      streak preconditioner: 11 kx blocks of size 6048, built in 392.0s
+      gmres its=18 info=0 achieved rel res=7.8e-05
+      step=1
+    newton p=0 it=1 |G|=1.006e-08

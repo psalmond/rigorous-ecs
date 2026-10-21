@@ -1,3 +1,24 @@
 2026-10-21T15:35:24Z PID 5560 : python3 scripts/keller_switch.py 0.5 2.0 600 32 64 24 0.6 results/sspm_a05g2Re600_32x64x24_a06/x2d_eps0.00340.npy 0.0034 -0.01133 results/sspm_a05g2Re600_32x64x24_a06/x2d_eps0.00380.npy 0.0038 0.00722 a05g2Re600
 2026-10-21T16:08:44Z STOP 5560
 2026-10-21T16:09:29Z PID 5817 : python3 scripts/keller_switch.py 0.5 2.0 600 32 64 24 0.6 results/sspm_a05g2Re600_32x64x24_a06/x2d_eps0.00340.npy 0.0034 -0.01133 results/sspm_a05g2Re600_32x64x24_a06/x2d_eps0.00380.npy 0.0038 0.00722 a05g2Re600
+2026-10-21T16:25:06Z STOP 5817
+2026-10-21T16:26:07Z PID 6222 : python3 scripts/keller_switch.py 0.5 2.0 600 32 64 24 0.6 results/sspm_a05g2Re600_32x64x24_a06/x2d_eps0.00340.npy 0.0034 -0.01133 results/sspm_a05g2Re600_32x64x24_a06/x2d_eps0.00380.npy 0.0038 0.00722 a05g2Re600
+2026-10-21T16:27:20Z STOP 6222
+2026-10-21T16:36:55Z PID 6446 : python3 scripts/keller_switch.py 0.5 2.0 600 32 64 24 0.6 results/sspm_a05g2Re600_32x64x24_a06/x2d_eps0.00340.npy 0.0034 -0.01133 results/sspm_a05g2Re600_32x64x24_a06/x2d_eps0.00380.npy 0.0038 0.00722 a05g2Re600
+2026-10-21T16:55:40Z STOP 6446
+2026-10-21T16:56:37Z PID 6745 : python3 scripts/ls_switch.py 0.5 2.0 600 32 64 24 0.6 a05g2Re600 0.4
+2026-10-21T17:37:22Z STOP 6745
+2026-10-21T17:37:30Z PID 7341 : python3 scripts/ls_switch.py 0.5 2.0 600 32 64 24 0.6 a05g2Re600 0.4
+2026-10-21T19:21:18Z STOP 7341
+2026-10-21T19:21:41Z PID 8184 : python3 scripts/polish_eq.py 0.5 2.0 600 0.6 32 64 24 results/ls_a05g2Re600/x3d_last.npy 0.0 results/ls_a05g2Re600/EQ_32x64x24.npy
+2026-10-21T19:40:56Z PID 8444 : python3 scripts/refine_eq.py 0.5 2.0 600 0.6 32 64 24 32 64 32 results/ls_a05g2Re600/EQ_32x64x24.npy 0.0 EQ_a05g2Re600_Nz32
+2026-10-21T19:43:14Z PID 8534 : python3 scripts/refine_eq.py 0.5 2.0 600 0.6 32 64 32 32 64 40 results/refine_EQ_a05g2Re600_Nz32/xB.npy 0.0 EQ_a05g2Re600_Nz40
+2026-10-21T19:45:56Z STOP 8534
+2026-10-21T19:46:31Z PID 8603 : python3 scripts/refine_eq.py 0.5 2.0 600 0.6 32 64 32 32 64 40 results/refine_EQ_a05g2Re600_Nz32/xB.npy 0.0 EQ_a05g2Re600_Nz40
+2026-10-21T19:51:18Z PID 8689 : python3 scripts/refine_eq.py 0.5 2.0 600 0.6 32 64 24 32 96 24 results/ls_a05g2Re600/EQ_32x64x24.npy 0.0 EQ_a05g2Re600_Ny96
+2026-10-21T19:54:36Z PID 8801 : python3 scripts/refine_eq.py 0.5 2.0 600 0.6 32 96 24 32 128 24 results/refine_EQ_a05g2Re600_Ny96/xB.npy 0.0 EQ_a05g2Re600_Ny128
+2026-10-21T19:59:16Z PID 8887 : python3 scripts/refine_eq.py 0.5 2.0 600 0.6 32 64 32 48 64 32 results/refine_EQ_a05g2Re600_Nz32/xB.npy 0.0 EQ_a05g2Re600_Nx48
+2026-10-21T20:02:43Z PID 8971 : python3 scripts/refine_eq.py 0.5 2.0 600 0.6 32 96 24 32 96 40 results/refine_EQ_a05g2Re600_Ny96/xB.npy 0.0 EQ_a05g2Re600_ref_32x96x40
+2026-10-21T20:07:27Z PID 9089 : python3 scripts/refine_eq.py 0.5 2.0 600 0.6 32 96 24 32 96 32 results/refine_EQ_a05g2Re600_Ny96/xB.npy 0.0 EQ_a05g2Re600_ref_32x96x32
+2026-10-21T20:07:28Z PID 9097 : python3 scripts/eig_count.py 0.5 2.0 600 0.6 32 64 32 results/refine_EQ_a05g2Re600_Nz32/xB.npy 12 4.0 0.02 EQ_32x64x32
+2026-10-21T21:33:31Z STOP 9089

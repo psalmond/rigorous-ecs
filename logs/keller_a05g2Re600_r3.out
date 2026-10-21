@@ -1,0 +1,6 @@
+=== Keller switch alpha=0.5 gamma=2.0 Re=600.0 grid 32x64x24 a=0.6  Wed Oct 21 16:26:06 2026
+    newton p=0.3622 it=0 |G|=5.722e-15
+resume: eps_c=0.0036220 newton converged=True critical eigenvalue +1.396e-04
+bifurcation point eps_c=0.003622, critical eigenvalue +1.396e-04; |phi|_x-mean = 0.0e+00 (should be ~0)
+      streak preconditioner: 11 kx blocks of size 2880, built in 38.6s
+Keller predictor ds=0.01: |G| first-order 6.700e-03 -> second-order 1.660e-01

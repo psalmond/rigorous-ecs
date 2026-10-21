@@ -1,2 +1,19 @@
 === Keller switch alpha=0.5 gamma=2.0 Re=600.0 grid 32x64x24 a=0.6  Wed Oct 21 16:09:28 2026
     newton p=0.3622 it=0 |G|=3.394e-08
+      streak preconditioner: 11 kx blocks of size 2880, built in 40.5s
+      gmres its=4 info=1 achieved rel res=1.1e-05
+      step=1
+    newton p=0.3622 it=1 |G|=4.086e-11
+      gmres its=78 info=1 achieved rel res=9.4e-06
+      step=1
+    newton p=0.3622 it=2 |G|=5.722e-15
+resume: eps_c=0.0036220 newton converged=True critical eigenvalue +1.396e-04
+bifurcation point eps_c=0.003622, critical eigenvalue +1.396e-04; |phi|_x-mean = 0.0e+00 (should be ~0)
+      streak preconditioner: 11 kx blocks of size 2880, built in 39.1s
+      deflation: |M^-1 u| = 1.636e+01 (amplification of the critical direction removed)
+      arclength corr it=0 |G|=6.70e-03 arc=+0.0e+00 gmres its=265 info=1 (diag)
+      streak preconditioner: 11 kx blocks of size 2880, built in 40.6s
+      deflation skipped: |M^-1 u| = 4.10e-01 (u not near-null)
+      arclength corr it=1 |G|=1.57e-03 arc=-1.6e-09 gmres its=800 info=1 (diag)
+      streak preconditioner: 11 kx blocks of size 2880, built in 40.0s
+      deflation skipped: |M^-1 u| = 5.89e-01 (u not near-null)
