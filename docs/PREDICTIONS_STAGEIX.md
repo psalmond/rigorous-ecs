@@ -31,3 +31,10 @@ Added, not changed. Registered while ls_switch.py is continuing the 3D branch; t
 - **R3 (spanwise and streamwise resolution).** Nz 24 → 32 and Nx 32 → 48, separately: E′ and D/D_lam change by ≤ 1e−5 and E3d by ≤ 1e−4 (looser, because the dealiasing cutoffs are only 7 and 10 modes).
 - **R4.** W4 applies unchanged: once found and refined, the ε = 0 state has exactly 1 unstable eigenvalue in the symmetric subspace.
 - **Failure handling.** If R2 or R3 fails, the state is reported as unresolved and the grid is increased (rented machine if needed). No claim is made from a failed refinement.
+
+### Amendment 2 (2026-10-21, session 25): after R3 (Nz) was scored
+
+- **R3 outcome, recorded before any further run.** For Nz 24 → 32 the relative changes were E′ 7.78e−5, D 5.19e−5 and E3d 3.02e−5. **FAIL** for E′ and D (predicted ≤ 1e−5); pass for E3d (≤ 1e−4). The state persists: Newton took 2 iterations, residual 8e−13, |Δx|/|x| = 8.2e−5.
+- **R3b (new).** For Nz 32 → 40, from the Nz = 32 state, the relative changes in E′, D and E3d are each ≤ 3e−6. The basis: the z-spectrum at Nz = 32 decays to 2.3e−8, i.e. 6 decades.
+- **R2 (unchanged)** is tested from the 32×64×24 state (Ny 64 → 96). The memory limit (7 GB) does not allow Ny = 96 at Nz = 32 here.
+- **R3-x (unchanged R3 for Nx 32 → 48)** is tested from the 32×64×32 state.
