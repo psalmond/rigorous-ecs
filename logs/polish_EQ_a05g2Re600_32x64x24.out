@@ -1,0 +1,26 @@
+=== polish eps=0.0 grid 32x64x24 a=0.6 from results/ls_a05g2Re600/x3d_last.npy  Wed Oct 21 19:21:41 2026
+    newton p=0 it=0 |G|=7.546e-05
+      streak preconditioner: 11 kx blocks of size 2880, built in 38.8s
+      gmres its=12 info=1 achieved rel res=1.1e-01
+      step=1
+    newton p=0 it=1 |G|=6.963e-05
+      gmres its=17 info=1 achieved rel res=2.9e-03
+      step=1
+    newton p=0 it=2 |G|=7.153e-07
+      gmres its=29 info=1 achieved rel res=1.8e-03
+      step=1
+    newton p=0 it=3 |G|=1.296e-09
+      gmres its=800 info=1 achieved rel res=1.6e-01
+      step=1
+    newton p=0 it=4 |G|=2.024e-10
+      streak preconditioner: 11 kx blocks of size 2880, built in 40.4s
+      gmres its=800 info=1 achieved rel res=6.7e-01
+      step=1
+    newton p=0 it=5 |G|=1.348e-10
+      round-off floor reached (|G| 2.02e-10 -> 1.35e-10); accepting
+EQUILIBRIUM eps=0.0: converged=True |G|=1.35e-10 |R|/|u|=2.87e-13
+   E'=1.7632357048e-01  E3d=2.5814753297e-04  D/Dlam=0.5279497287  I/Dlam=0.5279497287  (I-D)/D=-6.65e-13  sym defect=3.7e-18
+   s-spectrum: 2.7e-01 3.0e-01 3.1e-02 8.0e-02 1.1e-02 1.4e-02 2.6e-03 2.2e-03 3.4e-04 3.2e-04 2.0e-04 1.2e-04 9.8e-05 4.9e-05 3.0e-05 2.5e-05 1.9e-05 1.2e-05 1.1e-05 8.6e-06 5.5e-06 3.2e-06 3.0e-06 2.1e-06 1.3e-06 7.1e-07 5.4e-07 4.3e-07 2.5e-07 1.9e-07 9.2e-08 1.9e-07
+   z-spectrum: 1.2e-02 4.8e-03 2.7e-04 2.1e-04 3.4e-05 1.4e-05 3.8e-06 1.3e-06 0.0e+00
+   x-spectrum: 1.2e-02 2.0e-04 9.6e-06 6.6e-07 5.2e-08 4.3e-09 8.8e-10 2.5e-10 4.0e-11 5.5e-12 9.7e-13
+=== end Wed Oct 21 19:40:38 2026

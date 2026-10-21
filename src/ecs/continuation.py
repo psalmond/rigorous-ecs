@@ -57,11 +57,19 @@ class PrecondCache:
 
 
 def _solve(A, b, n, rtol, restart, maxiter, Minv):
+    """GMRES with RIGHT preconditioning: solve (A M^-1) y = b, x = M^-1 y.
+    GMRES then minimises (and its stopping test measures) the TRUE residual |b - A x|.
+    (scipy's M= argument preconditions so that the stopping test sees the preconditioned residual;
+    with a preconditioner that strongly rescales some directions this stops early with a true residual
+    orders of magnitude larger -- the 'info=1' seen throughout session 25.)"""
     nit = [0]
-    M = None if Minv is None else LinearOperator((n, n), matvec=Minv, dtype=float)
-    dx, info = gmres(A, b, rtol=rtol, restart=restart, maxiter=maxiter, M=M,
-                     callback=lambda r: nit.__setitem__(0, nit[0] + 1), callback_type="pr_norm")
-    return dx, info, nit[0]
+    cb = dict(callback=lambda r: nit.__setitem__(0, nit[0] + 1), callback_type="pr_norm")
+    if Minv is None:
+        dx, info = gmres(A, b, rtol=rtol, restart=restart, maxiter=maxiter, **cb)
+        return dx, info, nit[0]
+    AP = LinearOperator((n, n), matvec=lambda y: A @ Minv(y), dtype=float)
+    y, info = gmres(AP, b, rtol=rtol, restart=restart, maxiter=maxiter, **cb)
+    return Minv(y), info, nit[0]
 
 
 def newton_fixed(G, J, x, p, tol=1e-11, maxit=25, rtol=1e-8, restart=800, maxiter=1, log=print, save=None, pcache=None,

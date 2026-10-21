@@ -59,7 +59,8 @@ xB0 = WB.to_vec(refine_mapped(WA, WA.project(WA.from_vec(xA)), WB))
 P(f"interpolated to B: |G_B|={ct.rms(GB(xB0, eps)):.2e}")
 del WA
 pc = ct.PrecondCache(lambda x, q: StreakPreconditioner(WB, WB.project(WB.from_vec(x)), log=P), rebuild_its=40, log=P)
-xB, ok = ct.newton_fixed(GB, lambda x, q, v: nk.dG_of(WB, x, v), xB0, eps, tol=1e-12, maxit=20, log=P, pcache=pc)
+xB, ok = ct.newton_fixed(GB, lambda x, q, v: nk.dG_of(WB, x, v), xB0, eps, tol=1e-12, maxit=20, log=P, pcache=pc,
+                         forcing=1e-4, stall=1e-9, save=os.path.join(out, "xB.npy"))
 iB = invariants(WB, xB)
 P(f"grid B: converged={ok}  E'={iB['E']:.10e} E3d={iB['E3d']:.10e} D/Dlam={iB['D']:.10f}")
 for k in ("E", "E3d", "D"):

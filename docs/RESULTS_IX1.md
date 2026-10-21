@@ -56,6 +56,33 @@ The −0.00708 and −0.01120 entries are ε-independent viscous modes, −(α²
 
 **Bug found and fixed (2026-10-21): wavenumber truncation.** `(fftfreq(N)*N).astype(int)` truncates ±6.999… to ±6 when N = 24 or 48, so the kz = ±7 modes were mislabelled. This made the preconditioner's kz → −kz permutation wrong, and with it every kx ≠ 0 block: |M⁻¹Jv − v| was O(1), and 81 at m = 1. After the fix every harmonic is exact to ≤ 2.4e−11. Newton residuals, converged states and the block eigenvalues are unaffected: the solver core uses float wavenumbers, and the eigenvalues were recomputed and found identical. Affected: GMRES iteration counts (the earlier slowness), the eigenvector fields (φ), grid transplant (`from_uniform`), and printed spectra.
 
+## 6. Branch switch and the ε = 0 state (32×64×24, a = 0.6): PENDING REFINEMENT
+
+**Normal form.** Lyapunov–Schmidt at the pitchfork (`scripts/ls_switch.py`, `scripts/lyap_schmidt_check.py`):
+- ε_c* = 0.00361906.
+- q − q_c* = −1.0914e−2 a². The imaginary part of c₃/μ is 1.6e−12 of the real part, as equivariance requires.
+- The bifurcation is **subcritical**.
+
+**First 3D states.** Newton from the normal-form guess converged in 2 iterations at a = 0.4 and a = 0.6. The amplitudes came out at 0.4001 and 0.6002, and E3d scales as a².
+
+**Continuation.** ε decreases monotonically from 0.00360 to −0.0001 with no fold. R1 holds.
+
+**ε = 0 equilibrium** (`results/ls_a05g2Re600/EQ_32x64x24.npy`):
+
+| quantity | value |
+|---|---|
+| \|G\| (rms) | 1.35e−10 (round-off floor) |
+| \|R\|/\|u\| | 2.87e−13 |
+| E′ (perturbation energy) | 0.17632357048 |
+| E3d | 2.5814753297e−4 (E3d/E′ = 1.5e−3: weak wave, lower-branch-like) |
+| D/D_lam = I/D_lam | 0.5279497287 ((I − D)/D = −6.7e−13) |
+| symmetry defect | 3.7e−18 |
+| x-spectrum | 1.2e−2 → 9.7e−13 (10 modes) |
+| z-spectrum | 1.2e−2 → 1.3e−6 at the cutoff (marginal) |
+| s-spectrum | 0.3 → ~1e−7 at Nyquist |
+
+**Status.** Not claimed until R2/R3 refinements pass. The z-direction is the weakest and is refined first.
+
 ## Predictions
 
 | # | Outcome | Evidence |
