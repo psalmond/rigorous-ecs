@@ -38,3 +38,12 @@ Added, not changed. Registered while ls_switch.py is continuing the 3D branch; t
 - **R3b (new).** For Nz 32 → 40, from the Nz = 32 state, the relative changes in E′, D and E3d are each ≤ 3e−6. The basis: the z-spectrum at Nz = 32 decays to 2.3e−8, i.e. 6 decades.
 - **R2 (unchanged)** is tested from the 32×64×24 state (Ny 64 → 96). The memory limit (7 GB) does not allow Ny = 96 at Nz = 32 here.
 - **R3-x (unchanged R3 for Nx 32 → 48)** is tested from the 32×64×32 state.
+
+### Amendment 3 (2026-10-21, session 25): R2 scored; R2b registered
+
+- **R3b outcome.** For Nz 32 → 40 the relative changes were E′ 1.52e−6, D 1.01e−6 and E3d 7.1e−7. **PASS** (≤ 3e−6).
+- **R2 outcome.** For Ny 64 → 96 at 32×·×24 the relative changes were E′ 1.01e−4, D 6.73e−5 and E3d 4.55e−5. **FAIL** (predicted ≤ 1e−6 for E′ and D, ≤ 1e−5 for E3d). The state persists (Newton 2 its, |G| 3.8e−13).
+  - Observation: the interpolation residual was 1.1e−6 but the state moved 5.2e−5. Truncation errors are amplified by roughly 10³–10⁴, consistent with lift-up non-normality.
+  - Hence spectral decay of the coefficients overstates the accuracy of the invariants by that factor.
+- **R2b (new).** For Ny 96 → 128 at 32×·×24 the relative changes in E′, D and E3d are each ≤ 2e−6. The basis: the s-spectrum at Ny = 96 decays to about 1e−10, against about 1e−7 at Ny = 64, so ×1e−3 better input with similar amplification.
+  - Run with a single-precision streak preconditioner, which affects only the GMRES rate; GMRES is right-preconditioned, so the true residual is in double.
