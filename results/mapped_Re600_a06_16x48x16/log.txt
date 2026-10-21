@@ -1,0 +1,13 @@
+=== mapped re-solve results/EQ_waleffe_a1g2_Re600_16x32x16.npy  uniform 16x32x16 -> mapped 16x48x16 a=0.6  Re=600.0  Wed Oct 21 11:16:34 2026
+uniform state:   E'=1.12445942e-02  E3d=5.04668709e-05  D/Dlam=0.94719256
+transported:     |G|=1.604e-03
+    newton p=0 it=0 |G|=1.604e-03
+      gmres its=647 info=0 achieved rel res=9.8e-09
+      step=0.125
+    newton p=0 it=1 |G|=1.441e-03
+      gmres its=651 info=0 achieved rel res=9.9e-09
+      step=0.125
+    newton p=0 it=2 |G|=1.408e-03
+      gmres its=654 info=0 achieved rel res=9.5e-09
+      step=0.0625
+    newton p=0 it=3 |G|=1.391e-03

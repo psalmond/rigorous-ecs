@@ -27,7 +27,11 @@ def newton_fixed(G, J, x, p, tol=1e-11, maxit=25, rtol=1e-8, restart=800, maxite
         if gn < tol:
             return x, True
         A = LinearOperator((n, n), matvec=lambda v: J(x, p, v), dtype=float)
-        dx, _ = gmres(A, -g, rtol=rtol, restart=restart, maxiter=maxiter)
+        nit = [0]
+        dx, info = gmres(A, -g, rtol=rtol, restart=restart, maxiter=maxiter,
+                         callback=lambda r: nit.__setitem__(0, nit[0] + 1), callback_type="pr_norm")
+        lin_res = np.linalg.norm(A @ dx + g) / np.linalg.norm(g)
+        log(f"      gmres its={nit[0]} info={info} achieved rel res={lin_res:.1e}")
         lam = 1.0
         for _ in range(10):
             xt = x + lam * dx

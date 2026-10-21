@@ -1,0 +1,13 @@
+M1   PASS  value=5.775e-14  criterion: a=0 mapped rhs == uniform rhs, rel <= 1e-12
+     idem=3.8e-15 div=4.2e-13 J-orth=7.2e-18 sym=5.1e-15
+M2   PASS  value=4.245e-13  criterion: projection idempotent/div-free/J-orthogonal/symmetric <= 1e-12
+M3   PASS  value=4.806e-14  criterion: rhs(S u) = S rhs(u), rel <= 1e-12
+M4   PASS  value=3.631e-17  criterion: <N(u),u>_J / (|N||u|) <= 1e-13
+M5   PASS  value=1.413e-11  criterion: central-FD Jacobian <= 1e-8
+     laminar residual*Re at Ny=32,48,64: 1.3e-08 8.0e-12 2.2e-11
+M6   FAIL  value=2.194e-11  criterion: laminar residual (x Re) <= 1e-10 at Ny=64, decreasing
+M7   PASS  value=6.747e-15  criterion: uniform -> mapped(Ny=128,a=0.6) -> uniform round trip <= 1e-10
+     budget mismatch dt=0.01: 1.76e-06  dt=0.005: 4.18e-07  ratio 4.21
+M8   PASS  value=4.180e-07  criterion: mismatch <= 1e-4, ratio >= 3
+elapsed 53.5s
+SOME FAIL

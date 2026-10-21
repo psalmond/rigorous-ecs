@@ -163,6 +163,21 @@ class Waleffe:
         """du/dt for the projected system."""
         return self.nonlin(uh) - self.K2 / self.Re * uh + self.project(self.fh) + self.gh
 
+    # ---------------------------------------------------------------- generic linear-operator interface
+    # (shared with ecs.mapped.WaleffeMapped so Newton/continuation/eigs code is grid-agnostic)
+    def visc(self, h):
+        """Viscous operator L h = (1/Re) Lap h."""
+        return -self.K2 / self.Re * h
+
+    def stokes_solve(self, h):
+        """L^{-1} h on the non-kernel modes (kernel = mean modes, mapped to 0)."""
+        return -self.Re * self.K2inv * h
+
+    def cn_apply(self, h, ex, dt):
+        """One CN(implicit L)/AB(explicit ex) update: (I - dt/2 L)^{-1}[(I + dt/2 L) h + dt ex]."""
+        Lop = -self.K2 / self.Re
+        return ((1 + 0.5 * dt * Lop) * h + dt * ex) / (1 - 0.5 * dt * Lop)
+
     # ---------------------------------------------------------------- norms
     def norm(self, uh):
         """L2 norm over the physical slab |y| <= 1, normalised by volume (= rms)."""
@@ -193,10 +208,7 @@ class Waleffe:
 
     # ---------------------------------------------------------------- time stepping (CNAB2)
     def step(self, uh, dt, nsteps, Nprev=None):
-        Lop = -self.K2 / self.Re
         fh = self.project(self.fh) + self.gh
-        a = (1 + 0.5 * dt * Lop) / (1 - 0.5 * dt * Lop)
-        b = dt / (1 - 0.5 * dt * Lop)
         N0 = self.nonlin(uh) if Nprev is None else Nprev
         Nm = N0
         first = Nprev is None
@@ -207,7 +219,6 @@ class Waleffe:
                 first = False
             else:
                 Nex = 1.5 * N0 - 0.5 * Nm
-            uh = a * uh + b * (Nex + fh)
-            uh = self.project(uh)
+            uh = self.project(self.cn_apply(uh, Nex + fh, dt))
             Nm = N0
         return uh, Nm

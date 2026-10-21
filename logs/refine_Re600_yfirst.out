@@ -1,0 +1,15 @@
+    newton p=0 it=0 |G|=1.098e-14
+grid (16, 32, 16): converged=True (0s)  |R|/|u|=8.56e-16  E'=1.12445942e-02  E3d=5.04668709e-05  D=3.89517327e-03  I=3.89517327e-03  D/D_lam=0.94719256
+   max|coef| vs |m|  x: 6.7e-01 1.2e-03 8.6e-05 1.2e-05 2.3e-06 3.9e-07 0.0e+00 0.0e+00 0.0e+00
+                     y: 9.2e-02 6.7e-01 2.0e-02 7.5e-03 2.8e-03 9.8e-04 8.6e-04 6.3e-04 6.1e-04 3.3e-04 3.7e-04 0.0e+00 0.0e+00 0.0e+00 0.0e+00 0.0e+00 0.0e+00
+                     z: 6.7e-01 9.2e-02 1.2e-02 4.6e-03 2.8e-04 2.5e-04 0.0e+00 0.0e+00 0.0e+00
+    newton p=0 it=0 |G|=1.281e-03
+      gmres its=646 info=0 achieved rel res=9.9e-09
+      step=0.125
+    newton p=0 it=1 |G|=1.176e-03
+      gmres its=651 info=0 achieved rel res=9.7e-09
+      step=0.0625
+    newton p=0 it=2 |G|=1.140e-03
+      gmres its=661 info=0 achieved rel res=9.5e-09
+      step=0.0625
+    newton p=0 it=3 |G|=1.122e-03

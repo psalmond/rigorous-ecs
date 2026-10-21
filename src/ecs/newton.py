@@ -24,28 +24,24 @@ import numpy as np
 from scipy.sparse.linalg import LinearOperator, eigs, gmres
 
 
-def _Linv(W):
-    return -W.Re * W.K2inv
-
-
 def G_of(W, x):
     uh = W.project(W.from_vec(x))
-    g = W.from_vec(x) + _Linv(W)[None] * (W.nonlin(uh) + W.project(W.fh))
+    g = W.from_vec(x) + W.stokes_solve(W.nonlin(uh) + W.project(W.fh))
     return W.phys(g).ravel()
 
 
 def dG_of(W, x, v):
     uh = W.project(W.from_vec(x))
     vh = W.from_vec(v)
-    g = vh + _Linv(W)[None] * W.dnonlin(uh, W.project(vh))
+    g = vh + W.stokes_solve(W.dnonlin(uh, W.project(vh)))
     return W.phys(g).ravel()
 
 
 def dG_dRe(W, x):
-    """Derivative of G with respect to Re (G = x + (-Re/K2)(N + f(Re)), f ~ 1/Re)."""
+    """Derivative of G with respect to Re.  G = x + L^{-1}(N + f) with L = Lap/Re and
+    f ~ 1/Re, so L^{-1} f is Re-independent and d/dRe[L^{-1} N] = L^{-1} N / Re."""
     uh = W.project(W.from_vec(x))
-    # d/dRe [ -Re/K2 * N ] = -N/K2 ;  -Re/K2 * f(Re) is Re-independent (f ~ 1/Re)
-    g = -W.K2inv[None] * W.nonlin(uh)
+    g = W.stokes_solve(W.nonlin(uh)) / W.Re
     return W.phys(g).ravel()
 
 
@@ -145,9 +141,6 @@ def eigs_timestepper(W, x, k=6, T=4.0, dt=0.02, kx_abs=None, tol=1e-8, seed=0, r
     """
     n = x.size
     uh0 = W.project(W.from_vec(x))
-    Lop = -W.K2 / W.Re
-    a = (1 + 0.5 * dt * Lop) / (1 - 0.5 * dt * Lop)
-    b = dt / (1 - 0.5 * dt * Lop)
     if kx_abs is None:
         sel = np.ones_like(W.KX, dtype=bool)
     else:
@@ -163,7 +156,7 @@ def eigs_timestepper(W, x, k=6, T=4.0, dt=0.02, kx_abs=None, tol=1e-8, seed=0, r
         for s in range(nsteps):
             D0 = W.dnonlin(uh0, vh)
             ex = D0 if Dm is None else 1.5 * D0 - 0.5 * Dm
-            vh = Pe(a * vh + b * ex)
+            vh = Pe(W.cn_apply(vh, ex, dt))
             Dm = D0
         return W.phys(vh).ravel()
 
@@ -173,7 +166,7 @@ def eigs_timestepper(W, x, k=6, T=4.0, dt=0.02, kx_abs=None, tol=1e-8, seed=0, r
     mus, vecs = eigs(A, k=k, which="LM", tol=tol, v0=v0, maxiter=5000)
     def Aop(v):  # generator A = P(dN + L) applied to a (real) vector
         vh = Pe(W.from_vec(v))
-        return W.phys(Pe(W.dnonlin(uh0, vh) + Lop[None] * vh)).ravel()
+        return W.phys(Pe(W.dnonlin(uh0, vh) + W.visc(vh))).ravel()
 
     out = []
     for j in range(len(mus)):
@@ -200,11 +193,10 @@ def leading_eigs(W, x, k=8, tol=1e-9):
     """
     n = x.size
     uh = W.project(W.from_vec(x))
-    Lop = -W.K2 / W.Re
 
     def mv(v):
         vh = W.project(W.from_vec(v))
-        return W.phys(W.dnonlin(uh, vh) + Lop[None] * vh).ravel()
+        return W.phys(W.dnonlin(uh, vh) + W.visc(vh)).ravel()
 
     A = LinearOperator((n, n), matvec=mv, dtype=float)
     vals, vecs = eigs(A, k=k, which="LR", tol=tol, maxiter=20000)

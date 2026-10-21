@@ -1,0 +1,8 @@
+=== Re continuation from results/EQ_waleffe_a1g2_Re600_16x32x16.npy: alpha=1.0 gamma=2.0 Re0=600.0 grid 16x32x16 dRe=-20.0  Wed Oct 21 11:11:56 2026
+{"Re": 600.0, "E": 0.01124459415835842, "E3d": 5.04668708512788e-05, "D_rel": 0.9471925600633491, "tail_y": 0.00037498488387640634, "tail_z": 0.00028388969380327693}
+  step 0: p=5.800002  tangent_p=-1.000e+00  ds=0.2  corrector its=2
+Re=  580.000  E'=1.11834e-02  E3d=5.3328e-05  D/Dlam=0.94674  tail_y=3.7e-04  tail_z=2.7e-04  dRe/ds=-1.000e+00
+  step 1: p=5.500007  tangent_p=-1.000e+00  ds=0.3  corrector its=2
+Re=  550.001  E'=1.10052e-02  E3d=5.8506e-05  D/Dlam=0.94623  tail_y=3.7e-04  tail_z=2.6e-04  dRe/ds=-1.000e+00
+  step 2: p=5.050021  tangent_p=-9.999e-01  ds=0.45  corrector its=3
+Re=  505.002  E'=1.04493e-02  E3d=6.9142e-05  D/Dlam=0.94618  tail_y=3.7e-04  tail_z=3.1e-04  dRe/ds=-9.999e-01
