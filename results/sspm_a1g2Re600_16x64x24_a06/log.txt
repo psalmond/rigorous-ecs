@@ -1,0 +1,1 @@
+=== graded SSP alpha=1.0 gamma=2.0 Re=600.0 grid 16x64x24 a=0.6  Wed Oct 21 12:26:57 2026

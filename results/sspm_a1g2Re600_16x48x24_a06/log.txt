@@ -1,0 +1,7 @@
+=== graded SSP alpha=1.0 gamma=2.0 Re=600.0 grid 16x48x24 a=0.6  Wed Oct 21 11:35:16 2026
+      streak preconditioner: 6 kx blocks of size 2160, built in 40.6s
+      streak preconditioner: 6 kx blocks of size 2160, built in 41.1s
+      streak preconditioner: 6 kx blocks of size 2160, built in 40.1s
+      streak preconditioner: 6 kx blocks of size 2160, built in 38.3s
+      streak preconditioner: 6 kx blocks of size 2160, built in 39.3s
+2D eps=0.00020 E'=1.1552e-03  rightmost block-1 eigs (sym fraction): +0.58488-0.0000i(0.00)  -0.00167+0.0000i(0.00)  -0.00167-0.0000i(0.00)  -0.00578-0.0000i(0.00)  -0.00578+0.0000i(0.00)

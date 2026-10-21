@@ -70,3 +70,15 @@ PID 2614
   (iv) z-tail also unresolved (2.5-3e-4 at the 16-point cutoff).
   Both runs stopped (PIDs 2560, 2614).  Not to be claimed.  Plan: redo homotopy + branch switch on a resolved
   graded grid with a streak (mean-flow) block preconditioner.
+PID 2935
+- graded SSP run1 (PID 2935) stopped after first 2D step: block eigenvalues implausible (+0.585 real, degenerate pairs, sym fraction 0 for all) -> debugging block_eigs.
+- FINDING: block_eigs is CORRECT (laminar 8x32x12 a=0.6: block +0.02247+-1.0096i vs time-stepper +0.02257+-1.0098i),
+  but the GRADED DISCRETISATION makes LAMINAR Waleffe flow linearly UNSTABLE (spurious; laminar is stable for all Re).
+  The uniform dealiased solver had laminar stable (-0.0399+-1.376i at Re=600).  Gates M1-M8 tested consistency, not
+  the spectrum: gate-design gap.  Mapping the spurious instability in (a, Ny) next.
+- Debug of block eigenvalues: (a) the +0.59 eigenvalue is a non-symmetric odd-even grid mode, excluded by the wall
+  symmetry; (b) the 'sym fraction 0' everywhere came from degenerate (+-kz) eigenspaces -> replaced by solving the
+  eigenproblem inside the (wall, s1)-symmetric subspace of the block (block_eigs_sym; matches time-stepper to 1e-4).
+  (c) Laminar scan (logs/laminar_spectrum_scan_Re600.log): spurious laminar instability ONLY at a=0.6, Ny=32
+  (under-resolved walls); a=0.6 Ny>=64 stable and converged (-0.00833).  New spectral gate M9 registered.
+PID 3552

@@ -6,3 +6,11 @@ Re=  580.000  E'=1.11834e-02  E3d=5.3328e-05  D/Dlam=0.94674  tail_y=3.7e-04  ta
 Re=  550.001  E'=1.10052e-02  E3d=5.8506e-05  D/Dlam=0.94623  tail_y=3.7e-04  tail_z=2.6e-04  dRe/ds=-1.000e+00
   step 2: p=5.050021  tangent_p=-9.999e-01  ds=0.45  corrector its=3
 Re=  505.002  E'=1.04493e-02  E3d=6.9142e-05  D/Dlam=0.94618  tail_y=3.7e-04  tail_z=3.1e-04  dRe/ds=-9.999e-01
+  step 3: corrector failed, ds -> 0.338
+  step 4: p=4.712550  tangent_p=-9.998e-01  ds=0.338  corrector its=3
+Re=  471.255  E'=9.61582e-03  E3d=8.0767e-05  D/Dlam=0.94723  tail_y=3.9e-04  tail_z=3.6e-04  dRe/ds=-9.998e-01
+  step 5: corrector failed, ds -> 0.253
+  step 6: p=4.459519  tangent_p=-9.984e-01  ds=0.253  corrector its=4
+Re=  445.952  E'=8.25593e-03  E3d=9.4082e-05  D/Dlam=0.94983  tail_y=4.2e-04  tail_z=4.5e-04  dRe/ds=-9.984e-01
+  step 7: corrector failed, ds -> 0.127
+  step 8: corrector failed, ds -> 0.0633

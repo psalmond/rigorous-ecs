@@ -1,0 +1,6 @@
+sym-block eigs (22.5s): +0.02247-1.0096i  +0.02247+1.0096i  +0.02161-0.9740i  +0.02161+0.9740i  +0.00905+0.6669i  +0.00905-0.6669i
+   +0.02247-1.0096i  full-symmetry fraction 0.710
+   +0.02247+1.0096i  full-symmetry fraction 0.710
+   +0.02161-0.9740i  full-symmetry fraction 0.712
+   +0.02161+0.9740i  full-symmetry fraction 0.712
+time-stepper (symmetric subspace) reference: +0.02257-1.0098i  +0.02170-0.9741i  +0.00910+0.6670i

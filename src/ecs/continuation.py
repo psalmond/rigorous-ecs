@@ -18,7 +18,29 @@ def rms(v):
     return np.linalg.norm(v) / np.sqrt(v.size)
 
 
-def newton_fixed(G, J, x, p, tol=1e-11, maxit=25, rtol=1e-8, restart=800, maxiter=1, log=print, save=None):
+class PrecondCache:
+    """Holds a preconditioner built at some state; rebuilt when GMRES gets slow."""
+
+    def __init__(self, factory, rebuild_its=40, log=print):
+        self.factory, self.rebuild_its, self.log = factory, rebuild_its, log
+        self.Minv = None
+        self.last_its = 10**9
+
+    def get(self, x, p):
+        if self.Minv is None or self.last_its > self.rebuild_its:
+            self.Minv = self.factory(x, p)
+        return self.Minv
+
+
+def _solve(A, b, n, rtol, restart, maxiter, Minv):
+    nit = [0]
+    M = None if Minv is None else LinearOperator((n, n), matvec=Minv, dtype=float)
+    dx, info = gmres(A, b, rtol=rtol, restart=restart, maxiter=maxiter, M=M,
+                     callback=lambda r: nit.__setitem__(0, nit[0] + 1), callback_type="pr_norm")
+    return dx, info, nit[0]
+
+
+def newton_fixed(G, J, x, p, tol=1e-11, maxit=25, rtol=1e-8, restart=800, maxiter=1, log=print, save=None, pcache=None):
     n = x.size
     for it in range(maxit):
         g = G(x, p)
@@ -27,9 +49,11 @@ def newton_fixed(G, J, x, p, tol=1e-11, maxit=25, rtol=1e-8, restart=800, maxite
         if gn < tol:
             return x, True
         A = LinearOperator((n, n), matvec=lambda v: J(x, p, v), dtype=float)
-        nit = [0]
-        dx, info = gmres(A, -g, rtol=rtol, restart=restart, maxiter=maxiter,
-                         callback=lambda r: nit.__setitem__(0, nit[0] + 1), callback_type="pr_norm")
+        Minv = None if pcache is None else pcache.get(x, p)
+        dx, info, its = _solve(A, -g, n, rtol, restart, maxiter, Minv)
+        if pcache is not None:
+            pcache.last_its = its
+        nit = [its]
         lin_res = np.linalg.norm(A @ dx + g) / np.linalg.norm(g)
         log(f"      gmres its={nit[0]} info={info} achieved rel res={lin_res:.1e}")
         lam = 1.0
@@ -47,10 +71,11 @@ def newton_fixed(G, J, x, p, tol=1e-11, maxit=25, rtol=1e-8, restart=800, maxite
     return x, rms(G(x, p)) < tol
 
 
-def tangent(J, Gp, x, p, prev=None, rtol=1e-9, restart=800, maxiter=1):
+def tangent(J, Gp, x, p, prev=None, rtol=1e-9, restart=800, maxiter=1, pcache=None):
     n = x.size
     A = LinearOperator((n, n), matvec=lambda v: J(x, p, v), dtype=float)
-    dxdp, _ = gmres(A, -Gp(x, p), rtol=rtol, restart=restart, maxiter=maxiter)
+    Minv = None if pcache is None else pcache.get(x, p)
+    dxdp, _, its = _solve(A, -Gp(x, p), n, rtol, restart, maxiter, Minv)
     t = np.concatenate([dxdp / np.sqrt(n), [1.0]])
     t /= np.linalg.norm(t)
     tx, tp = t[:n], t[n]
@@ -59,7 +84,7 @@ def tangent(J, Gp, x, p, prev=None, rtol=1e-9, restart=800, maxiter=1):
     return tx, tp
 
 
-def arclength(G, J, Gp, x, p, tx, tp, ds, tol=1e-10, maxit=12, rtol=1e-8, restart=800, maxiter=1, log=print):
+def arclength(G, J, Gp, x, p, tx, tp, ds, tol=1e-10, maxit=12, rtol=1e-8, restart=800, maxiter=1, log=print, pcache=None):
     """Predictor (along tangent) + Newton corrector on the bordered system.
     Tangent (tx, tp) is a unit vector in the scaled norm (x/sqrt(n), p)."""
     n = x.size
@@ -79,24 +104,32 @@ def arclength(G, J, Gp, x, p, tx, tp, ds, tol=1e-10, maxit=12, rtol=1e-8, restar
             return np.concatenate([J(xc, pc, v) + dq * gp, [np.dot(v, tx) / np.sqrt(n) + dq * tp]])
 
         A = LinearOperator((n + 1, n + 1), matvec=mv, dtype=float)
-        dz, _ = gmres(A, -np.concatenate([g, [arc]]), rtol=rtol, restart=restart, maxiter=maxiter)
+        Minv = None
+        if pcache is not None:
+            Mx = pcache.get(xc, pc)
+
+            def Minv(z, Mx=Mx):
+                return np.concatenate([Mx(z[:n]), z[n:]])
+        dz, _, its = _solve(A, -np.concatenate([g, [arc]]), n + 1, rtol, restart, maxiter, Minv)
+        if pcache is not None:
+            pcache.last_its = its
         xc = xc + dz[:n]
         pc = pc + dz[n]
     ok = rms(G(xc, pc)) < 10 * tol
     return xc, pc, ok, maxit
 
 
-def continue_branch(G, J, Gp, x0, p0, ds0, nsteps, stop=None, ds_min=1e-4, ds_max=None, log=print, callback=None):
+def continue_branch(G, J, Gp, x0, p0, ds0, nsteps, stop=None, ds_min=1e-4, ds_max=None, log=print, callback=None, pcache=None):
     """Adaptive pseudo-arclength continuation.  Returns list of (p, x)."""
     ds_max = ds_max or 8 * abs(ds0)
     x, p = x0, p0
-    t = tangent(J, Gp, x, p)
+    t = tangent(J, Gp, x, p, pcache=pcache)
     if np.sign(t[1]) != np.sign(ds0) and t[1] != 0:
         t = (-t[0], -t[1])
     ds = abs(ds0)
     branch = [(p, x.copy())]
     for k in range(nsteps):
-        xn, pn, ok, its = arclength(G, J, Gp, x, p, t[0], t[1], ds)
+        xn, pn, ok, its = arclength(G, J, Gp, x, p, t[0], t[1], ds, pcache=pcache)
         if not ok:
             ds *= 0.5
             log(f"  step {k}: corrector failed, ds -> {ds:.3g}")
@@ -104,7 +137,7 @@ def continue_branch(G, J, Gp, x0, p0, ds0, nsteps, stop=None, ds_min=1e-4, ds_ma
                 log("  ds below minimum; stopping")
                 break
             continue
-        tn = tangent(J, Gp, xn, pn, prev=t)
+        tn = tangent(J, Gp, xn, pn, prev=t, pcache=pcache)
         x, p, t = xn, pn, tn
         branch.append((p, x.copy()))
         log(f"  step {k}: p={p:.6f}  tangent_p={t[1]:+.3e}  ds={ds:.3g}  corrector its={its}")

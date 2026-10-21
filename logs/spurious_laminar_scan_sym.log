@@ -1,0 +1,14 @@
+rightmost SYMMETRIC laminar kx=1 eigenvalues, Re=600, Nx=8, Nz=12
+a=0.0 Ny= 32: 
+a=0.0 Ny= 48: 
+a=0.0 Ny= 64: 
+a=0.0 Ny= 96: 
+a=0.3 Ny= 32: 
+a=0.3 Ny= 48: 
+a=0.3 Ny= 64: -0.00833-0.0000i
+a=0.3 Ny= 96: 
+a=0.6 Ny= 32: 
+a=0.6 Ny= 48: 
+a=0.6 Ny= 64: 
+a=0.6 Ny= 96: 
+a=0.0 Ny=32 with s-dealias: 

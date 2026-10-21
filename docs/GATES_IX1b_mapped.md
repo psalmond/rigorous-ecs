@@ -12,3 +12,11 @@
 | M8 | Energy budget along a DNS trajectory at a = 0.6, two time steps | mismatch / ∫D dt ≤ 1e−4 and decreasing at ≈ second order |
 
 **Amendment (before first run):** M7 is evaluated at Ny = 128, not 64. A band-limited function of y is *not* band-limited in s. By Jacobi–Anger its s-spectrum involves Bessel functions J_n(k_y a/π), with argument up to 3 here, so Ny = 64 can only represent it to ~1e−6. That is a resolution fact, not a code property. M7 tests the code.
+
+## Amendment 2 (2026-10-22): spectral gate M9, registered after the gap was found
+
+Gates M1–M8 test consistency (projection, symmetry, Jacobian, energy). None tests the **spectrum**. At a = 0.6, Ny = 32 the graded discretisation makes laminar flow spuriously unstable (+0.0225 ± 1.01i, confirmed independently by the time-stepper). It disappears for Ny ≥ 64 (`logs/laminar_spectrum_scan_Re600.log`).
+
+| Gate | Test | Criterion |
+|---|---|---|
+| M9 | Before any equilibrium search on a graded grid: rightmost laminar eigenvalue of the kx = α harmonic in the physical symmetry class, at the run's (Nx, Ny, Nz, a, Re) | Re(λ) < 0, and within 1e−4 of the value at 1.5× Ny |

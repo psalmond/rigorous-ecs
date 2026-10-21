@@ -1,0 +1,5 @@
+      streak preconditioner: 6 kx blocks of size 1584, built in 23.2s
+exactness on 2D base: |M^-1 J v - v|/|v| = 5.55e-12
+      streak preconditioner: 6 kx blocks of size 1584, built in 23.8s
+none   : its=647 info=0 true rel res=9.8e-09 time=191.9s
+streak : its=19 info=1 true rel res=9.0e-08 time=3.2s
