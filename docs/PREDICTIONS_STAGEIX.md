@@ -47,3 +47,9 @@ Added, not changed. Registered while ls_switch.py is continuing the 3D branch; t
   - Hence spectral decay of the coefficients overstates the accuracy of the invariants by that factor.
 - **R2b (new).** For Ny 96 → 128 at 32×·×24 the relative changes in E′, D and E3d are each ≤ 2e−6. The basis: the s-spectrum at Ny = 96 decays to about 1e−10, against about 1e−7 at Ny = 64, so ×1e−3 better input with similar amplification.
   - Run with a single-precision streak preconditioner, which affects only the GMRES rate; GMRES is right-preconditioned, so the true residual is in double.
+
+### Amendment 4 (2026-10-21, session 25): scores
+
+- **R2b.** For Ny 96 → 128 the relative changes were E′ 5.20e−10, D 3.46e−10 and E3d 2.33e−10. **PASS** (≤ 2e−6).
+- **R3-x.** For Nx 32 → 48 (from 32×64×32) the relative changes were E′ 7.67e−10, D 5.08e−10 and E3d 3.45e−10. **PASS** (≤ 1e−5 / 1e−4).
+- **Summary.** The ε = 0 state persists under refinement in every direction. Resolution requirements: Nx ≥ 32, Ny ≥ 96 (a = 0.6), Nz ≥ 32 (≥ 40 for 1e−8).
