@@ -146,3 +146,18 @@ PID 5145
   - Not affected: Newton residuals and converged states (the solver core uses float wavenumbers), and the block eigenvalues (recomputed at eps = 0.0034, eps_c and 0.0038, identical).
   - The 2026-10-21 note calling the secant seed -0.01133 "unsubstantiated" is itself corrected: it is the 6th symmetric-sector eigenvalue at eps = 0.0034 (the logs printed 5).
   - Earlier "precond_test.log: exactness 5.55e-12" was at Nx = 16, Nz = 24 on the alpha = 1 box. It should have failed there too, since Nz = 24, unless the test vector had no kx != 0 content. Not re-investigated; superseded by the per-harmonic test (scratchpad diag_M.py), which should become a gate.
+- r4 (PID 6446) stopped after one corrector iteration. Predictor at ds = 1e-3: |G| 6.9e-5 -> 1.75e-4. The corrector needed GMRES 800 its (true rel res 1.4e-7), and the coarse correction gave beta = +893 (q jump ~900), which is unphysical.
+- **Lyapunov-Schmidt normal form computed** (scratchpad lyap_schmidt.py; exact polarisation D2G since G is quadratic; dense SVD of the alpha block):
+  - sigma_min of the alpha block = 2.30e-5 (next 1.41e-2), with left/right singular vectors psi, v; |<v, phi>| = 0.9999997.
+  - mu = psi.D2G[x_q, phi] = -0.704 + 1.362i; c3 = psi.D2G[phi, w2] = -7.68e-3 + 1.49e-2i.
+  - c3/mu = 1.091e-2 - 1.7e-14 i (real, as it must be: a consistency check).
+  - Exact pitchfork at q_c* = 0.3619063 (eps_c* = 0.00361906).
+  - Branch: q - q_c* = -1.091e-2 a^2 (a = coefficient of unit-norm v). **SUBCRITICAL**: the 3D branch lies at eps < eps_c, i.e. heads toward eps = 0.
+  - |x_q| = 250 (lift-up), |w2| = 2.45.
+- Why the arclength switch was degenerate: the tangent (phi, 0) at a pitchfork makes the bordered system singular along the symmetric-branch direction, and |x_q| = 250 makes that direction dominate. The rhs-eigenvector phi is not the null vector of the Newton map (|J phi| = 0.017 vs sigma_min = 2.3e-5).
+- New approach: the normal-form initial guess x_c + (q_a - q_c) x_q + a v + a^2 w2 at fixed q_a = q_c* - 0.0109 a^2, then Newton at fixed q_a with the preconditioner rebuilt at the matching mean flow.
+- ls_switch.py (PID 6745, logs/ls_a05g2Re600.out) reproduced the normal form (c3/mu = 1.09143e-2, imag/real 1.6e-12). Ansatz residual rms at a = 0.1/0.2/0.4/0.8/1.6: 8.2e-6 / 1.7e-5 / 4.3e-5 / 1.5e-4 / 8.5e-4.
+- **First 3D equilibrium of forced Waleffe flow on the resolved grid (32x64x24, a = 0.6):**
+  - eps = 0.00360160: Newton 2 its (4.3e-5 -> 2.9e-10 -> 1.1e-14); GMRES 11-14 its with the fixed preconditioner. E3d = 1.172e-6; amplitude <x - x_c, v> = 0.4001 (target 0.4).
+  - eps = 0.00357977: E3d = 2.639e-6 (ratio 2.25 = 1.5^2, as for a pitchfork); amplitude 0.6002.
+  - The branch lies at eps < eps_c: subcritical, as the normal form predicted.
