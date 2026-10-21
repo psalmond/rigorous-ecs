@@ -1,0 +1,3 @@
+=== homotopy alpha=1.0 gamma=2.0 Re=400.0 grid 16x32x16  start Wed Oct 21 08:58:47 2026
+2D newton failed at eps=0.01
+no 3D instability up to eps_max; stop

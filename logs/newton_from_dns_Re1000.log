@@ -1,0 +1,43 @@
+  newton it= 0  |G|=9.330e-01  |R|/|u|=6.312e-02
+           gmres info=4 (5.9s)  step=1  |dx|=5.836e-02
+  newton it= 1  |G|=5.575e-01  |R|/|u|=1.416e-01
+           gmres info=4 (4.6s)  step=1  |dx|=3.504e-02
+  newton it= 2  |G|=1.890e-01  |R|/|u|=9.005e-02
+           gmres info=4 (4.6s)  step=1  |dx|=3.405e-02
+  newton it= 3  |G|=1.752e-01  |R|/|u|=9.180e-02
+           gmres info=4 (4.5s)  step=1  |dx|=3.065e-02
+  newton it= 4  |G|=1.724e-01  |R|/|u|=7.439e-02
+           gmres info=4 (4.4s)  step=1  |dx|=2.651e-02
+  newton it= 5  |G|=6.997e-02  |R|/|u|=5.228e-02
+           gmres info=4 (4.3s)  step=0.5  |dx|=1.136e-02
+  newton it= 6  |G|=4.817e-02  |R|/|u|=3.672e-02
+           gmres info=4 (4.4s)  step=0.125  |dx|=5.077e-03
+  newton it= 7  |G|=4.487e-02  |R|/|u|=3.423e-02
+           gmres info=4 (4.7s)  step=0.0625  |dx|=4.857e-03
+  newton it= 8  |G|=4.448e-02  |R|/|u|=3.408e-02
+           gmres info=4 (4.3s)  step=0.0625  |dx|=3.187e-03
+  newton it= 9  |G|=4.305e-02  |R|/|u|=3.284e-02
+           gmres info=4 (4.5s)  step=0.25  |dx|=8.425e-03
+  newton it=10  |G|=4.219e-02  |R|/|u|=2.892e-02
+           gmres info=4 (4.2s)  step=0.125  |dx|=4.926e-03
+  newton it=11  |G|=4.025e-02  |R|/|u|=2.566e-02
+           gmres info=4 (4.3s)  step=0.125  |dx|=5.036e-03
+  newton it=12  |G|=3.803e-02  |R|/|u|=2.301e-02
+           gmres info=4 (4.8s)  step=0.125  |dx|=4.384e-03
+  newton it=13  |G|=3.571e-02  |R|/|u|=2.042e-02
+           gmres info=4 (4.3s)  step=0.0625  |dx|=4.021e-03
+  newton it=14  |G|=3.441e-02  |R|/|u|=1.896e-02
+           gmres info=4 (4.6s)  step=0.5  |dx|=1.026e-02
+  newton it=15  |G|=3.135e-02  |R|/|u|=1.561e-02
+           gmres info=0 (3.8s)  step=0.5  |dx|=8.861e-03
+  newton it=16  |G|=2.668e-02  |R|/|u|=1.237e-02
+           gmres info=0 (3.7s)  step=0.25  |dx|=9.452e-03
+  newton it=17  |G|=2.645e-02  |R|/|u|=1.006e-02
+           gmres info=0 (3.8s)  step=0.5  |dx|=8.438e-03
+  newton it=18  |G|=1.809e-02  |R|/|u|=7.572e-03
+           gmres info=0 (3.6s)  step=0.125  |dx|=4.258e-03
+  newton it=19  |G|=1.780e-02  |R|/|u|=7.551e-03
+           gmres info=0 (4.4s)  step=0.0312  |dx|=1.770e-03
+  newton it=20  |G|=1.763e-02  |R|/|u|=7.261e-03
+           gmres info=4 (4.7s)  step=0.00391  |dx|=2.162e-03
+converged: False  E'= 0.4865952806667454  E3d= 0.0003849822933728687

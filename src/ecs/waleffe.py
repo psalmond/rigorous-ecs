@@ -97,6 +97,11 @@ class Waleffe:
                 1j * (R[0] * self.KX * a_abs[0] + R[1] * self.KY * a_abs[1] + R[2] * self.KZ * a_abs[2])
             )
 
+    def set_Re(self, Re):
+        """Change Re in place (forcing scales as 1/Re so the laminar state is fixed)."""
+        self.fh *= self.Re / float(Re)
+        self.Re = float(Re)
+
     # ---------------------------------------------------------------- transforms
     def spec(self, u):
         return sf.fftn(u, axes=(1, 2, 3), workers=WORKERS)

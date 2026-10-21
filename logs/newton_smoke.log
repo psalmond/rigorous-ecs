@@ -1,0 +1,17 @@
+  newton it= 0  |G|=4.037e-03  |R|/|u|=9.477e-04
+           gmres info=6 (95.1s)  step=1  |dx|=1.679e-04
+  newton it= 1  |G|=1.413e-05  |R|/|u|=9.633e-06
+           gmres info=6 (5.0s)  step=1  |dx|=1.450e-05
+  newton it= 2  |G|=1.884e-08  |R|/|u|=7.414e-09
+           gmres info=6 (5.1s)  step=1  |dx|=3.253e-08
+  newton it= 3  |G|=7.408e-11  |R|/|u|=4.550e-11
+           gmres info=6 (5.2s)  step=1  |dx|=2.216e-10
+  newton it= 4  |G|=4.363e-13  |R|/|u|=2.901e-13
+converged: True  |x-lam| = 1.170649552633759e-12
+laminar leading eigenvalues (78.1s):
+   -0.048761 -1.367383i   in-subspace fraction 2.45
+   -0.048761 +1.367383i   in-subspace fraction 2.45
+   -0.058761 -1.367383i   in-subspace fraction 2.45
+   -0.058761 +1.367383i   in-subspace fraction 2.45
+   -0.087470 +2.763046i   in-subspace fraction 2.45
+   -0.087470 -2.763046i   in-subspace fraction 2.45

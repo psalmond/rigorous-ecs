@@ -1,0 +1,4 @@
+=== homotopy alpha=1.0 gamma=2.0 Re=400.0 grid 16x32x16  start Wed Oct 21 09:03:30 2026
+2D eps=0.0005  E'=3.2023e-03  E3d=0.0e+00  lead eig=-0.00552+1.35873i
+2D eps=0.0010  E'=1.2676e-02  E3d=0.0e+00  lead eig=+0.02269+1.32376i
+branch switch at eps=0.0010: eigenvalue (-0.17938077944660924+7.315598559626881j)
