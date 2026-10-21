@@ -1,0 +1,7 @@
+=== graded SSP alpha=1.0 gamma=2.0 Re=600.0 grid 16x64x24 a=0.6  Wed Oct 21 13:32:43 2026
+M9 PASS: laminar rightmost (sym class) -0.008333-0.00000i ; at 1.5xNy -0.008333-0.00000i
+resuming from results/sspm_a1g2Re600_16x64x24_a06/x2d_eps0.00060.npy at eps=0.0006
+secant history from results/sspm_a1g2Re600_16x64x24_a06/x2d_eps0.00040.npy at eps=0.0004
+      streak preconditioner: 6 kx blocks of size 2880, built in 65.4s
+   2D Newton eps=0.00100: 2 its, 67s; newton p=0.001 it=1 |G|=2.539e-13
+2D eps=0.00100 E'=2.7971e-02  rightmost block-1 eigs (sym fraction): +0.04232-1.2637i(0.71)  +0.04232+1.2637i(0.71)  -0.00833+0.0000i(0.97)  -0.00833-0.0000i(0.98)  -0.01245-0.0000i(1.00)

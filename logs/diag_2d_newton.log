@@ -1,0 +1,20 @@
+    newton p=0.0006 it=0 |G|=1.517e-04
+      streak preconditioner: 6 kx blocks of size 2880, built in 95.5s
+      gmres its=1 info=1 achieved rel res=2.1e-08
+      step=0.125
+    newton p=0.0006 it=1 |G|=1.364e-04
+      gmres its=3 info=1 achieved rel res=1.1e-06
+      step=0.125
+    newton p=0.0006 it=2 |G|=1.268e-04
+      gmres its=5 info=1 achieved rel res=1.5e-06
+      step=0.125
+    newton p=0.0006 it=3 |G|=1.194e-04
+      gmres its=5 info=1 achieved rel res=5.4e-06
+      step=0.125
+    newton p=0.0006 it=4 |G|=1.124e-04
+      gmres its=5 info=1 achieved rel res=1.2e-05
+      step=0.125
+    newton p=0.0006 it=5 |G|=1.051e-04
+      gmres its=5 info=1 achieved rel res=2.2e-05
+      step=0.25
+elapsed 474.55221939086914

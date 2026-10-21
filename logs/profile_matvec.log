@@ -1,0 +1,18 @@
+dG_of: 5.95 s per matvec
+         1791 function calls in 0.377 seconds
+
+   Ordered by: internal time
+   List reduced from 89 to 8 due to restriction <8>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+       14    0.231    0.016    0.234    0.017 /usr/local/lib/python3.13/dist-packages/numpy/_core/einsumfunc.py:1144(bmm_einsum)
+        4    0.037    0.009    0.258    0.064 /home/claude/rigorous-ecs/src/ecs/mapped.py:129(_blocks)
+        3    0.035    0.012    0.044    0.015 /home/claude/rigorous-ecs/src/ecs/mapped.py:148(grad)
+        8    0.021    0.003    0.021    0.003 {built-in method scipy.fft._duccfft.pyduccfft.c2c}
+        9    0.010    0.001    0.012    0.001 /home/claude/rigorous-ecs/src/ecs/mapped.py:155(apply_sym)
+        3    0.007    0.002    0.010    0.003 /home/claude/rigorous-ecs/src/ecs/mapped.py:145(div)
+        2    0.006    0.003    0.013    0.006 /home/claude/rigorous-ecs/src/ecs/mapped.py:182(curl)
+        3    0.006    0.002    0.018    0.006 /home/claude/rigorous-ecs/src/ecs/mapped.py:166(project_sym)
+
+
+

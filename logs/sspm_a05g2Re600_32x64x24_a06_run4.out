@@ -1,0 +1,15 @@
+=== graded SSP alpha=0.5 gamma=2.0 Re=600.0 grid 32x64x24 a=0.6  Wed Oct 21 14:45:07 2026
+M9 PASS: laminar rightmost (sym class) -0.007083+0.00000i ; at 1.5xNy -0.007083-0.00000i
+resuming from results/sspm_a05g2Re600_32x64x24_a06/x2d_eps0.00340.npy at eps=0.0034
+secant history from results/sspm_a05g2Re600_32x64x24_a06/x2d_eps0.00300.npy at eps=0.003
+      streak preconditioner: 11 kx blocks of size 2880, built in 116.6s
+   2D Newton eps=0.00380: 2 its, 124s; newton p=0.0038 it=1 |G|=3.256e-12
+2D eps=0.00380 E'=2.3817e-01  rightmost block-1 eigs (sym fraction): +0.06935-0.2721i(0.72)  +0.06935+0.2721i(0.72)  +0.00722+0.0000i(1.00)  -0.00708-0.0000i(1.00)  -0.00708+0.0000i(1.00)
+   real symmetric eigenvalues: +0.00722 -0.00708 -0.00708 -0.01120 -0.02353 -0.03120   (#positive=1, parity=1)
+   parity flip between eps=0.00340 and 0.00380: real eigenvalue +0.007225 crossed zero
+steady symmetric bifurcation bracketed; switching at eps=0.00380: lambda=+0.007225, sym fraction 1.000
+    newton p=0.0038 it=0 |G|=3.343e-02
+      streak preconditioner: 11 kx blocks of size 2880, built in 117.4s
+      gmres its=245 info=1 achieved rel res=1.3e-06
+      step=0.5
+    newton p=0.0038 it=1 |G|=2.501e-02

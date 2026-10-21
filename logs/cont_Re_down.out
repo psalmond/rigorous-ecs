@@ -15,3 +15,10 @@ Re=  445.952  E'=8.25593e-03  E3d=9.4082e-05  D/Dlam=0.94983  tail_y=4.2e-04  ta
   step 7: corrector failed, ds -> 0.127
   step 8: corrector failed, ds -> 0.0633
   step 9: corrector failed, ds -> 0.0316
+  step 10: p=4.427956  tangent_p=-9.950e-01  ds=0.0316  corrector its=3
+Re=  442.796  E'=7.85810e-03  E3d=9.6871e-05  D/Dlam=0.95064  tail_y=4.3e-04  tail_z=4.7e-04  dRe/ds=-9.950e-01
+  step 11: corrector failed, ds -> 0.0237
+  step 12: corrector failed, ds -> 0.0119
+  step 13: p=4.416189  tangent_p=-9.809e-01  ds=0.0119  corrector its=3
+Re=  441.619  E'=7.59317e-03  E3d=9.8466e-05  D/Dlam=0.95118  tail_y=4.3e-04  tail_z=4.9e-04  dRe/ds=-9.809e-01
+  step 14: corrector failed, ds -> 0.0089

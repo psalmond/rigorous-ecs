@@ -1,0 +1,11 @@
+=== Keller switch alpha=0.5 gamma=2.0 Re=600.0 grid 32x64x24 a=0.6  Wed Oct 21 15:35:23 2026
+      streak preconditioner: 11 kx blocks of size 2880, built in 41.1s
+secant 0: eps=0.0036443  converged=True  critical eigenvalue +1.141e-03
+secant 1: eps=0.0036220  converged=True  critical eigenvalue +1.376e-04
+bifurcation point eps_c=0.0036220, critical eigenvalue +1.376e-04; |phi|_x-mean = 0.0e+00 (should be ~0)
+      streak preconditioner: 11 kx blocks of size 2880, built in 40.5s
+      streak preconditioner: 11 kx blocks of size 2880, built in 40.4s
+      streak preconditioner: 11 kx blocks of size 2880, built in 40.8s
+      streak preconditioner: 11 kx blocks of size 2880, built in 41.3s
+=== Keller switch alpha=0.5 gamma=2.0 Re=600.0 grid 32x64x24 a=0.6  Wed Oct 21 16:09:28 2026
+    newton p=0.3622 it=0 |G|=3.394e-08

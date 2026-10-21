@@ -1,0 +1,5 @@
+=== graded SSP alpha=0.5 gamma=2.0 Re=600.0 grid 32x64x24 a=0.6  Wed Oct 21 13:45:20 2026
+M9 PASS: laminar rightmost (sym class) -0.007083+0.00000i ; at 1.5xNy -0.007083-0.00000i
+      streak preconditioner: 11 kx blocks of size 2880, built in 115.5s
+   2D Newton eps=0.00040: 12 its, 715s; step=0.125
+2D Newton failed at eps=0.0004
