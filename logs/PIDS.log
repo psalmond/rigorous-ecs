@@ -61,3 +61,4 @@
 2026-10-22T08:05:04Z STOP 1835
 2026-10-22T08:05:22Z PID 2499 : python3 scripts/polish_eq.py 0.5 2.0 600 0.6 32 64 32 results/contRe_EQ_32x64x32/x_EQ2_guess_Re600.npy 0.0 results/contRe_EQ_32x64x32/EQ2_Re600_32x64x32.npy
 2026-10-22T08:07:38Z PID 2598 : python3 scripts/eig_count.py 0.5 2.0 600 0.6 32 64 32 results/contRe_EQ_32x64x32/EQ2_Re600_32x64x32.npy 12 4.0 0.04 EQ2_32x64x32
+2026-10-22T09:11:53Z PID 2927 : python3 scripts/refine_eq.py 0.5 2.0 600 0.6 32 64 32 32 96 32 results/contRe_EQ_32x64x32/EQ2_Re600_32x64x32.npy 0.0 EQ2_Ny96
