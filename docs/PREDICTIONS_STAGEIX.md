@@ -81,3 +81,9 @@ Added, not changed. Registered while ls_switch.py is continuing the 3D branch; t
   - Grid caveat: at Ny = 64 the invariants carry about 1e−4 relative error, so Re_SN is provisional pending confirmation on Ny = 96.
 - **W1b outcome.** Beyond the fold the branch returns to higher Re with **larger** E3d (2.558e−3 at the fold, 2.580e−3 at Re 223.54 on the far side) and larger E′. **FAIL**: the starting state is the lower-E3d member of the pair, not the upper.
 - **Context.** The literature value for this box, from the reduced model's lower-branch saddle-node, is ~136. Ours (223) differs, consistent with a different family (our state has 5 unstable directions).
+
+### Amendment 8 (2026-10-22, session 25): registered before any eigen-analysis of EQ2
+
+EQ2 is the other member of the saddle-node pair, continued round the fold at Re_SN ≈ 223.15 back up to Re = 600 (32×64×32).
+- **W5.** EQ2 has **4 or 6** unstable directions in the symmetric subspace. Basis: at a generic saddle-node exactly one real eigenvalue crosses zero, and EQ1 has 5. Confidence 85 %; the residual risk is further crossings along the 380-unit Re path on each side.
+- **W5b (weak, 55 %).** It is 6, i.e. the higher-E′ member is the more unstable one.
