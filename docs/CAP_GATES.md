@@ -30,8 +30,18 @@ Script: `scripts/cap_gate_laminar.py 10 2`; log: `logs/cap_gate_laminar_Re10.log
 
 **Caveat.** The float estimate is a Galerkin approximation on a finite band, not a rigorous lower bound. The ratio 2.35 is a sanity check, not a proof property. A factor of about 2 is expected, because Frobenius norms stand in for 2-norms.
 
-## Strain bound (s₋) for target A — in progress
-- **Direct route:** ≤ 2.092 after a budget stop.
-- **Frobenius route with the crude Hessian bound (Hg = 4.4e3):** ≤ 3.034.
-- **New Hessian bound from g = ‖S‖²_F's own Fourier coefficients:** Hg = 598, about 7× tighter. The anisotropic matrix version has diag(H) = (4.5, 363, 231). On laminar flow the coefficient route equals the exact sup|g''| = 12.1761 to 1e-10.
-- **Floor of the Frobenius route:** √(2/3 · sup‖S‖²_F) ≥ 1.146 for target A (sampled −λ_min = 1.031).
+## Strain bound (s₋) for target A — DONE (2026-10-22)
+
+- **Certified: s₋ ≤ 1.16498** (Frobenius route, converged after 329,504 box evaluations, 2,215 s). The sampled −λ_min is 1.03074.
+- **How:**
+  - Branch and bound on g = ‖S‖²_F, using |λ_min| ≤ √(2/3)‖S‖_F (S traceless because div ū = 0 exactly).
+  - The second-order box term uses an **anisotropic Hessian bound computed from g's own Fourier coefficients**, H_ab = Σ|k_a||k_b||ĝ_k| with ĝ from an exact ball-FFT product. diag(H) = (4.5, 363, 231), against a crude isotropic 4.4e3.
+- **Superseded attempts:** direct route ≤ 2.092 and crude Frobenius ≤ 3.034, both budget-stopped.
+- **Effect:** s₋ enters the cost as (Re·s₋)^{3/2}. Going from 2.09 to 1.165 cuts dim V_N by about 2.4×.
+
+## Scalable C_L verifier (`verified_CL_scalable`)
+
+- **No field arrays stored.** x̃_j := Σ_k Ξ_kj b_k exactly. The Gram matrices are Ξᵀ G Ξ, with the basis Gram G built using rigorous float matrix products (Higham's γ_n bound, valid for any summation order).
+- **Column residuals** use a Ball potential: the float sum, plus a γ bound on its error.
+- **Laminar Re = 10 regression:** C_L = 69.04062550 (old) vs 69.04062421 (scalable); same NK result.
+- `make_invariant` now caches its orbit structure (bitwise-identical output, tested). The Re = 40 basis drops from 1,700 s to seconds.

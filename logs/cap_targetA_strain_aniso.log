@@ -1,1 +1,3 @@
    strain(Frobenius route): Sup0=5.361e+00 Lip1=3.002e+01 Lip2=2.427e+02  Hessian bound Hg=5.980e+02 (crude 4.404e+03); diag(H)=[  4.48298816 362.50755961 231.05405761]
+   strain(Frobenius route): sup ||S||_F^2 in [1.976469, 2.035761] -> s_minus <= sqrt(2/3 sup) = 1.164978  (329504 evaluations; converged)
+s_minus <= 1.164978 (direct route 2.091761, Frobenius route 1.164978); sampled -lambda_min 1.030742  (2215s)

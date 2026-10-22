@@ -1,0 +1,5 @@
+=== laminar gate Re=40.0 margin=2.0
+delta <= 1.971e-15  (exact value 0)
+   strain: second-derivative bound Lip2 = 3.876e+00
+   strain: sampled max(-lambda_min) = 1.109383;  upper bound s_up = 1.149261  (60160 evaluations; STOPPED by eval budget (bound still valid))
+s_up = 1.14926, mu = 1.14926, K_N = 9.5915;  solve band (19, 16, 4)

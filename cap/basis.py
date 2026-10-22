@@ -21,7 +21,7 @@ def _kmag_float(S, m, n, l):
     return np.sqrt((S.alpha * m) ** 2 + (np.pi / 2 * n) ** 2 + (S.gamma * l) ** 2)
 
 
-def invariant_potential_basis(S: Space, K=None):
+def invariant_potential_basis(S: Space, K=None, sparse=False):
     """List of exactly pseudo-invariant real potential coefficient arrays (3, *S.shape) spanning, through curl,
     H restricted to S's band (and |k| < K if given).  Returns potentials (nb, 3, *shape) and a list of the
     representative (m, n, l) of each vector."""
@@ -80,4 +80,7 @@ def invariant_potential_basis(S: Space, K=None):
         for idx in keep:
             out.append(block[idx])
             reps.append((m, n, l))
+    if sparse:
+        from scipy import sparse as sp
+        return sp.vstack([sp.csr_matrix(o.reshape(1, -1)) for o in out]).tocsr(), reps
     return np.array(out), reps

@@ -10,6 +10,27 @@ from .basis import invariant_potential_basis
 from .linear import Problem, inner_L2, inner_H, trace_sqrt, volume_arb
 
 
+def galerkin(prob: Problem, Psi, chunk=64):
+    """Float Galerkin matrices in the basis curl(Psi): A_ij = <L_mu b_j, b_i>_L2, Mm_ij = (b_i, b_j)_L2.
+    Basis velocities are stored sparsely (each lives on one k-orbit); L_mu b_j is formed in chunks."""
+    from scipy import sparse
+    Ss = prob.Ss
+    vol = float(volume_arb(Ss).mid())
+    if sparse.issparse(Psi):
+        Psi_iter = (Psi[k].toarray().reshape((3,) + Ss.shape) for k in range(Psi.shape[0]))
+    else:
+        Psi_iter = iter(Psi)
+    rows = [sparse.csr_matrix(Ss.curl(Ball.exact(p)).mid.reshape(1, -1)) for p in Psi_iter]
+    Bs = sparse.vstack(rows).tocsr()
+    nb = Bs.shape[0]
+    A = np.empty((nb, nb))
+    for j0 in range(0, nb, chunk):
+        W = np.array([prob.apply_float(Bs[j].toarray().reshape((3,) + Ss.shape)).ravel() for j in range(j0, min(nb, j0 + chunk))])
+        A[:, j0:j0 + len(W)] = vol * (Bs.conj() @ W.T).real
+    Mm = vol * (Bs.conj() @ Bs.T).real.toarray()
+    return A, Mm, Bs
+
+
 def verified_CL(prob: Problem, s_up: float, log=print):
     t0 = time.time()
     Ss = prob.Ss
@@ -24,12 +45,7 @@ def verified_CL(prob: Problem, s_up: float, log=print):
     N = len(idxN)
     log(f"   basis: {nb} functions on the solve band, N = dim V_N = {N}  ({time.time()-t0:.1f}s)")
     # ---- float Galerkin system
-    vol = float(volume_arb(Ss).mid())
-    Bv = np.array([Ss.curl(Ball.exact(p)).mid for p in Psi])                         # (nb, 3, ...)
-    W = np.array([prob.apply_float(b) for b in Bv])
-    Bf = Bv.reshape(nb, -1); Wf = W.reshape(nb, -1)
-    A = vol * (np.conj(Bf) @ Wf.T).real                                               # A_ij = <L_mu b_j, b_i>
-    Mm = vol * (np.conj(Bf) @ Bf.T).real
+    A, Mm, _ = galerkin(prob, Psi)                                                   # A_ij = <L_mu b_j, b_i>
     R = Mm[:, idxN]
     Xi = np.linalg.solve(A, R)
     Eta = np.linalg.solve(A.T, R)
@@ -95,3 +111,130 @@ def newton_kantorovich(CL: arb, CB: arb, delta: float, log=print):
         return True, r
     log(f"   NK FAILS: 4 C_L^2 C_B delta = {disc}")
     return False, None
+
+
+# ====================================================================================================================
+# Scalable version: everything in basis coordinates.  x~_j := sum_k Xi_kj b_k EXACTLY (Xi floats, b_k = curl Psi_k
+# exact elements of H), so no field arrays are stored; Gram matrices are  Xi^T G Xi  with the (block-diagonal) basis
+# Gram G, computed with rigorous float matrix products (Higham: |fl(A B) - A B| <= gamma_n |A||B|, any order).
+# ====================================================================================================================
+from .ball import U, ETA
+
+
+def _gamma(n):
+    return n * U / (1 - n * U)
+
+
+def rig_matmul(Am, Ar, Bm, Br):
+    """Enclosure of {A B : |A - Am| <= Ar, |B - Bm| <= Br} for real dense/sparse matrices (Ar, Br may be None)."""
+    from scipy import sparse
+    dense = lambda M: M.toarray() if sparse.issparse(M) else np.asarray(M)
+    n = Am.shape[1]
+    g = _gamma(n + 2)
+    mid = dense(Am @ Bm)
+    aA, aB = abs(Am), abs(Bm)
+    rad = g * dense(aA @ aB)
+    if Br is not None:
+        rad = rad + dense(aA @ Br)
+    if Ar is not None:
+        rad = rad + dense(Ar @ (aB + (Br if Br is not None else 0)))
+    return mid, rad * (1 + 2 * g) + ETA
+
+
+def basis_grams(Ss, PsiS):
+    """Rigorous L2 and H Gram matrices of b_k = curl Psi_k (without the |T| factor): (mid, rad) pairs."""
+    from scipy import sparse
+    nb = PsiS.shape[0]
+    rows_m, rows_r = [], []
+    for k in range(nb):
+        b = Ss.curl(Ball.exact(PsiS[k].toarray().reshape((3,) + Ss.shape)))
+        rows_m.append(sparse.csr_matrix(b.mid.reshape(1, -1))); rows_r.append(sparse.csr_matrix(b.rad.reshape(1, -1)))
+    Bm = sparse.vstack(rows_m).tocsr(); Br = sparse.vstack(rows_r).tocsr()
+    # Re(conj(a) b) as a real dot product of [Re a, Im a] . [Re b, Im b]; |Re a|,|Im a| <= |a| so radii carry over
+    X = sparse.hstack([Bm.real, Bm.imag]).tocsr()
+    R = sparse.hstack([Br, Br]).tocsr()
+    k2m = np.tile(Ss.k2.mid.real.ravel(), 3); k2r = np.tile(Ss.k2.rad.ravel(), 3)
+    W = sparse.diags(np.concatenate([k2m, k2m])); Wr = np.concatenate([k2r, k2r])
+    GL = rig_matmul(X, R, X.T.tocsc(), R.T.tocsc())
+    Xw = (X @ W).tocsr()
+    # weighted factor as a ball: |b w - fl(b w)| <= u |b w|, plus |b| w_rad
+    Xw_r = (abs(Xw) * U + abs(X) @ sparse.diags(Wr) + R @ sparse.diags(np.concatenate([k2m, k2m]) + Wr)) * (1 + 4 * U)
+    GH = rig_matmul(X, R, Xw.T.tocsc(), Xw_r.T.tocsc())
+    return GL, GH, Bm
+
+
+def _to_arb_mat(mid, rad, scale: arb):
+    n, m = mid.shape
+    M = arb_mat(n, m)
+    for i in range(n):
+        for j in range(m):
+            M[i, j] = arb(float(mid[i, j]), float(rad[i, j])) * scale
+    return M
+
+
+def verified_CL_scalable(prob: Problem, s_up: float, log=print):
+    t0 = time.time()
+    Ss = prob.Ss
+    PsiS, reps = invariant_potential_basis(Ss, sparse=True)
+    nb = PsiS.shape[0]
+    k2hi = {r: Ss.k2_hi[r[0] + Ss.M, r[1] + Ss.N, r[2] + Ss.L] for r in set(reps)}
+    k2lo = {r: Ss.k2_lo[r[0] + Ss.M, r[1] + Ss.N, r[2] + Ss.L] for r in set(reps)}
+    KN2 = prob.KN ** 2
+    if any((k2lo[r] < KN2 <= k2hi[r]) for r in reps):
+        raise ValueError("ambiguous K_N")
+    idxN = np.array([j for j, r in enumerate(reps) if k2hi[r] < KN2])
+    N = len(idxN)
+    log(f"   basis: {nb} functions on the solve band, N = dim V_N = {N}  ({time.time()-t0:.1f}s)")
+    A, Mm, _ = galerkin(prob, PsiS)
+    Rhs = Mm[:, idxN]
+    Xi = np.linalg.solve(A, Rhs)
+    Eta = np.linalg.solve(A.T, Rhs)
+    log(f"   Galerkin: cond(A) ~ {np.linalg.cond(A):.2e}  ({time.time()-t0:.1f}s)")
+    c_arb = 1 / arb(prob.Re) - arb(s_up) / arb(prob.KN) ** 2
+    c = float(c_arb.lower())
+    if not c > 0:
+        raise ValueError(f"no coercivity: c = {c_arb}")
+    if prob.mu < s_up:
+        raise ValueError("mu must be >= s_up")
+    # potentials of x~_j as Balls: mid = fl(Psi^T Xi_j), rad from gamma bound (true sum is exactly invariant)
+    absPsiT = abs(PsiS).T.tocsr()
+    nnz_col = int(np.diff((PsiS.T.tocsr() != 0).astype(np.int8).indptr).max()) if nb else 1
+    g = _gamma(nnz_col + 2)
+    shape = (3,) + Ss.shape
+    def pot(coef):
+        mid = (PsiS.T @ coef).reshape(shape)
+        rad = (g * (absPsiT @ np.abs(coef)) * (1 + 2 * g)).reshape(shape) + ETA
+        return Ball(mid, rad)
+    eps, etas = np.zeros(N), np.zeros(N)
+    for jj, j in enumerate(idxN):
+        phi = Ss.curl(Ball.exact(PsiS[j].toarray().reshape(shape)))
+        eps[jj] = prob.residual_Hstar(phi, pot(Xi[:, jj]), c) / c
+        etas[jj] = prob.residual_Hstar(phi, pot(Eta[:, jj]), c, adjoint=True) / c
+    eps *= (1 + 1e-12); etas *= (1 + 1e-12)
+    log(f"   certified columns: max eps = {eps.max():.2e}, max eta = {etas.max():.2e}  ({time.time()-t0:.1f}s)")
+    (GLm, GLr), (GHm, GHr), _ = basis_grams(Ss, PsiS)
+    vol = volume_arb(Ss)
+    # G_Phi, C = Phi^T GL Xi, G_X = Xi^T GH Xi, G_Y = Eta^T GH Eta   (all times |T|)
+    GPm, GPr = GLm[np.ix_(idxN, idxN)], GLr[np.ix_(idxN, idxN)]
+    Cm, Cr = rig_matmul(GLm[idxN], GLr[idxN], Xi, None)
+    T, Tr = rig_matmul(GHm, GHr, Xi, None); GXm, GXr = rig_matmul(Xi.T, None, T, Tr)
+    T, Tr = rig_matmul(GHm, GHr, Eta, None); GYm, GYr = rig_matmul(Eta.T, None, T, Tr)
+    # error term for C: |(phi_i, e_j)| <= ||phi_i||_L2 eps_j / k_min ; ||phi_i||^2 = |T| GP_ii
+    kmin = min(Ss.alpha, Ss.gamma, 1.5707963267948966) * (1 - 1e-15)
+    phinorm = np.sqrt((np.diag(GPm) + np.diag(GPr)) * float(vol.upper())) * (1 + 4 * U)
+    Cr = Cr + (np.outer(phinorm, eps) / kmin / float(vol.lower())) * (1 + 8 * U)
+    GP = _to_arb_mat(GPm, GPr, vol); C = _to_arb_mat(Cm, Cr, vol)
+    GX = _to_arb_mat(GXm, GXr, vol); GY = _to_arb_mat(GYm, GYr, vol)
+    log(f"   rigorous matrices assembled ({time.time()-t0:.1f}s)")
+    mu = arb(prob.mu)
+    K = (GP - mu * C).inv()
+    Kt = K.transpose()
+    n1 = trace_sqrt(Kt * GX * K * GY)
+    n2 = trace_sqrt(Kt * GX * K)
+    n3 = trace_sqrt(K * GY * Kt)
+    n4 = trace_sqrt(K * Kt)
+    eN = arb(float(np.sqrt((eps ** 2).sum()) * (1 + 1e-12)))
+    hN = arb(float(np.sqrt((etas ** 2).sum()) * (1 + 1e-12)))
+    CL = 1 / c_arb + mu * (n1 + n2 * hN + eN * (n3 + n4 * hN))
+    log(f"   C_L <= {CL.upper()}   [1/c = {1/c:.3e}; mu*||R_X K R_Y^T||_F = {float((mu*n1).mid()):.3e}]  ({time.time()-t0:.1f}s)")
+    return CL, dict(c=c, N=N, nb=nb, eps_max=float(eps.max()), eta_max=float(etas.max()))

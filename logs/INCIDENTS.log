@@ -1,1 +1,2 @@
 2026-10-22T12:20:58Z laminar gate PID 1121 crashed: NameError Hm in s_minus_upper (edit replace hit the direct route too); fixed line 128, relaunched
+2026-10-22T12:55:23Z laminar gate Re=40 PID 1253 OOM-killed (dense basis arrays Bv,W ~3.4GB while float_Linv_norm 2.4GB ran alongside). Fix: sparse basis + chunked Galerkin assembly.

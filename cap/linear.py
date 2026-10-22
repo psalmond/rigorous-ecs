@@ -74,10 +74,11 @@ class Problem:
 
     # ---------------------------------------------------------------- rigorous residual (Ball)
     def residual_Hstar(self, phi: Ball, xpot: np.ndarray, c_lower: float, adjoint=False):
-        """Upper bound of ||iota phi - L_mu x||_{H*} for x = curl(xpot) (xpot exactly pseudo-invariant floats),
+        """Upper bound of ||iota phi - L_mu x||_{H*} for x = curl(xpot) (xpot exactly pseudo-invariant floats, or a Ball
+        enclosing an exactly pseudo-invariant potential),
         phi a Ball velocity on the solve band (element of H)."""
         Ss, Sp, Su = self.Ss, self.Sp, self.Su
-        x = Ss.curl(Ball.exact(xpot))
+        x = Ss.curl(xpot if isinstance(xpot, Ball) else Ball.exact(xpot))
         P = Sp.grid_sizes(factor=2)
         ug = Su.to_grid(self.ubar, P)
         xg = Ss.to_grid(x, P)

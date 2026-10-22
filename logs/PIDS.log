@@ -79,3 +79,6 @@
 2026-10-22T12:20:39Z PID 1111 : python3 scripts/cap_targetA_strain.py
 2026-10-22T12:20:44Z PID 1121 : python3 scripts/cap_gate_laminar.py 10 2
 2026-10-22T12:20:59Z PID 1140 : python3 scripts/cap_gate_laminar.py 10 2
+2026-10-22T12:24:23Z PID 1253 : python3 scripts/cap_gate_laminar.py 40 2
+2026-10-22T12:26:34Z PID 1290 : python3 scripts/float_Linv_norm.py targetA 250 16 40 20
+2026-10-22T13:00:22Z PID 1726 : python3 scripts/cap_gate_laminar.py 40 2

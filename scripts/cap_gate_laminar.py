@@ -10,7 +10,7 @@ from cap.fourier import Space
 from cap import state as st
 from cap.strain import s_minus_upper, s_minus_upper_frob
 from cap.linear import Problem
-from cap.verify import verified_CL, newton_kantorovich
+from cap.verify import verified_CL_scalable as verified_CL, newton_kantorovich
 from cap.sobolev import C4
 from cap.basis import invariant_potential_basis
 from cap.ball import Ball
@@ -40,14 +40,13 @@ ok, r = newton_kantorovich(CL, CB, delta, log=P)
 P(f"pipeline time {time.time()-t:.0f}s;  info {info}")
 
 # float estimate of the true ||L^{-1}||_{H*->H} on the solve band (Galerkin, unshifted L)
-Psi, reps = invariant_potential_basis(Ss)
-Bv = np.array([Ss.curl(Ball.exact(p)).mid for p in Psi]); nb = len(Bv)
+from cap.verify import galerkin
+PsiS, reps = invariant_potential_basis(Ss, sparse=True)
 prob0 = Problem(ub, Su, Re, 0.0, KN, Ss)
-W = np.array([prob0.apply_float(b) for b in Bv])
+A, _, Bs = galerkin(prob0, PsiS)
 vol = Ss.volume_mid
-Bf = Bv.reshape(nb, -1); Wf = W.reshape(nb, -1)
-A = vol * (np.conj(Bf) @ Wf.T).real
-GH = vol * (np.conj(Bf) @ (Bv * Ss.k2.mid.real[None, None]).reshape(nb, -1).T).real    # H Gram
+k2w = np.tile(Ss.k2.mid.real.ravel(), 3)
+GH = vol * (Bs.conj() @ Bs.multiply(k2w[None, :]).T).real.toarray()    # H Gram
 Lc = np.linalg.cholesky(GH)
 # ||L^{-1}||_{H*->H} = 1/sigma_min(Lc^{-1} A Lc^{-T}) in the Galerkin approximation
 Mt = np.linalg.solve(Lc, np.linalg.solve(Lc, A.T).T)
