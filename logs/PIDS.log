@@ -58,3 +58,5 @@
 2026-10-22T07:21:15Z PID 1649 : python3 -u scripts/newton_Re_probe.py results/contRe_EQ_32x64x32/x_last.npy 224.5379 -1 -3
 2026-10-22T07:25:40Z STOP 1649
 2026-10-22T07:25:51Z PID 1835 : python3 scripts/continue_Re_mapped.py 0.5 2.0 600 0.6 32 64 32 results/refine_EQ_a05g2Re600_Nz32/xB.npy 10 80 EQ_32x64x32
+2026-10-22T08:05:04Z STOP 1835
+2026-10-22T08:05:22Z PID 2499 : python3 scripts/polish_eq.py 0.5 2.0 600 0.6 32 64 32 results/contRe_EQ_32x64x32/x_EQ2_guess_Re600.npy 0.0 results/contRe_EQ_32x64x32/EQ2_Re600_32x64x32.npy

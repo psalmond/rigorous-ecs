@@ -52,3 +52,118 @@ FOLD between Re=223.1567 and Re=223.3066
       arclength corr it=2 p=2.2353683 |G|=2.22e-08 arc=+8.3e-17 gmres its=16 info=0 true rel res=9.5e-04 (bordered)
 Re=223.5369 E'=2.46304946e-01 E3d=2.579637e-03 D/Dlam=0.38204017 dRe/ds=+8.440e+01 ds=0.00254 its=3 tails s=3.7e-07 z=1.6e-08
       arclength corr it=0 p=2.2383695 |G|=1.36e-04 arc=+0.0e+00 gmres its=16 info=0 true rel res=5.9e-04 (bordered)
+      arclength corr it=1 p=2.2386458 |G|=4.70e-06 arc=+1.5e-16 gmres its=16 info=0 true rel res=6.1e-04 (bordered)
+      arclength corr it=2 p=2.2386574 |G|=8.72e-09 arc=+1.8e-16 gmres its=17 info=0 true rel res=5.4e-04 (bordered)
+Re=223.8658 E'=2.47876292e-01 E3d=2.584561e-03 D/Dlam=0.37921134 dRe/ds=+9.147e+01 ds=0.00356 its=3 tails s=3.7e-07 z=1.7e-08
+      arclength corr it=0 p=2.2432101 |G|=1.40e-04 arc=+0.0e+00 gmres its=16 info=0 true rel res=5.5e-04 (bordered)
+      arclength corr it=1 p=2.2433893 |G|=4.07e-06 arc=-7.7e-17 gmres its=16 info=0 true rel res=5.4e-04 (bordered)
+      arclength corr it=2 p=2.2433953 |G|=5.02e-09 arc=-9.4e-17 gmres its=17 info=0 true rel res=5.0e-04 (bordered)
+Re=224.3395 E'=2.49611178e-01 E3d=2.587335e-03 D/Dlam=0.37610525 dRe/ds=+9.478e+01 ds=0.00498 its=3 tails s=3.8e-07 z=1.8e-08
+      arclength corr it=0 p=2.2500002 |G|=1.61e-04 arc=+0.0e+00 gmres its=15 info=0 true rel res=9.5e-04 (bordered)
+      arclength corr it=1 p=2.2501395 |G|=4.26e-06 arc=-1.6e-16 gmres its=16 info=0 true rel res=4.4e-04 (bordered)
+      arclength corr it=2 p=2.2501431 |G|=3.40e-09 arc=-1.7e-16 gmres its=17 info=0 true rel res=6.1e-04 (bordered)
+Re=225.0143 E'=2.51581950e-01 E3d=2.587225e-03 D/Dlam=0.37259796 dRe/ds=+9.663e+01 ds=0.00697 its=3 tails s=3.9e-07 z=1.9e-08
+      arclength corr it=0 p=2.2595705 |G|=1.92e-04 arc=+0.0e+00 gmres its=15 info=0 true rel res=8.8e-04 (bordered)
+      arclength corr it=1 p=2.2596881 |G|=4.87e-06 arc=+1.0e-16 gmres its=15 info=0 true rel res=9.1e-04 (bordered)
+      arclength corr it=2 p=2.2596908 |G|=5.02e-09 arc=+1.2e-16 gmres its=17 info=0 true rel res=5.1e-04 (bordered)
+Re=225.9691 E'=2.53858021e-01 E3d=2.582970e-03 D/Dlam=0.36857430 dRe/ds=+9.775e+01 ds=0.00976 its=3 tails s=4.0e-07 z=2.0e-08
+      arclength corr it=0 p=2.2730420 |G|=2.33e-04 arc=+0.0e+00 gmres its=15 info=0 true rel res=8.3e-04 (bordered)
+      arclength corr it=1 p=2.2731468 |G|=5.96e-06 arc=-1.8e-16 gmres its=15 info=0 true rel res=7.6e-04 (bordered)
+      arclength corr it=2 p=2.2731489 |G|=5.14e-09 arc=+3.0e-17 gmres its=17 info=0 true rel res=5.7e-04 (bordered)
+Re=227.3149 E'=2.56514900e-01 E3d=2.572693e-03 D/Dlam=0.36391253 dRe/ds=+9.847e+01 ds=0.0137 its=3 tails s=4.1e-07 z=2.2e-08
+      arclength corr it=0 p=2.2919772 |G|=2.83e-04 arc=+0.0e+00 gmres its=15 info=0 true rel res=8.1e-04 (bordered)
+      arclength corr it=1 p=2.2920741 |G|=7.66e-06 arc=-1.6e-16 gmres its=14 info=0 true rel res=9.1e-04 (bordered)
+      arclength corr it=2 p=2.2920759 |G|=7.44e-09 arc=+4.7e-17 gmres its=18 info=0 true rel res=4.3e-04 (bordered)
+Re=229.2076 E'=2.59637728e-01 E3d=2.553751e-03 D/Dlam=0.35847932 dRe/ds=+9.894e+01 ds=0.0191 its=3 tails s=4.2e-07 z=2.4e-08
+      arclength corr it=0 p=2.3185620 |G|=3.42e-04 arc=+0.0e+00 gmres its=15 info=0 true rel res=8.2e-04 (bordered)
+      arclength corr it=1 p=2.3186539 |G|=1.02e-05 arc=+1.1e-16 gmres its=14 info=0 true rel res=7.9e-04 (bordered)
+      arclength corr it=2 p=2.3186556 |G|=8.65e-09 arc=-1.6e-16 gmres its=18 info=0 true rel res=4.8e-04 (bordered)
+Re=231.8656 E'=2.63323097e-01 E3d=2.522572e-03 D/Dlam=0.35212812 dRe/ds=+9.926e+01 ds=0.0268 its=3 tails s=4.4e-07 z=2.7e-08
+      arclength corr it=0 p=2.3558561 |G|=4.05e-04 arc=+0.0e+00 gmres its=15 info=0 true rel res=8.7e-04 (bordered)
+      arclength corr it=1 p=2.3559451 |G|=1.39e-05 arc=+1.9e-16 gmres its=14 info=0 true rel res=7.0e-04 (bordered)
+      arclength corr it=2 p=2.3559466 |G|=1.06e-08 arc=+1.7e-16 gmres its=18 info=0 true rel res=5.6e-04 (bordered)
+Re=235.5947 E'=2.67679296e-01 E3d=2.474543e-03 D/Dlam=0.34470052 dRe/ds=+9.948e+01 ds=0.0375 its=3 tails s=4.5e-07 z=3.1e-08
+      arclength corr it=0 p=2.4081435 |G|=4.77e-04 arc=+0.0e+00 gmres its=15 info=0 true rel res=9.4e-04 (bordered)
+      arclength corr it=1 p=2.4082308 |G|=1.93e-05 arc=-1.1e-16 gmres its=14 info=0 true rel res=6.6e-04 (bordered)
+      arclength corr it=2 p=2.4082323 |G|=1.38e-08 arc=+7.5e-17 gmres its=18 info=0 true rel res=6.9e-04 (bordered)
+Re=240.8232 E'=2.72824384e-01 E3d=2.404050e-03 D/Dlam=0.33603121 dRe/ds=+9.964e+01 ds=0.0525 its=3 tails s=5.0e-07 z=3.5e-08
+      arclength corr it=0 p=2.4814217 |G|=5.95e-04 arc=+0.0e+00 gmres its=15 info=0 true rel res=9.9e-04 (bordered)
+      arclength corr it=1 p=2.4815083 |G|=2.65e-05 arc=+3.2e-17 gmres its=14 info=0 true rel res=6.5e-04 (bordered)
+      arclength corr it=2 p=2.4815098 |G|=1.91e-08 arc=-1.4e-17 gmres its=18 info=0 true rel res=8.9e-04 (bordered)
+Re=248.1510 E'=2.78881104e-01 E3d=2.304851e-03 D/Dlam=0.32595756 dRe/ds=+9.975e+01 ds=0.0735 its=3 tails s=5.8e-07 z=4.3e-08
+      arclength corr it=0 p=2.5840877 |G|=9.00e-04 arc=+0.0e+00 gmres its=15 info=0 true rel res=8.9e-04 (bordered)
+      arclength corr it=1 p=2.5841741 |G|=3.55e-05 arc=+9.7e-17 gmres its=14 info=0 true rel res=7.2e-04 (bordered)
+      arclength corr it=2 p=2.5841756 |G|=2.87e-08 arc=+1.8e-16 gmres its=19 info=0 true rel res=7.6e-04 (bordered)
+Re=258.4176 E'=2.85967429e-01 E3d=2.170986e-03 D/Dlam=0.31433497 dRe/ds=+9.983e+01 ds=0.103 its=3 tails s=6.8e-07 z=5.4e-08
+      arclength corr it=0 p=2.7278969 |G|=1.64e-03 arc=+0.0e+00 gmres its=15 info=0 true rel res=7.6e-04 (bordered)
+      arclength corr it=1 p=2.7279833 |G|=4.42e-05 arc=+1.4e-16 gmres its=14 info=0 true rel res=9.8e-04 (bordered)
+      arclength corr it=2 p=2.7279849 |G|=4.95e-08 arc=+4.9e-17 gmres its=20 info=0 true rel res=3.9e-04 (bordered)
+Re=272.7985 E'=2.94181309e-01 E3d=1.998361e-03 D/Dlam=0.30105906 dRe/ds=+9.988e+01 ds=0.144 its=3 tails s=8.2e-07 z=7.1e-08
+      arclength corr it=0 p=2.9277463 |G|=3.08e-03 arc=+0.0e+00 gmres its=15 info=0 true rel res=8.7e-04 (bordered)
+      arclength corr it=1 p=2.9278317 |G|=4.63e-05 arc=-1.4e-16 gmres its=16 info=0 true rel res=8.5e-04 (bordered)
+      arclength corr it=2 p=2.9278336 |G|=6.54e-08 arc=-1.9e-16 gmres its=19 info=0 true rel res=7.1e-04 (bordered)
+Re=292.7834 E'=3.03510510e-01 E3d=1.788366e-03 D/Dlam=0.28620393 dRe/ds=+9.992e+01 ds=0.2 its=3 tails s=1.0e-06 z=9.4e-08
+      arclength corr it=0 p=3.1276739 |G|=3.36e-03 arc=+0.0e+00 gmres its=16 info=0 true rel res=4.3e-04 (bordered)
+      arclength corr it=1 p=3.1277278 |G|=1.58e-05 arc=-1.7e-16 gmres its=19 info=0 true rel res=9.2e-04 (bordered)
+      arclength corr it=2 p=3.1277283 |G|=1.73e-08 arc=-6.0e-17 gmres its=20 info=0 true rel res=7.6e-04 (bordered)
+Re=312.7728 E'=3.11236132e-01 E3d=1.609242e-03 D/Dlam=0.27406171 dRe/ds=+9.994e+01 ds=0.2 its=3 tails s=1.2e-06 z=1.1e-07
+      arclength corr it=0 p=3.3276183 |G|=3.04e-03 arc=+0.0e+00 gmres its=16 info=0 true rel res=5.2e-04 (bordered)
+      arclength corr it=1 p=3.3276500 |G|=4.68e-06 arc=-9.8e-17 gmres its=20 info=0 true rel res=8.7e-04 (bordered)
+      arclength corr it=2 p=3.3276504 |G|=6.40e-09 arc=+1.1e-16 gmres its=21 info=0 true rel res=6.8e-04 (bordered)
+Re=332.7650 E'=3.17815034e-01 E3d=1.455730e-03 D/Dlam=0.26382842 dRe/ds=+9.996e+01 ds=0.2 its=3 tails s=1.4e-06 z=1.3e-07
+      arclength corr it=0 p=3.5275699 |G|=2.74e-03 arc=+0.0e+00 gmres its=16 info=0 true rel res=7.0e-04 (bordered)
+      arclength corr it=1 p=3.5275911 |G|=4.02e-06 arc=+2.0e-16 gmres its=20 info=0 true rel res=7.8e-04 (bordered)
+      arclength corr it=2 p=3.5275915 |G|=8.40e-09 arc=-9.6e-17 gmres its=21 info=0 true rel res=6.9e-04 (bordered)
+Re=352.7591 E'=3.23492416e-01 E3d=1.323065e-03 D/Dlam=0.25507904 dRe/ds=+9.997e+01 ds=0.2 its=3 tails s=1.6e-06 z=1.4e-07
+      arclength corr it=0 p=3.7275311 |G|=2.48e-03 arc=+0.0e+00 gmres its=16 info=0 true rel res=9.8e-04 (bordered)
+      arclength corr it=1 p=3.7275465 |G|=3.92e-06 arc=-8.1e-17 gmres its=22 info=0 true rel res=8.5e-04 (bordered)
+      arclength corr it=2 p=3.7275470 |G|=2.14e-08 arc=+1.9e-16 gmres its=21 info=0 true rel res=6.2e-04 (bordered)
+Re=372.7547 E'=3.28401333e-01 E3d=1.207263e-03 D/Dlam=0.24758587 dRe/ds=+9.998e+01 ds=0.2 its=3 tails s=1.7e-06 z=1.5e-07
+      arclength corr it=0 p=3.9275015 |G|=2.26e-03 arc=+0.0e+00 gmres its=17 info=0 true rel res=9.4e-04 (bordered)
+      arclength corr it=1 p=3.9275137 |G|=3.18e-06 arc=+2.7e-17 gmres its=23 info=0 true rel res=9.7e-04 (bordered)
+      arclength corr it=2 p=3.9275142 |G|=2.47e-08 arc=-1.7e-16 gmres its=22 info=0 true rel res=8.2e-04 (bordered)
+Re=392.7514 E'=3.32602657e-01 E3d=1.105056e-03 D/Dlam=0.24124598 dRe/ds=+9.998e+01 ds=0.2 its=3 tails s=1.9e-06 z=1.7e-07
+      arclength corr it=0 p=4.1274805 |G|=2.07e-03 arc=+0.0e+00 gmres its=18 info=0 true rel res=8.7e-04 (bordered)
+      arclength corr it=1 p=4.1274908 |G|=2.40e-06 arc=+3.5e-16 gmres its=25 info=0 true rel res=8.7e-04 (bordered)
+      arclength corr it=2 p=4.1274913 |G|=3.37e-08 arc=+1.1e-16 gmres its=22 info=0 true rel res=6.3e-04 (bordered)
+Re=412.7491 E'=3.36104813e-01 E3d=1.013782e-03 D/Dlam=0.23604562 dRe/ds=+9.999e+01 ds=0.2 its=3 tails s=2.0e-06 z=2.0e-07
+      arclength corr it=0 p=4.3274674 |G|=1.92e-03 arc=+0.0e+00 gmres its=19 info=0 true rel res=8.7e-04 (bordered)
+      arclength corr it=1 p=4.3274759 |G|=2.27e-06 arc=+4.0e-16 gmres its=26 info=0 true rel res=6.9e-04 (bordered)
+      arclength corr it=2 p=4.3274766 |G|=1.07e-07 arc=+3.1e-16 gmres its=21 info=0 true rel res=8.2e-04 (bordered)
+Re=432.7477 E'=3.38880673e-01 E3d=9.313191e-04 D/Dlam=0.23203075 dRe/ds=+9.999e+01 ds=0.2 its=3 tails s=2.2e-06 z=2.2e-07
+      arclength corr it=0 p=4.5274609 |G|=1.81e-03 arc=+0.0e+00 gmres its=20 info=0 true rel res=7.6e-04 (bordered)
+      arclength corr it=1 p=4.5274677 |G|=2.81e-06 arc=+3.8e-16 gmres its=25 info=0 true rel res=9.7e-04 (bordered)
+      arclength corr it=2 p=4.5274682 |G|=6.83e-08 arc=-1.9e-16 gmres its=24 info=0 true rel res=8.4e-04 (bordered)
+Re=452.7468 E'=3.40894252e-01 E3d=8.561004e-04 D/Dlam=0.22926169 dRe/ds=+1.000e+02 ds=0.2 its=3 tails s=2.3e-06 z=2.4e-07
+      arclength corr it=0 p=4.7274584 |G|=1.73e-03 arc=+0.0e+00 gmres its=20 info=0 true rel res=8.7e-04 (bordered)
+      arclength corr it=1 p=4.7274629 |G|=3.02e-06 arc=+2.4e-17 gmres its=26 info=0 true rel res=8.8e-04 (bordered)
+      arclength corr it=2 p=4.7274631 |G|=3.82e-08 arc=+3.9e-16 gmres its=25 info=0 true rel res=8.8e-04 (bordered)
+Re=472.7463 E'=3.42141844e-01 E3d=7.871661e-04 D/Dlam=0.22774415 dRe/ds=+1.000e+02 ds=0.2 its=3 tails s=2.4e-06 z=2.6e-07
+      arclength corr it=0 p=4.9274568 |G|=1.69e-03 arc=+0.0e+00 gmres its=20 info=0 true rel res=7.6e-04 (bordered)
+      arclength corr it=1 p=4.9274587 |G|=2.41e-06 arc=-2.5e-16 gmres its=29 info=0 true rel res=8.4e-04 (bordered)
+      arclength corr it=2 p=4.9274587 |G|=1.06e-08 arc=+2.0e-16 gmres its=27 info=0 true rel res=9.6e-04 (bordered)
+Re=492.7459 E'=3.42689800e-01 E3d=7.241174e-04 D/Dlam=0.22736634 dRe/ds=+1.000e+02 ds=0.2 its=3 tails s=2.5e-06 z=2.7e-07
+      arclength corr it=0 p=5.1274531 |G|=1.68e-03 arc=+0.0e+00 gmres its=19 info=0 true rel res=8.4e-04 (bordered)
+      arclength corr it=1 p=5.1274530 |G|=3.03e-06 arc=-1.8e-16 gmres its=28 info=0 true rel res=8.8e-04 (bordered)
+      arclength corr it=2 p=5.1274530 |G|=4.40e-09 arc=-3.4e-16 gmres its=30 info=0 true rel res=7.5e-04 (bordered)
+Re=512.7453 E'=3.42674946e-01 E3d=6.668715e-04 D/Dlam=0.22789883 dRe/ds=+1.000e+02 ds=0.2 its=3 tails s=2.6e-06 z=2.7e-07
+      arclength corr it=0 p=5.3274467 |G|=1.67e-03 arc=+0.0e+00 gmres its=18 info=0 true rel res=8.1e-04 (bordered)
+      arclength corr it=1 p=5.3274459 |G|=3.52e-06 arc=-2.4e-16 gmres its=27 info=0 true rel res=8.4e-04 (bordered)
+      arclength corr it=2 p=5.3274459 |G|=2.98e-09 arc=+1.2e-16 gmres its=32 info=0 true rel res=8.6e-04 (bordered)
+Re=532.7446 E'=3.42262783e-01 E3d=6.153408e-04 D/Dlam=0.22906495 dRe/ds=+1.000e+02 ds=0.2 its=3 tails s=2.7e-06 z=2.8e-07
+      arclength corr it=0 p=5.5274384 |G|=1.64e-03 arc=+0.0e+00 gmres its=17 info=0 true rel res=8.7e-04 (bordered)
+      arclength corr it=1 p=5.5274378 |G|=3.10e-06 arc=-2.8e-16 gmres its=27 info=0 true rel res=7.1e-04 (bordered)
+      arclength corr it=2 p=5.5274379 |G|=6.67e-09 arc=-4.3e-16 gmres its=30 info=0 true rel res=5.7e-04 (bordered)
+Re=552.7438 E'=3.41600988e-01 E3d=5.692566e-04 D/Dlam=0.23061870 dRe/ds=+1.000e+02 ds=0.2 its=3 tails s=2.7e-06 z=2.8e-07
+      arclength corr it=0 p=5.7274298 |G|=1.58e-03 arc=+0.0e+00 gmres its=17 info=0 true rel res=9.9e-04 (bordered)
+      arclength corr it=1 p=5.7274296 |G|=2.41e-06 arc=+7.7e-17 gmres its=28 info=0 true rel res=8.4e-04 (bordered)
+      arclength corr it=2 p=5.7274298 |G|=1.10e-08 arc=-8.2e-17 gmres its=28 info=0 true rel res=9.9e-04 (bordered)
+Re=572.7430 E'=3.40798074e-01 E3d=5.281779e-04 D/Dlam=0.23238016 dRe/ds=+1.000e+02 ds=0.2 its=3 tails s=2.8e-06 z=3.0e-07
+      arclength corr it=0 p=5.9274216 |G|=1.49e-03 arc=+0.0e+00 gmres its=19 info=0 true rel res=9.5e-04 (bordered)
+      arclength corr it=1 p=5.9274218 |G|=1.74e-06 arc=+3.7e-16 gmres its=29 info=0 true rel res=8.2e-04 (bordered)
+      arclength corr it=2 p=5.9274219 |G|=4.26e-09 arc=+4.2e-16 gmres its=30 info=0 true rel res=8.1e-04 (bordered)
+Re=592.7422 E'=3.39924698e-01 E3d=4.915778e-04 D/Dlam=0.23423312 dRe/ds=+1.000e+02 ds=0.2 its=3 tails s=2.9e-06 z=3.2e-07
+      arclength corr it=0 p=6.1274140 |G|=1.39e-03 arc=+0.0e+00 gmres its=20 info=0 true rel res=8.0e-04 (bordered)
+      arclength corr it=1 p=6.1274144 |G|=1.34e-06 arc=+1.2e-16 gmres its=30 info=0 true rel res=8.0e-04 (bordered)
+      arclength corr it=2 p=6.1274145 |G|=1.33e-09 arc=-2.5e-16 gmres its=33 info=0 true rel res=9.9e-04 (bordered)
+Re=612.7414 E'=3.39023559e-01 E3d=4.589210e-04 D/Dlam=0.23610817 dRe/ds=+1.000e+02 ds=0.2 its=3 tails s=2.9e-06 z=3.5e-07
