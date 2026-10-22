@@ -50,3 +50,11 @@
 2026-10-22T05:49:34Z PID 838 : python3 scripts/continue_Re_mapped.py 0.5 2.0 600 0.6 32 64 32 results/refine_EQ_a05g2Re600_Nz32/xB.npy 10 80 EQ_32x64x32
 2026-10-22T06:20:57Z STOP 838
 2026-10-22T06:20:58Z PID 1050 : python3 -u scripts/test_projected_precond.py results/contRe_EQ_32x64x32/x_last.npy 236.4620
+2026-10-22T06:25:11Z PID 1143 : python3 scripts/continue_Re_mapped.py 0.5 2.0 600 0.6 32 64 32 results/refine_EQ_a05g2Re600_Nz32/xB.npy 10 80 EQ_32x64x32
+2026-10-22T06:30:06Z STOP 1143
+2026-10-22T06:30:07Z PID 1241 : python3 -u scripts/inverse_iter.py results/contRe_EQ_32x64x32/x_last.npy 224.5379 3 8
+2026-10-22T06:36:04Z STOP 1241
+2026-10-22T06:36:05Z PID 1324 : python3 -u scripts/smallest_eigs.py results/contRe_EQ_32x64x32/x_last.npy 224.5379 4
+2026-10-22T07:21:15Z PID 1649 : python3 -u scripts/newton_Re_probe.py results/contRe_EQ_32x64x32/x_last.npy 224.5379 -1 -3
+2026-10-22T07:25:40Z STOP 1649
+2026-10-22T07:25:51Z PID 1835 : python3 scripts/continue_Re_mapped.py 0.5 2.0 600 0.6 32 64 32 results/refine_EQ_a05g2Re600_Nz32/xB.npy 10 80 EQ_32x64x32

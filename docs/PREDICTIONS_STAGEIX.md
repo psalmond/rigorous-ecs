@@ -71,3 +71,13 @@ Added, not changed. Registered while ls_switch.py is continuing the 3D branch; t
 - **W1a.** Continued downward in Re at ε = 0 (32×64×32, a = 0.6, same box), the equilibrium of section 6 of RESULTS_IX1 reaches a saddle-node at Re_SN ∈ [120, 500]. The literature value for this box, from the reduced model, is a lower-branch saddle-node near Re ≈ 136. Our state has 5 unstable directions and may belong to a different family, hence the wide interval.
 - **W1b.** Beyond the fold the branch returns toward higher Re with E3d smaller than on the side we started from. That is, our state is the upper (higher-E3d) member of the pair. Confidence ~55 %.
 - **Failure handling.** If no fold appears down to Re = 80, W1a fails. If the solver loses the branch (corrector failure with ds < 1e−5), that is reported as such, not as a fold.
+
+### Amendment 7 (2026-10-22, session 25): W1a / W1b scored
+
+- **W1a outcome.** The ε = 0 equilibrium, continued downward in Re (32×64×32, a = 0.6), reaches a **saddle-node at Re_SN = 223.151**.
+  - Location from a cubic fit of Re(E′) through 6 points around the turn, residual 1.5e−4; the quadratic fit gives 223.1505.
+  - The fold was detected by a sign change of dRe/ds (−14 → +59) between Re 223.157 and 223.307.
+  - **PASS** (registered [120, 500]).
+  - Grid caveat: at Ny = 64 the invariants carry about 1e−4 relative error, so Re_SN is provisional pending confirmation on Ny = 96.
+- **W1b outcome.** Beyond the fold the branch returns to higher Re with **larger** E3d (2.558e−3 at the fold, 2.580e−3 at Re 223.54 on the far side) and larger E′. **FAIL**: the starting state is the lower-E3d member of the pair, not the upper.
+- **Context.** The literature value for this box, from the reduced model's lower-branch saddle-node, is ~136. Ours (223) differs, consistent with a different family (our state has 5 unstable directions).

@@ -1,0 +1,25 @@
+=== Newton at Re=223.5379 from the Re=224.5379 state  Thu Oct 22 07:21:15 2026
+    newton p=2.23538 it=0 |G|=1.599e-03
+      streak preconditioner: 11 kx blocks of size 4032, built in 64.2s
+      gmres its=18 info=0 achieved rel res=6.3e-05
+      step=1
+    newton p=2.23538 it=1 |G|=1.945e-04
+      gmres its=18 info=0 achieved rel res=8.6e-05
+      step=1
+    newton p=2.23538 it=2 |G|=1.505e-05
+      gmres its=19 info=0 achieved rel res=5.2e-05
+      step=1
+    newton p=2.23538 it=3 |G|=1.484e-07
+      gmres its=19 info=0 achieved rel res=5.2e-05
+      step=1
+    newton p=2.23538 it=4 |G|=1.500e-11
+   converged=True  |x - x0|/|x0| = 1.22e-02
+=== Newton at Re=221.5379 from the Re=224.5379 state  Thu Oct 22 07:23:36 2026
+    newton p=2.21538 it=0 |G|=4.797e-03
+      streak preconditioner: 11 kx blocks of size 4032, built in 66.5s
+      gmres its=17 info=0 achieved rel res=9.9e-05
+      step=1
+    newton p=2.21538 it=1 |G|=1.664e-03
+      gmres its=23 info=0 achieved rel res=4.3e-05
+      step=0.00195
+    newton p=2.21538 it=2 |G|=1.662e-03

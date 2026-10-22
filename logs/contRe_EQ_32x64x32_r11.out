@@ -1,0 +1,54 @@
+=== Re continuation alpha=0.5 gamma=2.0 grid 32x64x32 a=0.6 from Re=600.0  Thu Oct 22 07:25:50 2026
+resume from Re=223.5379 (prev 224.5379); |G| = 1.5e-11, 1.9e-11
+      streak preconditioner: 11 kx blocks of size 4032, built in 60.9s
+      arclength corr it=0 p=2.2253793 |G|=6.65e-04 arc=+0.0e+00 gmres its=17 info=0 true rel res=9.2e-04 (bordered)
+      arclength damped step 0.125
+      arclength corr it=1 p=2.2258419 |G|=6.24e-04 arc=-1.3e-16 gmres its=20 info=0 true rel res=5.6e-04 (bordered)
+      arclength damped step 0.0156
+      arclength: step too damped; failing fast
+  step 0: corrector failed; ds -> 0.00529
+      arclength corr it=0 p=2.2303792 |G|=2.50e-04 arc=+0.0e+00 gmres its=16 info=0 true rel res=9.5e-04 (bordered)
+      arclength corr it=1 p=2.2309468 |G|=6.35e-05 arc=-1.7e-16 gmres its=17 info=0 true rel res=8.3e-04 (bordered)
+      arclength corr it=2 p=2.2313038 |G|=2.49e-05 arc=-2.0e-16 gmres its=20 info=0 true rel res=5.1e-04 (bordered)
+      arclength damped step 0.125
+      arclength corr it=3 p=2.2314116 |G|=2.41e-05 arc=-2.5e-17 gmres its=21 info=0 true rel res=4.0e-04 (bordered)
+      arclength damped step 0.0312
+      arclength: step too damped; failing fast
+  step 1: corrector failed; ds -> 0.00264
+      arclength corr it=0 p=2.2328791 |G|=1.04e-04 arc=+0.0e+00 gmres its=16 info=0 true rel res=7.0e-04 (bordered)
+      arclength corr it=1 p=2.2330605 |G|=6.50e-06 arc=-2.0e-16 gmres its=16 info=0 true rel res=8.5e-04 (bordered)
+      arclength corr it=2 p=2.2330730 |G|=3.08e-08 arc=-9.8e-18 gmres its=17 info=0 true rel res=4.5e-04 (bordered)
+Re=223.3073 E'=2.39433734e-01 E3d=2.529112e-03 D/Dlam=0.39459541 dRe/ds=-8.508e+01 ds=0.00264 its=3 tails s=3.4e-07 z=1.3e-08
+      arclength corr it=0 p=2.2299234 |G|=1.71e-04 arc=+0.0e+00 gmres its=17 info=0 true rel res=5.7e-04 (bordered)
+      arclength corr it=1 p=2.2310783 |G|=7.96e-05 arc=-1.4e-16 gmres its=21 info=0 true rel res=7.1e-04 (bordered)
+      arclength damped step 0.0156
+      arclength: step too damped; failing fast
+  step 3: corrector failed; ds -> 0.00185
+      arclength corr it=0 p=2.2314981 |G|=6.10e-05 arc=+0.0e+00 gmres its=17 info=0 true rel res=3.6e-04 (bordered)
+      arclength corr it=1 p=2.2317649 |G|=4.25e-06 arc=+1.5e-16 gmres its=17 info=0 true rel res=4.4e-04 (bordered)
+      arclength corr it=2 p=2.2317893 |G|=3.54e-08 arc=+1.2e-16 gmres its=17 info=0 true rel res=4.7e-04 (bordered)
+Re=223.1789 E'=2.40939696e-01 E3d=2.544427e-03 D/Dlam=0.39181665 dRe/ds=-6.641e+01 ds=0.00185 its=3 tails s=3.5e-07 z=1.3e-08
+      arclength corr it=0 p=2.2300685 |G|=1.64e-04 arc=+0.0e+00 gmres its=17 info=0 true rel res=7.6e-04 (bordered)
+      arclength corr it=1 p=2.2327180 |G|=1.21e-04 arc=-5.9e-17 gmres its=18 info=0 true rel res=6.8e-04 (bordered)
+      arclength damped step 0.5
+      arclength corr it=2 p=2.2310185 |G|=1.11e-04 arc=+1.1e-16 gmres its=19 info=0 true rel res=4.2e-04 (bordered)
+      arclength damped step 0.25
+      arclength corr it=3 p=2.2322387 |G|=1.09e-04 arc=+1.9e-16 gmres its=19 info=0 true rel res=5.1e-04 (bordered)
+      arclength damped step 0.125
+      arclength corr it=4 p=2.2315442 |G|=1.03e-04 arc=+5.8e-17 gmres its=20 info=0 true rel res=9.9e-04 (bordered)
+      arclength damped step 0.0156
+      arclength: step too damped; failing fast
+  step 5: corrector failed; ds -> 0.0013
+      arclength corr it=0 p=2.2309290 |G|=5.85e-05 arc=+0.0e+00 gmres its=17 info=0 true rel res=4.4e-04 (bordered)
+      arclength corr it=1 p=2.2314916 |G|=5.47e-06 arc=+9.6e-17 gmres its=17 info=0 true rel res=5.8e-04 (bordered)
+      arclength corr it=2 p=2.2315655 |G|=9.43e-08 arc=-7.0e-17 gmres its=17 info=0 true rel res=6.5e-04 (bordered)
+Re=223.1567 E'=2.42555178e-01 E3d=2.558138e-03 D/Dlam=0.38885310 dRe/ds=-1.435e+01 ds=0.0013 its=3 tails s=3.5e-07 z=1.4e-08
+      arclength corr it=0 p=2.2313066 |G|=1.43e-04 arc=+0.0e+00 gmres its=14 info=0 true rel res=9.8e-04 (bordered)
+      arclength corr it=1 p=2.2330888 |G|=8.29e-07 arc=-2.6e-17 gmres its=13 info=0 true rel res=9.9e-04 (bordered)
+Re=223.3066 E'=2.44735159e-01 E3d=2.572346e-03 D/Dlam=0.38488138 dRe/ds=+5.902e+01 ds=0.00181 its=2 tails s=3.6e-07 z=1.5e-08
+FOLD between Re=223.1567 and Re=223.3066
+      arclength corr it=0 p=2.2345652 |G|=1.89e-04 arc=+0.0e+00 gmres its=16 info=0 true rel res=5.3e-04 (bordered)
+      arclength corr it=1 p=2.2353285 |G|=8.06e-06 arc=-1.1e-16 gmres its=16 info=0 true rel res=5.6e-04 (bordered)
+      arclength corr it=2 p=2.2353683 |G|=2.22e-08 arc=+8.3e-17 gmres its=16 info=0 true rel res=9.5e-04 (bordered)
+Re=223.5369 E'=2.46304946e-01 E3d=2.579637e-03 D/Dlam=0.38204017 dRe/ds=+8.440e+01 ds=0.00254 its=3 tails s=3.7e-07 z=1.6e-08
+      arclength corr it=0 p=2.2383695 |G|=1.36e-04 arc=+0.0e+00 gmres its=16 info=0 true rel res=5.9e-04 (bordered)

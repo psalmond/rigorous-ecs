@@ -1,0 +1,7 @@
+=== smallest eigs of J, Re=224.5379, |rhs|/|u|=3.8e-09  Thu Oct 22 06:36:05 2026
+      streak preconditioner: 11 kx blocks of size 4032, built in 50.4s
+Arnoldi on J^-1: 77 solves, 3047 GMRES its total, 2627s
+   mu = +1.4861e-01 +0.000e+00i   |J v - mu v|/|v| = 1.1e-11   in-subspace fraction 1.000
+   mu = -4.5421e-01 -0.000e+00i   |J v - mu v|/|v| = 2.5e-11   in-subspace fraction 1.000
+   mu = +6.2712e-01 +0.000e+00i   |J v - mu v|/|v| = 2.3e-10   in-subspace fraction 1.000
+   mu = +6.5931e-01 +3.605e-01i   |J v - mu v|/|v| = 3.2e-08   in-subspace fraction 1.000
