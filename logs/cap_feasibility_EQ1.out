@@ -1,0 +1,11 @@
+=== EQ1_Re600: Re=600.0, source grid (32, 96, 32) a=0.6; |G| on source = 5.50e-13
+   uniform Ny=  64: interpolation residual |G| = 1.31e-08   y-spectrum tail (last 4 shells) = 3.0e-10
+   uniform Ny=  96: interpolation residual |G| = 7.66e-09   y-spectrum tail (last 4 shells) = 3.7e-11
+   uniform Ny= 128: interpolation residual |G| = 4.16e-09   y-spectrum tail (last 4 shells) = 1.5e-11
+   uniform Ny= 160: interpolation residual |G| = 9.70e-09   y-spectrum tail (last 4 shells) = 3.3e-11
+   uniform Ny= 192: interpolation residual |G| = 5.71e-09   y-spectrum tail (last 4 shells) = 1.6e-11
+   strain (fine grid 48x192x48): s_minus = max(-lambda_min) = 0.9339;  max lambda_max = 0.8991;  max|u| = 1.189
+   margin 1.00: K = 23.7 (|m|<=48, |n|<=16, |l|<=12); modes |k|<K: 35,367; unknowns ~ 8,841; one dense float64 matrix 0.6 GB; n^3 = 6.9e+11 flops
+   margin 1.25: K = 26.5 (|m|<=53, |n|<=17, |l|<=14); modes |k|<K: 49,455; unknowns ~ 12,363; one dense float64 matrix 1.2 GB; n^3 = 1.9e+12 flops
+   margin 1.50: K = 29.0 (|m|<=58, |n|<=19, |l|<=15); modes |k|<K: 65,099; unknowns ~ 16,274; one dense float64 matrix 2.1 GB; n^3 = 4.3e+12 flops
+=== end

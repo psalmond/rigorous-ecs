@@ -317,3 +317,35 @@ def refine_mapped(Wa, ha, Wb):
     for c in range(3):
         out[c][np.ix_(jx, np.arange(Wb.Ny), jz)] = hy[c][np.ix_(ix, np.arange(Wb.Ny), iz)] * sc
     return Wb.project(out)
+
+
+def remap(Wa, ha, Wb):
+    """Spectrally interpolate a hybrid state from mapped grid Wa (map parameter a_A) onto Wb (any a_B,
+    e.g. a_B = 0: the uniform Fourier grid used by the proof).  In y: evaluate the trigonometric
+    interpolant in s_A (period 4) at s_A(y_B(s_B)), inverting the map y = s - (a/pi) sin(pi s) by Newton.
+    x, z: copy the dealiased Fourier modes.  Exact for data band-limited in s_A."""
+    Na = Wa.Ny
+    sB = np.arange(Wb.Ny) * 4.0 / Wb.Ny - 1.0
+    yB = sB - (Wb.a / np.pi) * np.sin(np.pi * sB)
+    sA = yB.copy()
+    for _ in range(60):                      # invert y = s - (a/pi) sin(pi s) for s_A
+        f = sA - (Wa.a / np.pi) * np.sin(np.pi * sA) - yB
+        sA -= f / (1.0 - Wa.a * np.cos(np.pi * sA))
+    ms = np.rint(sf.fftfreq(Na) * Na).astype(int)
+    ks = 2 * np.pi * ms / 4.0
+    E = np.exp(1j * np.outer(sA + 1.0, ks)) / Na          # (NyB, NyA): value at s_A from DFT coefficients
+    ny = Na // 2                                          # Nyquist: use cos (real) convention
+    E[:, ms == -ny] = np.cos(ny * 2 * np.pi / 4.0 * (sA + 1.0))[:, None] / Na
+    hs = sf.fft(ha, axis=2)
+    hy = np.einsum("jk,cxkz->cxjz", E, hs, optimize=True)
+    out = np.zeros((3, Wb.Nx, Wb.Ny, Wb.Nz), complex)
+    def idx(N, M):
+        m = np.rint(sf.fftfreq(N) * N).astype(int)
+        k = np.abs(m) < min(N, M) / 3
+        return np.where(k)[0], m[k] % M
+    ix, jx = idx(Wa.Nx, Wb.Nx)
+    iz, jz = idx(Wa.Nz, Wb.Nz)
+    sc = (Wb.Nx * Wb.Nz) / (Wa.Nx * Wa.Nz)
+    for c in range(3):
+        out[c][np.ix_(jx, np.arange(Wb.Ny), jz)] = hy[c][np.ix_(ix, np.arange(Wb.Ny), iz)] * sc
+    return Wb.project(out)

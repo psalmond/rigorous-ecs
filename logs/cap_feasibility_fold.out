@@ -1,0 +1,11 @@
+=== nearfold_Re223: Re=223.3066, source grid (32, 64, 32) a=0.6; |G| on source = 5.58e-08
+   uniform Ny=  64: interpolation residual |G| = 2.14e-06   y-spectrum tail (last 4 shells) = 7.1e-08
+   uniform Ny=  96: interpolation residual |G| = 1.05e-06   y-spectrum tail (last 4 shells) = 5.5e-08
+   uniform Ny= 128: interpolation residual |G| = 1.53e-06   y-spectrum tail (last 4 shells) = 4.0e-08
+   uniform Ny= 160: interpolation residual |G| = 1.99e-06   y-spectrum tail (last 4 shells) = 2.3e-08
+   uniform Ny= 192: interpolation residual |G| = 6.71e-07   y-spectrum tail (last 4 shells) = 4.9e-09
+   strain (fine grid 48x192x48): s_minus = max(-lambda_min) = 1.0266;  max lambda_max = 0.9303;  max|u| = 0.986
+   margin 1.00: K = 15.1 (|m|<=31, |n|<=10, |l|<=8); modes |k|<K: 9,273; unknowns ~ 2,318; one dense float64 matrix 0.0 GB; n^3 = 1.2e+10 flops
+   margin 1.25: K = 16.9 (|m|<=34, |n|<=11, |l|<=9); modes |k|<K: 12,979; unknowns ~ 3,244; one dense float64 matrix 0.1 GB; n^3 = 3.4e+10 flops
+   margin 1.50: K = 18.5 (|m|<=38, |n|<=12, |l|<=10); modes |k|<K: 16,935; unknowns ~ 4,233; one dense float64 matrix 0.1 GB; n^3 = 7.6e+10 flops
+=== end

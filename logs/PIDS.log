@@ -65,3 +65,7 @@
 2026-10-22T09:15:58Z PID 3019 : python3 scripts/refine_eq.py 0.5 2.0 600 0.6 32 64 32 32 96 32 results/refine_EQ_a05g2Re600_Nz32/xB.npy 0.0 EQ1_Nz32_Ny96
 2026-10-22T09:20:21Z PID 3111 : python3 scripts/refine_eq.py 0.5 2.0 600 0.6 32 64 32 32 64 40 results/contRe_EQ_32x64x32/EQ2_Re600_32x64x32.npy 0.0 EQ2_Nz40
 2026-10-22T09:26:49Z PID 3222 : python3 scripts/refine_eq.py 0.5 2.0 600 0.6 32 64 40 32 64 48 results/refine_EQ2_Nz40/xB.npy 0.0 EQ2_Nz48
+2026-10-22T09:40:02Z PID 3385 : python3 -u scripts/cap_feasibility.py results/refine_EQ_a05g2Re600_Nz32/xB.npy 600 0.6 32 64 32 EQ1_Re600
+2026-10-22T09:40:26Z PID 3407 : python3 -u scripts/cap_feasibility.py results/refine_EQ1_Nz32_Ny96/xB.npy 600 0.6 32 96 32 EQ1_Re600
+2026-10-22T09:40:41Z PID 3423 : python3 -u scripts/cap_feasibility.py results/refine_EQ2_Ny96/xB.npy 600 0.6 32 96 32 EQ2_Re600
+2026-10-22T09:41:01Z PID 3437 : python3 -u scripts/cap_feasibility.py results/contRe_EQ_32x64x32/x_fold_7.npy 223.3066 0.6 32 64 32 nearfold_Re223
