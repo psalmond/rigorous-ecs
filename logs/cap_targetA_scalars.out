@@ -1,0 +1,7 @@
+=== target scalars: results/contRe_targetA/EQA_Re250_uniform_32x80x40.npy, Re=250.0, band (10, 26, 13)
+ubar (U_lam + curl psi) vs solver coefficients: 5.6e-17; max ball radius 6.0e-16
+delta = ||E||_H* <= 4.7518e-09   (7s)
+||ubar - U_lam||_H ~ 1.4722e+01
+   strain: second-derivative bound Lip2 = 2.427e+02
+   strain: sampled max(-lambda_min) = 1.030742;  upper bound s_up = 2.091761  (400128 evaluations; STOPPED by eval budget (bound still valid))
+s_minus: sampled 1.030742, certified upper bound 2.091761  (939s)

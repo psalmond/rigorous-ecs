@@ -1,0 +1,13 @@
+=== laminar gate Re=10.0 margin=2.0
+delta <= 7.885e-15  (exact value 0)
+   strain: second-derivative bound Lip2 = 3.876e+00
+   strain: sampled max(-lambda_min) = 1.109383;  upper bound s_up = 1.149261  (60160 evaluations; STOPPED by eval budget (bound still valid))
+s_up = 1.14926, mu = 1.14926, K_N = 4.7957;  solve band (9, 13, 2)
+   basis: 642 functions on the solve band, N = dim V_N = 77  (57.3s)
+   Galerkin: cond(A) ~ 5.28e+04  (62.8s)
+   certified columns: max eps = 1.66e-07, max eta = 3.30e-07  (94.7s)
+   rigorous matrices assembled (99.0s)
+   C_L <= [69.0406255032809 +/- 7.10e-15]   [1/c = 1.999e+01; mu*||R_X K R_Y^T||_F = 4.905e+01]  (99.0s)
+   NK: 4 C_L^2 C_B delta = [7.5567e-11 +/- 5.81e-16]  < 1  ->  unique solution within r* <= [5.4437626925511999748108e-13 +/- 4.94e-36]
+pipeline time 99s;  info {'c': 0.05002998650539793, 'N': 77, 'nb': 642, 'eps_max': 1.663769739442841e-07, 'eta_max': 3.3006673394517886e-07}
+float estimate of true ||L^-1||_(H*->H) ~ 2.9395e+01;   certified C_L / estimate = 2.35

@@ -204,3 +204,4 @@ PID 5145
   - EQ2 Ny 64 -> 96: residual 1.9e-6, state change 8.9e-6, invariants <= 3.4e-6.
   - So truncation-to-state amplification is ~5-10x, NOT the "1e3-1e4 (lift-up)" stated in amendment 3, RESULTS_IX1, the session-25 project doc and TARGET_IX3 (K6). That figure compared spectral-tail size (1e-7) with invariant changes measured from an Nz = 24 baseline, which is itself under-resolved: Ny refinement at Nz = 24 gave 1e-4, at Nz = 32 2e-5.
   - Conclusion withdrawn. Consequence for the CAP: no evidence of ||J^-1|| ~ 1e3-1e4; K6 less likely.
+- to_uniform target A at 32x96x40 (PID 465) OOM-killed at 6.1 GB during the preconditioner build: each block was assembled in complex128 before the cast to complex64. Fixed: blocks are assembled directly in complex64 when single=True. Relaunched at 32x80x40.

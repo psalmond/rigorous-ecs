@@ -1,0 +1,18 @@
+=== polish eps=0.0 grid 32x64x32 a=0.6 from results/contRe_targetA/x_guess_Re250.npy  Thu Oct 22 10:58:35 2026
+    newton p=0 it=0 |G|=2.089e-03
+      streak preconditioner: 11 kx blocks of size 4032, built in 65.3s
+      gmres its=15 info=0 achieved rel res=7.9e-05
+      step=1
+    newton p=0 it=1 |G|=2.946e-05
+      gmres its=15 info=0 achieved rel res=9.5e-05
+      step=1
+    newton p=0 it=2 |G|=1.054e-08
+      gmres its=16 info=0 achieved rel res=8.0e-05
+      step=1
+    newton p=0 it=3 |G|=8.395e-13
+EQUILIBRIUM eps=0.0: converged=True |G|=8.40e-13 |R|/|u|=5.64e-13
+   E'=2.1436663704e-01  E3d=1.8307813803e-03  D/Dlam=0.4437753932  I/Dlam=0.4437753932  (I-D)/D=-3.21e-14  sym defect=1.1e-17
+   s-spectrum: 2.5e-01 2.5e-01 2.6e-02 7.0e-02 1.0e-02 1.4e-02 2.9e-03 2.5e-03 6.5e-04 3.3e-04 1.7e-04 1.2e-04 8.3e-05 6.0e-05 4.2e-05 3.0e-05 1.8e-05 9.5e-06 7.2e-06 4.3e-06 3.1e-06 1.7e-06 9.5e-07 4.7e-07 2.7e-07 2.1e-07 1.1e-07 6.6e-08 3.1e-08 1.7e-08 8.9e-09 1.3e-08
+   z-spectrum: 1.1e-02 4.5e-03 3.7e-04 2.3e-04 2.5e-05 1.0e-05 2.6e-06 6.8e-07 1.5e-07 3.3e-08 7.8e-09
+   x-spectrum: 1.1e-02 6.0e-04 5.8e-05 7.9e-06 1.3e-06 2.0e-07 3.0e-08 4.2e-09 6.0e-10 7.9e-11 1.1e-11
+=== end Thu Oct 22 11:00:29 2026

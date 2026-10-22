@@ -1,0 +1,152 @@
+=== LS switch alpha=0.5 gamma=2.0 Re=600.0 grid 32x64x24 a=0.6  Wed Oct 21 16:56:37 2026
+base: eps_c=0.00362200  |G(x_c)|=5.72e-15
+      streak preconditioner: 11 kx blocks of size 2880, built in 37.7s
+alpha block: smallest singular values [1.50413957e-02 1.41436070e-02 2.29753684e-05]  (58s)
+null vector: symmetric fraction 0.999903 at phase 2.0617
+s0=-2.067e-04+4.000e-04j  mu=-7.0398e-01+1.3623e+00j  c3=-7.6835e-03+1.4868e-02j  c3/mu=1.09143e-02-1.72288e-14j (imag/real=1.6e-12: should be ~0)
+|v|=1 |x_q|=2.498e+02 |w2|=2.453e+00; |J v|=2.31e-05
+exact pitchfork eps_c* = 0.00361906;  q - q_c* = -1.09143e-02 a^2  -> SUBcritical (3D branch at eps < eps_c)
+   ansatz a=0.10: eps=0.00361797  |G| rms 8.20e-06 (alpha part 8.20e-06)
+   ansatz a=0.20: eps=0.00361470  |G| rms 1.74e-05 (alpha part 1.74e-05)
+   ansatz a=0.40: eps=0.00360160  |G| rms 4.32e-05 (alpha part 4.32e-05)
+   ansatz a=0.80: eps=0.00354921  |G| rms 1.54e-04 (alpha part 1.54e-04)
+   ansatz a=1.60: eps=0.00333966  |G| rms 8.55e-04 (alpha part 8.54e-04)
+Newton on the 3D branch at a=0.4, eps=0.00360160
+    newton p=0.36016 it=0 |G|=4.317e-05
+      streak preconditioner: 11 kx blocks of size 2880, built in 39.3s
+      gmres its=11 info=0 achieved rel res=7.7e-10
+      step=1
+    newton p=0.36016 it=1 |G|=2.863e-10
+      gmres its=14 info=1 achieved rel res=2.5e-05
+      step=1
+    newton p=0.36016 it=2 |G|=1.110e-14
+   -> converged=True  E'=2.259800e-01 E3d=1.17202e-06  <x-x_c, v>=0.4001 (target 0.4)
+Newton on the 3D branch at a=0.6000000000000001, eps=0.00357977
+    newton p=0.357977 it=0 |G|=8.577e-05
+      streak preconditioner: 11 kx blocks of size 2880, built in 36.7s
+      gmres its=12 info=0 achieved rel res=2.2e-09
+      step=1
+    newton p=0.357977 it=1 |G|=1.984e-09
+      gmres its=14 info=1 achieved rel res=3.6e-06
+      step=1
+    newton p=0.357977 it=2 |G|=2.437e-14
+   -> converged=True  E'=2.258133e-01 E3d=2.63871e-06  <x-x_c, v>=0.6002 (target 0.6000000000000001)
+secant tangent: deps/ds=-9.699e-03, initial ds=2.251e-03
+      arclength corr it=0 p=0.3557944 |G|=3.95e-05 arc=+0.0e+00 gmres its=8 info=1 true rel res=3.2e-07 (bordered)
+      arclength corr it=1 p=0.3557646 |G|=1.05e-06 arc=-7.8e-18 gmres its=10 info=1 true rel res=1.1e-06 (bordered)
+      arclength corr it=2 p=0.3557637 |G|=1.02e-09 arc=-9.4e-18 gmres its=66 info=1 true rel res=3.4e-06 (bordered)
+3D eps=+0.00355764 E'=2.256439e-01 E3d=4.12771e-06 deps/ds=-9.82e-03 ds=0.00225 its=3
+      streak preconditioner: 11 kx blocks of size 2880, built in 36.7s
+      arclength corr it=0 p=0.3526700 |G|=3.97e-05 arc=+0.0e+00 gmres its=11 info=1 true rel res=2.6e-07 (bordered)
+      arclength corr it=1 p=0.3526524 |G|=6.64e-07 arc=-2.6e-17 gmres its=11 info=1 true rel res=5.0e-07 (bordered)
+      arclength corr it=2 p=0.3526521 |G|=2.84e-10 arc=+6.0e-18 gmres its=263 info=1 true rel res=9.5e-06 (bordered)
+3D eps=+0.00352652 E'=2.254050e-01 E3d=6.22358e-06 deps/ds=-9.87e-03 ds=0.00315 its=3
+      streak preconditioner: 11 kx blocks of size 2880, built in 37.8s
+      arclength corr it=0 p=0.3482982 |G|=5.48e-05 arc=+0.0e+00 gmres its=11 info=1 true rel res=1.0e-06 (bordered)
+      arclength corr it=1 p=0.3482829 |G|=7.67e-07 arc=+1.2e-17 gmres its=11 info=1 true rel res=5.1e-07 (bordered)
+      arclength corr it=2 p=0.3482826 |G|=2.65e-10 arc=-1.1e-17 gmres its=414 info=1 true rel res=1.3e-05 (bordered)
+3D eps=+0.00348283 E'=2.250680e-01 E3d=9.17231e-06 deps/ds=-9.90e-03 ds=0.00441 its=3
+      streak preconditioner: 11 kx blocks of size 2880, built in 37.5s
+      arclength corr it=0 p=0.3421673 |G|=7.88e-05 arc=+0.0e+00 gmres its=12 info=1 true rel res=1.1e-06 (bordered)
+      arclength corr it=1 p=0.3421534 |G|=9.39e-07 arc=-2.6e-17 gmres its=12 info=1 true rel res=2.0e-07 (bordered)
+      arclength corr it=2 p=0.3421532 |G|=2.82e-10 arc=-3.1e-19 gmres its=800 info=1 true rel res=1.5e-05 (bordered)
+3D eps=+0.00342153 E'=2.245925e-01 E3d=1.33199e-05 deps/ds=-9.92e-03 ds=0.00618 its=3
+      streak preconditioner: 11 kx blocks of size 2880, built in 39.6s
+      arclength corr it=0 p=0.3335737 |G|=1.17e-04 arc=+0.0e+00 gmres its=13 info=1 true rel res=1.4e-06 (bordered)
+      arclength corr it=1 p=0.3335608 |G|=1.20e-06 arc=-1.4e-17 gmres its=12 info=1 true rel res=4.7e-06 (bordered)
+      arclength corr it=2 p=0.3335606 |G|=3.26e-10 arc=+1.2e-17 gmres its=800 info=1 true rel res=3.0e-05 (bordered)
+3D eps=+0.00333561 E'=2.239197e-01 E3d=1.91563e-05 deps/ds=-9.94e-03 ds=0.00865 its=3
+      streak preconditioner: 11 kx blocks of size 2880, built in 42.1s
+      arclength corr it=0 p=0.3215326 |G|=1.79e-04 arc=+0.0e+00 gmres its=13 info=1 true rel res=1.1e-06 (bordered)
+      arclength corr it=1 p=0.3215205 |G|=1.60e-06 arc=+1.9e-17 gmres its=13 info=1 true rel res=3.3e-06 (bordered)
+      arclength corr it=2 p=0.3215203 |G|=4.10e-10 arc=+1.9e-17 gmres its=800 info=1 true rel res=6.2e-05 (bordered)
+3D eps=+0.00321520 E'=2.229644e-01 E3d=2.73784e-05 deps/ds=-9.95e-03 ds=0.0121 its=3
+=== LS switch alpha=0.5 gamma=2.0 Re=600.0 grid 32x64x24 a=0.6  Wed Oct 21 17:37:29 2026
+base: eps_c=0.00362200  |G(x_c)|=5.72e-15
+resume from eps=0.00321520 (prev 0.00333561); |G|=2.75e-14, 1.22e-14
+secant tangent: deps/ds=-9.946e-03, initial ds=1.211e-02
+      streak preconditioner: 11 kx blocks of size 2880, built in 39.9s
+      arclength corr it=0 p=0.3094800 |G|=1.68e-04 arc=+0.0e+00 gmres its=4 info=1 true rel res=8.3e-02 (bordered)
+      arclength corr it=1 p=0.3094730 |G|=1.36e-05 arc=+1.8e-18 gmres its=5 info=1 true rel res=3.2e-03 (bordered)
+      arclength corr it=2 p=0.3094730 |G|=4.41e-08 arc=+2.6e-17 gmres its=11 info=0 true rel res=6.8e-04 (bordered)
+3D eps=+0.00309473 E'=2.219924e-01 E3d=3.56567e-05 deps/ds=-9.95e-03 ds=0.0121 its=3
+      arclength corr it=0 p=0.2926075 |G|=2.38e-04 arc=+0.0e+00 gmres its=4 info=1 true rel res=9.9e-02 (bordered)
+      arclength corr it=1 p=0.2926014 |G|=2.27e-05 arc=+3.7e-18 gmres its=5 info=1 true rel res=2.7e-03 (bordered)
+      arclength corr it=2 p=0.2926016 |G|=5.94e-08 arc=+1.5e-18 gmres its=11 info=1 true rel res=2.0e-03 (bordered)
+      arclength corr it=3 p=0.2926016 |G|=1.20e-10 arc=+1.7e-17 gmres its=35 info=0 true rel res=7.8e-04 (bordered)
+3D eps=+0.00292602 E'=2.206011e-01 E3d=4.73362e-05 deps/ds=-9.95e-03 ds=0.0169 its=4
+      arclength corr it=0 p=0.2757307 |G|=2.42e-04 arc=+0.0e+00 gmres its=4 info=1 true rel res=1.1e-01 (bordered)
+      arclength corr it=1 p=0.2757271 |G|=2.63e-05 arc=-2.1e-17 gmres its=6 info=1 true rel res=1.6e-03 (bordered)
+      arclength corr it=2 p=0.2757275 |G|=4.47e-08 arc=-1.7e-18 gmres its=11 info=0 true rel res=9.9e-04 (bordered)
+3D eps=+0.00275728 E'=2.191697e-01 E3d=5.91172e-05 deps/ds=-9.96e-03 ds=0.0169 its=3
+      arclength corr it=0 p=0.2521043 |G|=3.65e-04 arc=+0.0e+00 gmres its=5 info=1 true rel res=3.2e-02 (bordered)
+      arclength corr it=1 p=0.2521028 |G|=9.79e-06 arc=+1.4e-17 gmres its=9 info=1 true rel res=3.6e-02 (bordered)
+      arclength corr it=2 p=0.2521031 |G|=3.51e-07 arc=-2.7e-17 gmres its=13 info=0 true rel res=2.4e-04 (bordered)
+3D eps=+0.00252103 E'=2.170868e-01 E3d=7.57728e-05 deps/ds=-9.96e-03 ds=0.0237 its=3
+      arclength corr it=0 p=0.2190296 |G|=6.57e-04 arc=+0.0e+00 gmres its=6 info=1 true rel res=2.7e-02 (bordered)
+      arclength corr it=1 p=0.2190341 |G|=2.48e-05 arc=+5.2e-18 gmres its=8 info=1 true rel res=1.9e-02 (bordered)
+      arclength corr it=2 p=0.2190341 |G|=4.80e-07 arc=+6.3e-18 gmres its=17 info=0 true rel res=2.2e-04 (bordered)
+      arclength corr it=3 p=0.2190341 |G|=1.07e-10 arc=+1.2e-17 gmres its=422 info=1 true rel res=6.6e-03 (bordered)
+3D eps=+0.00219034 E'=2.139798e-01 E3d=9.93806e-05 deps/ds=-9.96e-03 ds=0.0332 its=4
+      streak preconditioner: 11 kx blocks of size 2880, built in 39.9s
+      arclength corr it=0 p=0.1859660 |G|=7.15e-04 arc=+0.0e+00 gmres its=6 info=1 true rel res=6.0e-02 (bordered)
+      arclength corr it=1 p=0.1859796 |G|=3.42e-05 arc=-3.8e-18 gmres its=9 info=1 true rel res=9.0e-03 (bordered)
+      arclength corr it=2 p=0.1859804 |G|=3.04e-07 arc=-2.0e-18 gmres its=12 info=0 true rel res=5.9e-04 (bordered)
+      arclength corr it=3 p=0.1859804 |G|=1.80e-10 arc=+5.1e-18 gmres its=800 info=1 true rel res=7.5e-03 (bordered)
+3D eps=+0.00185980 E'=2.105816e-01 E3d=1.23272e-04 deps/ds=-9.95e-03 ds=0.0332 its=4
+      streak preconditioner: 11 kx blocks of size 2880, built in 38.6s
+      arclength corr it=0 p=0.1529280 |G|=6.90e-04 arc=+0.0e+00 gmres its=6 info=1 true rel res=1.1e-01 (bordered)
+      arclength corr it=1 p=0.1529525 |G|=6.51e-05 arc=-2.4e-18 gmres its=10 info=0 true rel res=8.5e-04 (bordered)
+      arclength corr it=2 p=0.1529548 |G|=7.18e-08 arc=+1.2e-17 gmres its=13 info=1 true rel res=5.8e-03 (bordered)
+      arclength corr it=3 p=0.1529548 |G|=4.18e-10 arc=+1.1e-17 gmres its=800 info=1 true rel res=6.1e-03 (bordered)
+3D eps=+0.00152955 E'=2.067883e-01 E3d=1.47363e-04 deps/ds=-9.94e-03 ds=0.0332 its=4
+      streak preconditioner: 11 kx blocks of size 2880, built in 41.9s
+      arclength corr it=0 p=0.1199314 |G|=6.90e-04 arc=+0.0e+00 gmres its=7 info=1 true rel res=1.1e-02 (bordered)
+      arclength corr it=1 p=0.1199762 |G|=8.59e-06 arc=-2.1e-18 gmres its=10 info=1 true rel res=2.1e-02 (bordered)
+      arclength corr it=2 p=0.1199772 |G|=1.77e-07 arc=-5.6e-18 gmres its=17 info=0 true rel res=7.6e-04 (bordered)
+      arclength corr it=3 p=0.1199772 |G|=1.35e-10 arc=-2.4e-18 gmres its=800 info=1 true rel res=3.0e-02 (bordered)
+3D eps=+0.00119977 E'=2.024509e-01 E3d=1.71543e-04 deps/ds=-9.93e-03 ds=0.0332 its=4
+      streak preconditioner: 11 kx blocks of size 2880, built in 40.6s
+      arclength corr it=0 p=0.0870036 |G|=7.07e-04 arc=+0.0e+00 gmres its=13 info=1 true rel res=2.7e-02 (bordered)
+      arclength corr it=1 p=0.0870996 |G|=1.29e-05 arc=+4.9e-18 gmres its=16 info=1 true rel res=1.2e-01 (bordered)
+      arclength corr it=2 p=0.0870873 |G|=1.63e-06 arc=-6.1e-18 gmres its=17 info=1 true rel res=3.6e-02 (bordered)
+      arclength corr it=3 p=0.0870863 |G|=5.97e-08 arc=-4.1e-20 gmres its=20 info=1 true rel res=1.6e-02 (bordered)
+      arclength corr it=4 p=0.0870863 |G|=9.66e-10 arc=-4.5e-18 gmres its=800 info=1 true rel res=4.7e-03 (bordered)
+3D eps=+0.00087086 E'=1.973093e-01 E3d=1.95627e-04 deps/ds=-9.90e-03 ds=0.0332 its=5
+      streak preconditioner: 11 kx blocks of size 2880, built in 41.1s
+      arclength corr it=0 p=0.0542042 |G|=7.33e-04 arc=+0.0e+00 gmres its=10 info=1 true rel res=1.7e-02 (bordered)
+      arclength corr it=1 p=0.0543388 |G|=1.57e-05 arc=+3.4e-18 gmres its=13 info=1 true rel res=6.4e-02 (bordered)
+      arclength corr it=2 p=0.0543412 |G|=9.96e-07 arc=-2.8e-18 gmres its=19 info=1 true rel res=1.0e-03 (bordered)
+      arclength corr it=3 p=0.0543413 |G|=1.02e-09 arc=+1.1e-18 gmres its=800 info=1 true rel res=1.4e-02 (bordered)
+3D eps=+0.00054341 E'=1.910963e-01 E3d=2.19489e-04 deps/ds=-9.85e-03 ds=0.0332 its=4
+      streak preconditioner: 11 kx blocks of size 2880, built in 37.7s
+      arclength corr it=0 p=0.0216123 |G|=7.42e-04 arc=+0.0e+00 gmres its=11 info=1 true rel res=2.7e-02 (bordered)
+      arclength corr it=1 p=0.0218945 |G|=4.22e-05 arc=-7.0e-19 gmres its=12 info=1 true rel res=5.4e-02 (bordered)
+      arclength corr it=2 p=0.0218892 |G|=2.28e-06 arc=+1.2e-18 gmres its=21 info=0 true rel res=1.8e-04 (bordered)
+      arclength corr it=3 p=0.0218892 |G|=4.04e-10 arc=+5.4e-19 gmres its=800 info=1 true rel res=1.2e-01 (bordered)
+3D eps=+0.00021889 E'=1.831764e-01 E3d=2.42763e-04 deps/ds=-9.76e-03 ds=0.0332 its=4
+      streak preconditioner: 11 kx blocks of size 2880, built in 37.4s
+      arclength corr it=0 p=-0.0105212 |G|=7.33e-04 arc=+0.0e+00 gmres its=10 info=1 true rel res=7.1e-02 (bordered)
+      arclength corr it=1 p=-0.0099404 |G|=8.13e-05 arc=+4.3e-19 gmres its=9 info=1 true rel res=3.7e-02 (bordered)
+      arclength corr it=2 p=-0.0099452 |G|=3.04e-06 arc=+4.3e-19 gmres its=22 info=0 true rel res=2.7e-04 (bordered)
+      arclength corr it=3 p=-0.0099459 |G|=9.35e-10 arc=-3.3e-19 gmres its=800 info=1 true rel res=1.4e-01 (bordered)
+      streak preconditioner: 11 kx blocks of size 2880, built in 38.1s
+      arclength corr it=4 p=-0.0099459 |G|=1.33e-10 arc=-4.3e-19 gmres its=800 info=1 true rel res=7.5e-01 (bordered)
+3D eps=-0.00009946 E'=1.726377e-01 E3d=2.65032e-04 deps/ds=-9.55e-03 ds=0.0332 its=5
+stop reason: cross
+    newton p=0 it=0 |G|=7.546e-05
+      streak preconditioner: 11 kx blocks of size 2880, built in 41.0s
+      gmres its=29 info=1 achieved rel res=1.1e-05
+      step=1
+    newton p=0 it=1 |G|=7.080e-05
+      gmres its=202 info=1 achieved rel res=2.4e-06
+      step=1
+    newton p=0 it=2 |G|=7.642e-07
+      streak preconditioner: 11 kx blocks of size 2880, built in 38.9s
+      gmres its=800 info=1 achieved rel res=3.0e-04
+      step=1
+    newton p=0 it=3 |G|=2.256e-10
+      streak preconditioner: 11 kx blocks of size 2880, built in 40.0s
+      gmres its=800 info=1 achieved rel res=6.9e-01
+      step=1
+    newton p=0 it=4 |G|=1.555e-10

@@ -69,3 +69,13 @@
 2026-10-22T09:40:26Z PID 3407 : python3 -u scripts/cap_feasibility.py results/refine_EQ1_Nz32_Ny96/xB.npy 600 0.6 32 96 32 EQ1_Re600
 2026-10-22T09:40:41Z PID 3423 : python3 -u scripts/cap_feasibility.py results/refine_EQ2_Ny96/xB.npy 600 0.6 32 96 32 EQ2_Re600
 2026-10-22T09:41:01Z PID 3437 : python3 -u scripts/cap_feasibility.py results/contRe_EQ_32x64x32/x_fold_7.npy 223.3066 0.6 32 64 32 nearfold_Re223
+2026-10-22T10:49:06Z PID 211 : python3 scripts/continue_Re_mapped.py 0.5 2.0 223.5379 0.6 32 64 32 results/contRe_EQ_32x64x32/x_probe_Re223.538.npy 2 80 targetA 1
+2026-10-22T10:57:13Z STOP 211
+2026-10-22T10:58:35Z PID 415 : python3 scripts/polish_eq.py 0.5 2.0 250 0.6 32 64 32 results/contRe_targetA/x_guess_Re250.npy 0.0 results/contRe_targetA/EQA_Re250_32x64x32.npy
+2026-10-22T11:00:54Z PID 465 : python3 -u scripts/to_uniform.py results/contRe_targetA/EQA_Re250_32x64x32.npy 250 0.6 32 64 32 32 96 40 results/contRe_targetA/EQA_Re250_uniform_32x96x40.npy
+2026-10-22T11:07:28Z PID 550 : python3 -u scripts/to_uniform.py results/contRe_targetA/EQA_Re250_32x64x32.npy 250 0.6 32 64 32 32 80 40 results/contRe_targetA/EQA_Re250_uniform_32x80x40.npy
+2026-10-22T11:32:22Z PID 755 : python3 -u scripts/cap_targetA_scalars.py
+2026-10-22T11:49:16Z PID 887 : python3 -u scripts/cap_targetA_strain.py
+2026-10-22T12:20:39Z PID 1111 : python3 scripts/cap_targetA_strain.py
+2026-10-22T12:20:44Z PID 1121 : python3 scripts/cap_gate_laminar.py 10 2
+2026-10-22T12:20:59Z PID 1140 : python3 scripts/cap_gate_laminar.py 10 2

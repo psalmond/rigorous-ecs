@@ -1,0 +1,14 @@
+=== to_uniform Re=250.0 (32, 64, 32) a=0.6 -> (32, 80, 40) a=0;  interpolated |G| = 1.47e-06
+    newton p=0 it=0 |G|=1.473e-06
+      streak preconditioner: 11 kx blocks of size 6480, built in 175.1s
+      gmres its=350 info=10 achieved rel res=3.4e-06
+      step=1
+    newton p=0 it=1 |G|=7.319e-12
+      streak preconditioner: 11 kx blocks of size 6480, built in 180.9s
+      gmres its=455 info=10 achieved rel res=4.8e-05
+      step=1
+    newton p=0 it=2 |G|=3.025e-15
+converged=True |G|=3.02e-15  |rhs|/|u|=5.44e-14
+   y-spectrum: 2.3e-01 2.9e-02 3.7e-03 5.4e-04 1.5e-04 4.2e-05 8.9e-06 1.5e-06 2.1e-07 2.5e-08 4.1e-09 6.0e-10 8.6e-11 1.3e-11 2.3e-12 4.0e-13 7.1e-14 1.3e-14 1.9e-15 2.7e-16
+   z-spectrum: 8.5e-03 3.6e-03 3.0e-04 1.8e-04 2.0e-05 8.1e-06 2.1e-06 5.4e-07 1.2e-07 2.6e-08 6.0e-09 1.3e-09 3.0e-10 7.0e-11
+   x-spectrum: 8.5e-03 4.8e-04 4.6e-05 6.3e-06 1.0e-06 1.6e-07 2.4e-08 3.4e-09 4.8e-10 6.3e-11 8.7e-12

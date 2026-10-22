@@ -61,7 +61,7 @@ class StreakPreconditioner:
         self.lu = {}
         self.dense = {}
         for i in self.kx_list:
-            M = self._dense_block(i, batch)
+            M = self._dense_block(i, batch, dtype=np.complex64 if single else complex)
             if i in keep_dense:
                 self.dense[i] = M.copy()
             if single:  # complex64 LU: half the memory; only the preconditioner is approximated
@@ -123,9 +123,9 @@ class StreakPreconditioner:
         dn = self._proj(i, self._from_phys_z(prod))
         return v + self.W.Re * self._blk(self.W._LapInv, i, dn)
 
-    def _dense_block(self, i, batch):
+    def _dense_block(self, i, batch, dtype=complex):
         n = self.n
-        M = np.empty((n, n), complex)
+        M = np.empty((n, n), dtype)
         for b0 in range(0, n, batch):
             b1 = min(n, b0 + batch)
             E = np.zeros((b1 - b0, n), complex)
