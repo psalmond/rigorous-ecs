@@ -1,0 +1,6 @@
+=== inverse iteration Re=316.4171 |rhs|/|u|=1.2e-09
+      streak preconditioner: 11 kx blocks of size 4032, built in 80.0s
+it 0: Ritz values of J (smallest |.|): +1.006e-04+0.00e+00i  +3.687e-01+0.00e+00i  +5.361e-01+0.00e+00i   block res 5.4e-01  (88s)
+it 1: Ritz values of J (smallest |.|): +1.687e-02+5.79e-02i  +1.687e-02-5.79e-02i  +5.105e-01+0.00e+00i   block res 2.5e-01  (102s)
+it 2: Ritz values of J (smallest |.|): +2.680e-01+0.00e+00i  +2.398e-01+1.61e-01i  +2.398e-01-1.61e-01i   block res 2.3e-01  (136s)
+it 3: Ritz values of J (smallest |.|): +2.453e-01+0.00e+00i  +3.261e-01+1.56e-01i  +3.261e-01-1.56e-01i   block res 1.9e-01  (156s)

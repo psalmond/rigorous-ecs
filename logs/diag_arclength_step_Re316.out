@@ -1,0 +1,6 @@
+tangent: tp = -0.9998492876297456  |tx| = 0.01736093391181078  ds = 0.1
+|G| at x1: 7.709838613851939e-09  |Gp| rms: 0.10719521259879901
+      streak preconditioner: 11 kx blocks of size 4032, built in 83.2s
+      arclength corr it=0 p=3.0641860 |G|=1.34e-03 arc=+0.0e+00 gmres its=12 info=0 true rel res=7.9e-04 (bordered)
+      arclength corr it=1 p=3.0641900 |G|=3.21e-06 arc=+1.9e-16 gmres its=100 info=1 true rel res=6.4e-03 (bordered)
+      arclength corr it=2 p=3.0641900 |G|=2.05e-08 arc=+1.9e-16 gmres its=100 info=1 true rel res=9.4e-01 (bordered)

@@ -1,0 +1,16 @@
+=== Re continuation alpha=0.5 gamma=2.0 grid 32x64x32 a=0.6 from Re=600.0  Wed Oct 21 23:42:34 2026
+    newton p=6 it=0 |G|=8.148e-13
+    newton p=5.9 it=0 |G|=5.376e-03
+      streak preconditioner: 11 kx blocks of size 4032, built in 74.2s
+      gmres its=12 info=0 achieved rel res=5.3e-05
+      step=1
+    newton p=5.9 it=1 |G|=6.007e-05
+      gmres its=18 info=0 achieved rel res=4.1e-05
+      step=1
+    newton p=5.9 it=2 |G|=7.990e-08
+      gmres its=24 info=0 achieved rel res=9.0e-05
+      step=1
+    newton p=5.9 it=3 |G|=7.254e-12
+Re=600.0000 E'=1.76337292e-01 E3d=2.581553e-04 D/Dlam=0.52792234 tails s=5.5e-07 z=2.3e-08
+Re=590.0000 E'=1.77217923e-01 E3d=2.677921e-04 D/Dlam=0.52605723 tails s=4.4e-07 z=2.3e-08
+Re=580.0000 E'=1.78114724e-01 E3d=2.779799e-04 D/Dlam=0.52415794 dRe/ds=-1.000e+02 ds=0.1 its=3 tails s=3.7e-07 z=2.2e-08

@@ -24,3 +24,18 @@
 2026-10-21T21:33:31Z STOP 9089
 2026-10-21T22:05:01Z STOP 9097
 2026-10-21T22:05:17Z PID 9999 : python3 scripts/eig_count.py 0.5 2.0 600 0.6 32 64 32 results/refine_EQ_a05g2Re600_Nz32/xB.npy 10 4.0 0.04 EQ_32x64x32
+2026-10-21T23:42:35Z PID 10637 : python3 scripts/continue_Re_mapped.py 0.5 2.0 600 0.6 32 64 32 results/refine_EQ_a05g2Re600_Nz32/xB.npy 10 80 EQ_32x64x32
+2026-10-21T23:57:13Z PID 10770 : python3 scripts/continue_Re_mapped.py 0.5 2.0 600 0.6 32 64 32 results/refine_EQ_a05g2Re600_Nz32/xB.npy 10 80 EQ_32x64x32
+2026-10-22T01:28:00Z STOP 10770
+2026-10-22T02:12:15Z PID 11754 : python3 -u scripts/diag_arclength_step.py
+2026-10-22T02:20:57Z STOP 11754
+2026-10-22T02:20:58Z PID 11887 : python3 scripts/continue_Re_mapped.py 0.5 2.0 600 0.6 32 64 32 results/refine_EQ_a05g2Re600_Nz32/xB.npy 10 80 EQ_32x64x32
+2026-10-22T03:21:42Z STOP 11887
+2026-10-22T03:22:14Z PID 12340 : python3 -u scripts/bench_precond.py results/contRe_EQ_32x64x32/x_last.npy 316.4171
+2026-10-22T03:23:56Z PID 12382 : python3 -u scripts/bench_precond.py results/contRe_EQ_32x64x32/x_last.npy 316.4171
+2026-10-22T03:27:43Z STOP 12382
+2026-10-22T03:27:44Z PID 12463 : python3 -u scripts/inverse_iter.py results/contRe_EQ_32x64x32/x_last.npy 316.4171 3 10
+2026-10-22T03:37:19Z STOP 12463
+2026-10-22T03:37:20Z PID 12582 : python3 -u scripts/diag_arclength_step.py 0.1
+2026-10-22T03:42:03Z STOP 12582
+2026-10-22T03:42:04Z PID 12666 : python3 scripts/continue_Re_mapped.py 0.5 2.0 600 0.6 32 64 32 results/refine_EQ_a05g2Re600_Nz32/xB.npy 10 80 EQ_32x64x32

@@ -154,6 +154,59 @@ class StreakPreconditioner:
                 out[:, j] = tmp
         return out
 
+    def solve_one(self, r, i, out):
+        """Block solve for harmonic i (and its negative partner); writes into out (hybrid array)."""
+        blk = r[:, i][:, :, self.kz_idx].reshape(-1)
+        sol = lu_solve(self.lu[i], blk.astype(self.lu[i][0].dtype), check_finite=False).astype(complex).reshape(self.shape)
+        tmp = out[:, i].copy(); tmp[:, :, self.kz_idx] = sol; out[:, i] = tmp
+        j = self.neg_of[i]
+        if j != i:
+            bn = r[:, j][:, :, self.kz_idx][:, :, self.zperm]
+            xs = lu_solve(self.lu[i], np.conj(bn).reshape(-1).astype(self.lu[i][0].dtype), check_finite=False).astype(complex).reshape(self.shape)
+            tmp = out[:, j].copy(); tmp[:, :, self.kz_idx] = np.conj(xs)[:, :, self.zperm]; out[:, j] = tmp
+
+    def __call__(self, xvec):
+        W = self.W
+        return W.phys(self.solve_hybrid(W.from_vec(xvec))).ravel()
+
+
+class HarmonicSGS:
+    """Symmetric block Gauss-Seidel over streamwise harmonics (harmonic-balance / vortex-wave-interaction
+    preconditioner).  Splits the Newton operator about a 3D state u = U + u_w (U = streamwise mean) as
+        J = M + C,   M = block-diagonal in kx (exact streak blocks, StreakPreconditioner),
+                     C v = S P[u_w x curl(P v) + (P v) x curl u_w]   (wave coupling: shifts kx by the wave's)
+    and applies one symmetric GS sweep over the harmonics m = 0..mmax (forward then backward), followed by
+    a block-Jacobi correction of the harmonics m > mmax.  C has no diagonal blocks (u_w has no kx = 0
+    content), so each GS update is  y_m = M_m^-1 (r_m - [C y]_m)  with the latest y.
+    Cost per application: 2*mmax + 2 evaluations of C (one full-grid bilinear term each)."""
+
+    def __init__(self, pc, h, mmax=2):
+        self.pc, self.W, self.mmax = pc, pc.W, mmax
+        W = self.W
+        uw = h.copy(); uw[:, 0] = 0.0
+        self.uw = W.phys(uw)
+        self.cw = W.phys(W.curl(uw))
+        mx = np.rint(sf.fftfreq(W.Nx) * W.Nx).astype(int)
+        self.low = sorted([i for i in pc.kx_list if mx[i] <= mmax], key=lambda i: mx[i])
+        self.high = [i for i in pc.kx_list if mx[i] > mmax]
+
+    def C(self, y):
+        W = self.W
+        py = W.project(y)
+        prod = W._cross(self.uw, W.phys(W.curl(py))) + W._cross(W.phys(py), self.cw)
+        return W.stokes_solve(W.project(W.spec(prod)))
+
+    def solve_hybrid(self, r):
+        y = np.zeros_like(r)
+        for i in self.low:                      # forward sweep
+            self.pc.solve_one(r - self.C(y), i, y)
+        for i in reversed(self.low[:-1]):       # backward sweep
+            self.pc.solve_one(r - self.C(y), i, y)
+        res = r - self.C(y)                     # block-Jacobi for the high harmonics
+        for i in self.high:
+            self.pc.solve_one(res, i, y)
+        return y
+
     def __call__(self, xvec):
         W = self.W
         return W.phys(self.solve_hybrid(W.from_vec(xvec))).ravel()

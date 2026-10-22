@@ -68,9 +68,9 @@ d = np.concatenate([(x1 - x0)/np.sqrt(n), [q1 - q0]]); ds = np.linalg.norm(d); t
 x, q, tx, tp = x1, q1, t[:n], t[n]
 hit = None
 for step in range(500):
-    # continuation tolerance 1e-9 (grid error is ~1e-4 at Ny=64); GMRES capped at 100 its per corrector solve
+    # continuation tolerance 1e-8 (accept < 1e-7; grid error ~1e-4 at Ny=64); GMRES capped at 100 its per solve; polish kept states separately
     xn, qn, okc, its = ct.arclength(G, J, Gp, x, q, tx, tp, ds, pcache=pc, log=lambda s: None, forcing=1e-3,
-                                    tol=1e-9, restart=100, maxiter=1)
+                                    tol=1e-8, restart=100, maxiter=1)
     if not okc:
         ds *= 0.5; P(f"  step {step}: corrector failed; ds -> {ds:.3g}")
         if ds < 1e-5: hit = "ds too small"; break

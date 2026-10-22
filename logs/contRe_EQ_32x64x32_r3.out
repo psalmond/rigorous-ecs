@@ -1,0 +1,8 @@
+=== Re continuation alpha=0.5 gamma=2.0 grid 32x64x32 a=0.6 from Re=600.0  Thu Oct 22 02:20:57 2026
+resume from Re=396.4085 (prev 416.4072); |G| = 5.9e-11, 2.7e-11
+      streak preconditioner: 11 kx blocks of size 4032, built in 79.4s
+Re=376.4101 E'=1.95814166e-01 E3d=7.193687e-04 D/Dlam=0.48553124 dRe/ds=-9.999e+01 ds=0.2 its=3 tails s=3.6e-07 z=1.2e-08
+Re=356.4119 E'=1.97500802e-01 E3d=8.118173e-04 D/Dlam=0.48161413 dRe/ds=-9.999e+01 ds=0.2 its=3 tails s=2.8e-07 z=9.2e-09
+Re=336.4141 E'=1.99328488e-01 E3d=9.231246e-04 D/Dlam=0.47734460 dRe/ds=-9.999e+01 ds=0.2 its=12 tails s=1.9e-07 z=8.2e-09
+Re=316.4171 E'=2.01413144e-01 E3d=1.058992e-03 D/Dlam=0.47248182 dRe/ds=-9.998e+01 ds=0.2 its=12 tails s=1.2e-07 z=7.9e-09
+  step 4: corrector failed; ds -> 0.1

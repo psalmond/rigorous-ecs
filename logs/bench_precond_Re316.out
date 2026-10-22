@@ -1,0 +1,8 @@
+state |rhs|/|u| = 1.2e-09
+      streak preconditioner: 11 kx blocks of size 4032, built in 78.4s
+dG/dRe   block-diag  : its=  21 info=0 true rel res=8.1e-07  time=17s
+dG/dRe   SGS m<=1    : its=  12 info=0 true rel res=6.0e-07  time=19s
+dG/dRe   SGS m<=2    : its=  11 info=0 true rel res=4.5e-07  time=22s
+dG/dRe   SGS m<=3    : its=  10 info=0 true rel res=4.0e-07  time=25s
+random   block-diag  : its=  25 info=0 true rel res=4.4e-07  time=20s
+random   SGS m<=1    : its=  20 info=0 true rel res=3.5e-07  time=32s

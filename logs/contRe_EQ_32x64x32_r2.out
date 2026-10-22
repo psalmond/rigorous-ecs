@@ -1,0 +1,25 @@
+=== Re continuation alpha=0.5 gamma=2.0 grid 32x64x32 a=0.6 from Re=600.0  Wed Oct 21 23:57:12 2026
+resume from Re=580.0000 (prev 590.0000); |G| = 2.6e-12, 7.3e-12
+      streak preconditioner: 11 kx blocks of size 4032, built in 75.2s
+Re=570.0001 E'=1.79024598e-01 E3d=2.887590e-04 D/Dlam=0.52223049 dRe/ds=-9.999e+01 ds=0.1 its=3 tails s=3.9e-07 z=2.2e-08
+      streak preconditioner: 11 kx blocks of size 4032, built in 75.8s
+Re=556.0001 E'=1.80313928e-01 E3d=3.049267e-04 D/Dlam=0.51949720 dRe/ds=-9.999e+01 ds=0.14 its=3 tails s=4.2e-07 z=2.2e-08
+      streak preconditioner: 11 kx blocks of size 4032, built in 75.2s
+Re=536.4003 E'=1.82131316e-01 E3d=3.299086e-04 D/Dlam=0.51563685 dRe/ds=-9.999e+01 ds=0.196 its=3 tails s=7.9e-07 z=2.2e-08
+      streak preconditioner: 11 kx blocks of size 4032, built in 75.6s
+Re=516.4014 E'=1.83989505e-01 E3d=3.586396e-04 D/Dlam=0.51167692 dRe/ds=-9.999e+01 ds=0.2 its=3 tails s=1.5e-06 z=2.2e-08
+      streak preconditioner: 11 kx blocks of size 4032, built in 74.7s
+Re=496.4025 E'=1.85806059e-01 E3d=3.911704e-04 D/Dlam=0.50778221 dRe/ds=-9.999e+01 ds=0.2 its=3 tails s=5.9e-07 z=2.1e-08
+      streak preconditioner: 11 kx blocks of size 4032, built in 74.5s
+Re=476.4036 E'=1.87578634e-01 E3d=4.281896e-04 D/Dlam=0.50395319 dRe/ds=-9.999e+01 ds=0.2 its=3 tails s=4.5e-07 z=2.0e-08
+      streak preconditioner: 11 kx blocks of size 4032, built in 73.4s
+Re=456.4048 E'=1.89297127e-01 E3d=4.705367e-04 D/Dlam=0.50020489 dRe/ds=-9.999e+01 ds=0.2 its=3 tails s=5.0e-07 z=1.9e-08
+      streak preconditioner: 11 kx blocks of size 4032, built in 72.4s
+Re=436.4059 E'=1.90962993e-01 E3d=5.192709e-04 D/Dlam=0.49652880 dRe/ds=-9.999e+01 ds=0.2 its=3 tails s=5.0e-07 z=1.8e-08
+      streak preconditioner: 11 kx blocks of size 4032, built in 71.7s
+Re=416.4072 E'=1.92587717e-01 E3d=5.757404e-04 D/Dlam=0.49289586 dRe/ds=-9.999e+01 ds=0.2 its=3 tails s=4.8e-07 z=1.6e-08
+      streak preconditioner: 11 kx blocks of size 4032, built in 74.4s
+Re=396.4085 E'=1.94193334e-01 E3d=6.416826e-04 D/Dlam=0.48925535 dRe/ds=-9.999e+01 ds=0.2 its=3 tails s=4.3e-07 z=1.4e-08
+      streak preconditioner: 11 kx blocks of size 4032, built in 73.9s
+      streak preconditioner: 11 kx blocks of size 4032, built in 75.2s
+      streak preconditioner: 11 kx blocks of size 4032, built in 74.6s
