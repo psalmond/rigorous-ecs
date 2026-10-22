@@ -1,0 +1,3 @@
+=== target A Re=250.0, band (12, 30, 15): 11819 H-orthonormal invariant functions (492s)
+   Galerkin assembled (1609s)
+=== RESULT band (12, 30, 15): ||L^-1||_(H*->H) ~ 1.919776e+05  (power its 4; 1619s)

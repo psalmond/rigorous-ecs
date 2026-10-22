@@ -2,3 +2,5 @@
 2026-10-22T12:55:23Z laminar gate Re=40 PID 1253 OOM-killed (dense basis arrays Bv,W ~3.4GB while float_Linv_norm 2.4GB ran alongside). Fix: sparse basis + chunked Galerkin assembly.
 2026-10-22T13:30:50Z Re=40 gate PID 1726 OOM-killed in basis_grams: curl radii carry ETA everywhere, so sparse rad rows were dense (~3.6 GB). Fix: zero radii where the potential is exactly zero (curl of exact 0 is exact 0).
 2026-10-22T13:34:42Z OOM at 10261s killed BOTH PID 1939 (Re=40 gate, y band 36) and PID 1290 (target-A float ||L^-1||, 68 min lost). Cause: invariant_potential_basis(sparse=True) still accumulated dense arrays before converting (~1.2 MB/function). My error: ran two memory-heavy jobs at once. Rule adopted for the sandbox: one heavy job at a time.
+2026-10-22T15:12:28Z stopped PID 2690 (target-A float ||L^-1||): ~2 s/matvec on an oversized power-of-2 grid (64,256,128); GMRES at Re=250 too slow. Fix: minimal dealiasing 5-smooth grid for the float operator.
+2026-10-22T15:43:22Z stopped PID 2978: coarse-preconditioned GMRES at Re=250 made no solve in 28 min (>5000 its). Switching to a dense Galerkin estimate on moderate bands.

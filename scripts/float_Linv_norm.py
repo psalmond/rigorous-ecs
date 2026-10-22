@@ -88,7 +88,7 @@ def solve(op, b, adj=False):
     y, info = gmres(AP, b, rtol=1e-9, atol=0, restart=150, maxiter=40, callback=lambda r: cnt.__setitem__(0, cnt[0] + 1), callback_type="pr_norm")
     its.append(cnt[0])
     if info != 0: P(f"   gmres info {info}")
-    if len(its) % 10 == 0: P(f"   {len(its)} solves, last {cnt[0]} its, {time.time()-t:.0f}s")
+    if len(its) <= 6 or len(its) % 10 == 0: P(f"   {len(its)} solves, last {cnt[0]} its, {time.time()-t:.0f}s")
     return Minv(y, adj)
 def B(x):
     x = Pi(x.reshape(shape)).ravel()

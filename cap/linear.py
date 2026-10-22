@@ -44,7 +44,18 @@ class Problem:
             raise ValueError("K_N^2 too close to a lattice value |k|^2; choose another K_N")
         # float helpers on a padded grid big enough for products ubar x (solve band)
         self.Sp = Space(Ss.alpha, Ss.gamma, (Ss.M + Su.M, Ss.N + Su.N, Ss.L + Su.L))   # product band (exact)
-        self.P = self.Sp.grid_sizes(factor=2)
+        # float operator only: smallest 5-smooth grid with no aliasing into the solve band (P > Su + 2 Ss per axis);
+        # the rigorous residual keeps its own power-of-2 grid
+        def smooth(x):
+            while True:
+                y = x
+                for p in (2, 3, 5):
+                    while y % p == 0:
+                        y //= p
+                if y == 1:
+                    return x
+                x += 1
+        self.P = tuple(smooth(a + 2 * b + 1) for a, b in zip((Su.M, Su.N, Su.L), (Ss.M, Ss.N, Ss.L)))
         self.ug = _phys(ubar.mid, Su, self.P)                                        # u on grid (float)
         K = [Su.alpha * Su.m, (np.pi / 2) * Su.n, Su.gamma * Su.l]
         self.gradu = np.stack([np.stack([_phys(1j * K[j] * ubar.mid[i], Su, self.P) for j in range(3)]) for i in range(3)])  # [i][j] = d_j u_i

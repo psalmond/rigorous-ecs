@@ -87,3 +87,7 @@
 2026-10-22T14:37:21Z PID 2620 : python3 scripts/float_Linv_norm.py targetA 250 16 40 20
 2026-10-22T14:37:31Z STOP 2620
 2026-10-22T14:41:52Z PID 2690 : python3 scripts/float_Linv_norm.py targetA 250 16 40 20
+2026-10-22T15:12:28Z STOP 2690
+2026-10-22T15:12:46Z PID 2978 : python3 scripts/float_Linv_norm.py targetA 250 16 40 20
+2026-10-22T15:43:22Z STOP 2978
+2026-10-22T15:48:57Z PID 3250 : python3 scripts/float_Linv_dense.py 250 12 30 15
