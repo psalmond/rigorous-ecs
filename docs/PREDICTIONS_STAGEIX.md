@@ -113,3 +113,15 @@ EQ2 is the other member of the saddle-node pair, continued round the fold at Re_
 ### Amendment 11 (2026-10-22, session 25): score
 
 - **R-EQ2-z2.** Nz 40 → 48: relative changes E′ 7.3e−8, D 1.8e−7, E3d 1.1e−7. **PASS** (≤ 3e−6).
+
+### Amendment 12 (2026-10-22, session 25c): CAP target A — scores and new registrations
+
+**Scores (process note).**
+- **Laminar gates S4 / S4b.** The acceptance criteria were written in the script docstring before the run, but not registered here. Both pass (docs/CAP_GATES.md). They are recorded as unregistered gates.
+- **NK budget for target A.** I had said C_L < ~1.0e4 was needed at δ = 4.75e-9. The measured float ‖L⁻¹‖ is 1.92e5, so **NK would FAIL at the current δ.** This was a budget statement, not a registered prediction; recorded here so it is not lost.
+
+**New registrations, before any run:**
+- **CA-δ.** Target A, Newton-polished on a uniform grid of 48×80×64 (or larger): rigorous δ ≤ 1e-12. Basis: band-edge shell decay of about 4.5×/shell in z and 7×/shell in x. Extrapolation gives about 1–2e-13.
+- **CA-L.** The float ‖L⁻¹‖_{H*→H} for that refined state lies within 2% of 1.92e5. Basis: the band-convergence study changed by < 2e-5.
+- **CA-CL.** The verified C_L from the fast 2-norm route is ≤ 2.0 × the float ‖L⁻¹‖. Basis: ratios on the laminar gates were 1.53 (2-norm route, Re = 10) and 1.82 (Frobenius route, Re = 40).
+- **CA-NK.** With CA-δ, CA-L and CA-CL, NK closes for target A with 4C_L²C_Bδ ≤ 0.1.
