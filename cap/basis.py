@@ -78,9 +78,13 @@ def invariant_potential_basis(S: Space, K=None, sparse=False):
                 Q.append(r / nr)
                 keep.append(idx)
         for idx in keep:
-            out.append(block[idx])
+            if sparse:
+                from scipy import sparse as sp
+                out.append(sp.csr_matrix(block[idx].reshape(1, -1)))
+            else:
+                out.append(block[idx])
             reps.append((m, n, l))
     if sparse:
         from scipy import sparse as sp
-        return sp.vstack([sp.csr_matrix(o.reshape(1, -1)) for o in out]).tocsr(), reps
+        return sp.vstack(out).tocsr(), reps
     return np.array(out), reps

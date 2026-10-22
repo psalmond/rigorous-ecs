@@ -2,4 +2,11 @@
 delta <= 1.971e-15  (exact value 0)
    strain: second-derivative bound Lip2 = 3.876e+00
    strain: sampled max(-lambda_min) = 1.109383;  upper bound s_up = 1.149261  (60160 evaluations; STOPPED by eval budget (bound still valid))
-s_up = 1.14926, mu = 1.14926, K_N = 9.5915;  solve band (19, 16, 4)
+s_up = 1.14926, mu = 1.14926, K_N = 9.5915;  solve band (19, 36, 4)
+   basis: 6406 functions on the solve band, N = dim V_N = 587  (117.5s)
+   Galerkin: cond(A) ~ 6.95e+05  (651.2s)
+   certified columns: max eps = 1.00e-08, max eta = 1.16e-08  (3267.1s)
+   rigorous matrices assembled (3348.0s)
+   C_L <= [761.899898229381 +/- 4.04e-13]   [1/c = 7.995e+01; mu*||R_X K R_Y^T||_F = 6.819e+02]  (3360.6s)
+   NK: 4 C_L^2 C_B delta = [2.301e-9 +/- 6.29e-13]  < 1  ->  unique solution within r* <= [1.5019778870889021610280e-12 +/- 1.88e-35]
+pipeline time 3361s;  info {'c': 0.012507496626349483, 'N': 587, 'nb': 6406, 'eps_max': 1.002895706021799e-08, 'eta_max': 1.1596126320846595e-08}

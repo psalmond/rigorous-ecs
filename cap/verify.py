@@ -147,7 +147,9 @@ def basis_grams(Ss, PsiS):
     nb = PsiS.shape[0]
     rows_m, rows_r = [], []
     for k in range(nb):
-        b = Ss.curl(Ball.exact(PsiS[k].toarray().reshape((3,) + Ss.shape)))
+        psi = PsiS[k].toarray().reshape((3,) + Ss.shape)
+        b = Ss.curl(Ball.exact(psi))
+        b.rad[:] *= (psi != 0).any(axis=0)[None]        # curl of an exactly zero coefficient is exactly zero
         rows_m.append(sparse.csr_matrix(b.mid.reshape(1, -1))); rows_r.append(sparse.csr_matrix(b.rad.reshape(1, -1)))
     Bm = sparse.vstack(rows_m).tocsr(); Br = sparse.vstack(rows_r).tocsr()
     # Re(conj(a) b) as a real dot product of [Re a, Im a] . [Re b, Im b]; |Re a|,|Im a| <= |a| so radii carry over
@@ -172,7 +174,7 @@ def _to_arb_mat(mid, rad, scale: arb):
     return M
 
 
-def verified_CL_scalable(prob: Problem, s_up: float, log=print):
+def verified_CL_scalable(prob: Problem, s_up: float, log=print, save=None, arb_max=800):
     t0 = time.time()
     Ss = prob.Ss
     PsiS, reps = invariant_potential_basis(Ss, sparse=True)
@@ -223,9 +225,16 @@ def verified_CL_scalable(prob: Problem, s_up: float, log=print):
     kmin = min(Ss.alpha, Ss.gamma, 1.5707963267948966) * (1 - 1e-15)
     phinorm = np.sqrt((np.diag(GPm) + np.diag(GPr)) * float(vol.upper())) * (1 + 4 * U)
     Cr = Cr + (np.outer(phinorm, eps) / kmin / float(vol.lower())) * (1 + 8 * U)
+    log(f"   rigorous matrices assembled ({time.time()-t0:.1f}s)")
+    if save:
+        np.savez(save, GPm=GPm, GPr=GPr, Cm=Cm, Cr=Cr, GXm=GXm, GXr=GXr, GYm=GYm, GYr=GYr, eps=eps, etas=etas,
+                 mu=prob.mu, Re=prob.Re, KN=prob.KN, s_up=s_up)
+    CLf = CL_fast((GPm, GPr), (Cm, Cr), (GXm, GXr), (GYm, GYr), prob.mu, eps, etas, c_arb, vol, log=log)
+    log(f"   fast route done ({time.time()-t0:.1f}s)")
+    if N > arb_max:
+        return CLf, dict(c=c, N=N, nb=nb, eps_max=float(eps.max()), eta_max=float(etas.max()), route="fast")
     GP = _to_arb_mat(GPm, GPr, vol); C = _to_arb_mat(Cm, Cr, vol)
     GX = _to_arb_mat(GXm, GXr, vol); GY = _to_arb_mat(GYm, GYr, vol)
-    log(f"   rigorous matrices assembled ({time.time()-t0:.1f}s)")
     mu = arb(prob.mu)
     K = (GP - mu * C).inv()
     Kt = K.transpose()
@@ -236,5 +245,92 @@ def verified_CL_scalable(prob: Problem, s_up: float, log=print):
     eN = arb(float(np.sqrt((eps ** 2).sum()) * (1 + 1e-12)))
     hN = arb(float(np.sqrt((etas ** 2).sum()) * (1 + 1e-12)))
     CL = 1 / c_arb + mu * (n1 + n2 * hN + eN * (n3 + n4 * hN))
-    log(f"   C_L <= {CL.upper()}   [1/c = {1/c:.3e}; mu*||R_X K R_Y^T||_F = {float((mu*n1).mid()):.3e}]  ({time.time()-t0:.1f}s)")
-    return CL, dict(c=c, N=N, nb=nb, eps_max=float(eps.max()), eta_max=float(etas.max()))
+    log(f"   [Arb Frobenius route] C_L <= {CL.upper()}   [1/c = {1/c:.3e}; mu*||R_X K R_Y^T||_F = {float((mu*n1).mid()):.3e}]  ({time.time()-t0:.1f}s)")
+    best = CL if CL.upper() < CLf.upper() else CLf
+    log(f"   C_L <= {best.upper()}  (min of the two rigorous routes)")
+    return best, dict(c=c, N=N, nb=nb, eps_max=float(eps.max()), eta_max=float(etas.max()))
+
+
+# ====================================================================================================================
+# Fast rigorous norm bounds in midpoint-radius float matrices (BLAS), replacing Arb inverse + Frobenius norms.
+#   rho(T) <= ||S^{-1} T S||_inf for any invertible S;  with S = V (approx. eigenvectors), V^{-1} = (I+E)^{-1} Vinv,
+#   E = Vinv V - I:   rho(T) <= ||Vinv T V||_inf / (1 - ||E||_inf).
+#   K = (G_P - mu C)^{-1}: R ~ inv(mid), F = I - R A, ||F|| < 1  =>  K = (I-F)^{-1} R,  ||K - R||_2 <= f/(1-f) ||R||_2.
+# Every float result that is a sum of nonnegative terms is inflated by (1 + 2 gamma_{n+2}).
+# ====================================================================================================================
+def _inf_norm_upper(Mm, Mr):
+    n = Mm.shape[1]
+    return float(((np.abs(Mm) + Mr).sum(axis=1)).max() * (1 + 2 * _gamma(n + 2)))
+
+
+def _one_norm_upper(Mm, Mr):
+    return _inf_norm_upper(Mm.T, Mr.T)
+
+
+def _two_norm_upper_crude(Mm, Mr):
+    return float(np.sqrt(_one_norm_upper(Mm, Mr) * _inf_norm_upper(Mm, Mr)) * (1 + 4 * U))
+
+
+def _sub_identity(Mm, Mr):
+    n = Mm.shape[0]
+    Dm = Mm - np.eye(n)
+    return Dm, Mr + U * np.abs(Dm) + ETA
+
+
+def rho_upper(Tm, Tr, symmetric=False):
+    """Upper bound on the spectral radius of every real matrix within (Tm, Tr)."""
+    if symmetric:
+        _, V = np.linalg.eigh(0.5 * (Tm + Tm.T))
+        Vinv = V.T.copy()
+    else:
+        _, V = np.linalg.eig(Tm)
+        V = np.real(V)
+        Vinv = np.linalg.inv(V)
+    Em, Er = rig_matmul(Vinv, None, V, None)
+    Em, Er = _sub_identity(Em, Er)
+    e = _inf_norm_upper(Em, Er)
+    if not e < 1:
+        raise ValueError(f"rho_upper: eigenvector basis not verified (||E|| = {e:.3e})")
+    Bm, Br = rig_matmul(Vinv, None, Tm, Tr)
+    Bm, Br = rig_matmul(Bm, Br, V, None)
+    return _inf_norm_upper(Bm, Br) / (1 - e) * (1 + 4 * U)
+
+
+def _scale(M, s_mid, s_rad):
+    m, r = M
+    mid = m * s_mid
+    return mid, (r * (s_mid + s_rad) + np.abs(m) * s_rad + U * np.abs(mid)) * (1 + 4 * U) + ETA
+
+
+def CL_fast(GP, C, GX, GY, mu, eps, etas, c_arb, vol: arb, log=print):
+    """C_L bound from (mid, rad) float matrices WITHOUT the |T| factor (applied here). Returns an upper bound (float)."""
+    vm, vr = float(vol.mid()), float(vol.rad()) + 4 * U * float(vol.mid())
+    GP, C, GX, GY = (_scale(M, vm, vr) for M in (GP, C, GX, GY))
+    N = GP[0].shape[0]
+    Am = GP[0] - mu * C[0]
+    Ar = (GP[1] + mu * C[1] + 2 * U * (np.abs(GP[0]) + mu * np.abs(C[0]))) * (1 + 4 * U) + ETA
+    Rm = np.linalg.inv(Am)
+    Fm, Fr = rig_matmul(Rm, None, Am, Ar)
+    Fm, Fr = _sub_identity(Fm, Fr)                    # F' = R A - I ;  ||F'|| = ||I - R A||
+    f = _two_norm_upper_crude(Fm, Fr)
+    if not f < 1:
+        raise ValueError(f"G_P - mu C not verified invertible (||I - R A||_2 <= {f:.3e})")
+    nR = np.sqrt(rho_upper(*rig_matmul(Rm.T, None, Rm, None), symmetric=True))
+    dK = f / (1 - f) * nR * (1 + 8 * U)               # ||K - R||_2
+    nK = nR + dK
+    nRX = np.sqrt(rho_upper(*GX, symmetric=True))     # ||R_X||_2 = sqrt(lambda_max(G_X))
+    nRY = np.sqrt(rho_upper(*GY, symmetric=True))
+    # ||R_X R R_Y^T||^2 = rho(R^T G_X R G_Y)
+    T1 = rig_matmul(*rig_matmul(*rig_matmul(Rm.T, None, *GX), Rm, None), *GY)
+    m1 = np.sqrt(rho_upper(*T1)) + nRX * dK * nRY
+    T2 = rig_matmul(*rig_matmul(Rm.T, None, *GX), Rm, None)
+    m2 = np.sqrt(rho_upper(*T2, symmetric=True)) + nRX * dK            # ||R_X K||
+    T3 = rig_matmul(*rig_matmul(Rm, None, *GY), Rm.T, None)
+    m3 = np.sqrt(rho_upper(*T3, symmetric=True)) + dK * nRY            # ||K R_Y^T||
+    eN = arb(float(np.sqrt((eps ** 2).sum()) * (1 + 1e-12)))
+    hN = arb(float(np.sqrt((etas ** 2).sum()) * (1 + 1e-12)))
+    a = lambda x: arb(float(x) * (1 + 1e-12))
+    CL = 1 / c_arb + arb(mu) * (a(m1) + a(m2) * hN + eN * (a(m3) + a(nK) * hN))
+    log(f"   [fast 2-norm route] ||I-RA|| <= {f:.2e}; ||R_X K R_Y^T|| <= {m1:.4e}, ||R_X K|| <= {m2:.3e}, "
+        f"||K R_Y^T|| <= {m3:.3e}, ||K|| <= {nK:.3e};  C_L <= {float(CL.upper()):.6e}")
+    return CL

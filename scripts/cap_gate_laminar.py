@@ -29,7 +29,8 @@ s_up = s1
 mu = s_up * (1 + 1e-6)
 KN = float(np.sqrt(margin * Re * s_up)) * 1.0003          # nudge off lattice values
 mN, nN, lN = int(KN / 0.5), int(KN / (np.pi / 2)), int(KN / 2.0)
-Ss = Space(0.5, 2.0, (mN, max(nN + 10, 12), lN))
+ypad = int(sys.argv[3]) if len(sys.argv) > 3 else 10
+Ss = Space(0.5, 2.0, (mN, max(nN + ypad, 12), lN))
 P(f"s_up = {s_up:.5f}, mu = {mu:.5f}, K_N = {KN:.4f};  solve band {(Ss.M, Ss.N, Ss.L)}")
 prob = Problem(ub, Su, Re, mu, KN, Ss)
 t = time.time()

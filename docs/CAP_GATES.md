@@ -43,5 +43,5 @@ Script: `scripts/cap_gate_laminar.py 10 2`; log: `logs/cap_gate_laminar_Re10.log
 
 - **No field arrays stored.** x̃_j := Σ_k Ξ_kj b_k exactly. The Gram matrices are Ξᵀ G Ξ, with the basis Gram G built using rigorous float matrix products (Higham's γ_n bound, valid for any summation order).
 - **Column residuals** use a Ball potential: the float sum, plus a γ bound on its error.
-- **Laminar Re = 10 regression:** C_L = 69.04062550 (old) vs 69.04062421 (scalable); same NK result.
+- **Laminar Re = 10 regression through the gate script:** C_L = 69.0406255033 (old) vs 69.0406255033 (scalable); same NK result. A standalone call with s₋ rounded to 1.149261 gives 69.0406242.
 - `make_invariant` now caches its orbit structure (bitwise-identical output, tested). The Re = 40 basis drops from 1,700 s to seconds.

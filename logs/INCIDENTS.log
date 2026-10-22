@@ -1,2 +1,4 @@
 2026-10-22T12:20:58Z laminar gate PID 1121 crashed: NameError Hm in s_minus_upper (edit replace hit the direct route too); fixed line 128, relaunched
 2026-10-22T12:55:23Z laminar gate Re=40 PID 1253 OOM-killed (dense basis arrays Bv,W ~3.4GB while float_Linv_norm 2.4GB ran alongside). Fix: sparse basis + chunked Galerkin assembly.
+2026-10-22T13:30:50Z Re=40 gate PID 1726 OOM-killed in basis_grams: curl radii carry ETA everywhere, so sparse rad rows were dense (~3.6 GB). Fix: zero radii where the potential is exactly zero (curl of exact 0 is exact 0).
+2026-10-22T13:34:42Z OOM at 10261s killed BOTH PID 1939 (Re=40 gate, y band 36) and PID 1290 (target-A float ||L^-1||, 68 min lost). Cause: invariant_potential_basis(sparse=True) still accumulated dense arrays before converting (~1.2 MB/function). My error: ran two memory-heavy jobs at once. Rule adopted for the sandbox: one heavy job at a time.
