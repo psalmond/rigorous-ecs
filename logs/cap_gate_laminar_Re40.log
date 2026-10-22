@@ -10,3 +10,4 @@ s_up = 1.14926, mu = 1.14926, K_N = 9.5915;  solve band (19, 36, 4)
    C_L <= [761.899898229381 +/- 4.04e-13]   [1/c = 7.995e+01; mu*||R_X K R_Y^T||_F = 6.819e+02]  (3360.6s)
    NK: 4 C_L^2 C_B delta = [2.301e-9 +/- 6.29e-13]  < 1  ->  unique solution within r* <= [1.5019778870889021610280e-12 +/- 1.88e-35]
 pipeline time 3361s;  info {'c': 0.012507496626349483, 'N': 587, 'nb': 6406, 'eps_max': 1.002895706021799e-08, 'eta_max': 1.1596126320846595e-08}
+float estimate of true ||L^-1||_(H*->H) ~ 4.1970e+02;   certified C_L / estimate = 1.82

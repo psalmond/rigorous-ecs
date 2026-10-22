@@ -30,6 +30,32 @@ Script: `scripts/cap_gate_laminar.py 10 2`; log: `logs/cap_gate_laminar_Re10.log
 
 **Caveat.** The float estimate is a Galerkin approximation on a finite band, not a rigorous lower bound. The ratio 2.35 is a sanity check, not a proof property. A factor of about 2 is expected, because Frobenius norms stand in for 2-norms.
 
+## S4b: laminar, Re = 40, margin 2, y padding 30 (2026-10-22) — PASS
+
+Run on the Arb Frobenius route only; the fast 2-norm route did not exist yet.
+
+| quantity | result |
+|---|---|
+| dim V_N | 587, with a solve band of 6,406 functions |
+| column errors | ε ≤ 1.0e-8, η ≤ 1.2e-8 |
+| **C_L** | **≤ 761.9** (1/c = 80.0) |
+| float ‖L⁻¹‖ | 419.7 → ratio 1.82 |
+| NK | 4C_L²C_Bδ = 2.3e-9, r* ≤ 1.5e-12 |
+| time | 56 min on 1 core |
+
+- **First attempt failed.** With y padding 10, the column errors were ε ≈ 7e-2, because the solve band was too narrow in y.
+- **Two OOM kills,** both logged in logs/INCIDENTS.log:
+  - the basis was kept in dense arrays;
+  - sparse radius rows were in fact dense.
+
+## Fast 2-norm route (`CL_fast`)
+
+- **No Arb matrices.** Everything is midpoint–radius float matrices on BLAS:
+  - verified inverse R of G_P − μC, with ‖I − RA‖ < 1;
+  - spectral radii bounded by similarity: ρ(T) ≤ ‖V⁻¹TV‖_∞ with V⁻¹ = (I+E)⁻¹Vinv.
+- **Cost:** O(N³) BLAS, so it scales to the target-A size (N ≈ 4–9k).
+- **Laminar Re = 10:** C_L 69.0 (Frobenius) → **45.1** (2-norm); float truth 29.4, ratio 1.53.
+
 ## Strain bound (s₋) for target A — DONE (2026-10-22)
 
 - **Certified: s₋ ≤ 1.16498** (Frobenius route, converged after 329,504 box evaluations, 2,215 s). The sampled −λ_min is 1.03074.
