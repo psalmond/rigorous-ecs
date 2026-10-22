@@ -86,7 +86,9 @@ The −0.00708 and −0.01120 entries are ε-independent viscous modes, −(α²
 - y: Ny = 64 → 1e−4; Ny = 96 → 5e−10.
 - z: Nz = 24 → 8e−5; Nz = 32 → 1.5e−6; Nz = 40 → about 1e−8.
 
-R2 and R3 failed as registered (optimistic tolerances); R2b, R3b and R3-x passed. Lift-up amplifies truncation errors into the invariants by roughly 10³–10⁴.
+R2 and R3 failed as registered (optimistic tolerances); R2b, R3b and R3-x passed.
+
+*Correction (2026-10-22):* an earlier version said that lift-up amplifies truncation errors by 10³–10⁴. That is withdrawn. Rechecked at Nz = 32 with the fixed solver, the residual-to-state amplification is about 5–10×. EQ1 Ny 64 → 96 at Nz = 32 changes the invariants by ≤ 2e−5.
 
 **Unstable directions (W4, amendment 5).** There are 5 in the symmetric subspace (2 pairs and 1 real): +0.0633 ± 0.368i, +0.0348, +0.0132 ± 1.155i. Not the edge state; W4 FAIL.
 

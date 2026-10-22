@@ -19,4 +19,4 @@
 
 **Kill and pivot criteria (in addition to K1–K4)**
 - **K5.** The Kraków group, or anyone else, posts NS chaos in a shear flow. Then switch to plane Couette (no-slip, Chebyshev), where their Fourier-diagonal requirement fails.
-- **K6.** The lift-up amplification (‖J⁻¹‖ ~ 1e3–1e4) makes the equilibrium CAP not close at sizes a 128 GB machine can handle. Then move to a smaller box or lower Re on the branch before attempting connections.
+- **K6.** The equilibrium CAP does not close at sizes a 128 GB machine can handle. (The earlier ‖J⁻¹‖ ~ 1e3–1e4 estimate was withdrawn 2026-10-22; measured amplification is about 5–10×.) Then move to a smaller box or lower Re on the branch before attempting connections.
