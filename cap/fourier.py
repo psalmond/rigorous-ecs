@@ -127,24 +127,31 @@ class Space:
         elems = self._group_elements()
         # for each element g: where does index j go, and with what sign?  act on ids (component sign applied)
         maps = []
-        for seq in elems:
+        for seq in (elems if pseudo not in self.__dict__.get("_orbit_cache", {}) else []):
             img = self._apply_seq(ids.astype(complex), seq, pseudo).real
             src = np.abs(img).astype(np.int64).ravel() - 1        # (g c)_j = sign_j * c_{src_j}
             sgn = np.sign(img).ravel()
             maps.append((src, sgn))
-        flat_out = out.ravel()
-        flat_done = done.ravel()
-        for j in range(avg.size):
-            if flat_done[j]:
+        rep, sg = self._orbit_structure(pseudo, maps, avg.size)
+        return (flat_avg[rep] * sg).reshape(avg.shape)
+
+    def _orbit_structure(self, pseudo, maps, size):
+        """Cached orbit structure: out_j = sg_j * avg_{rep_j} (sg in {+1,-1,0}, 0 where a stabiliser forces a sign
+        flip).  Identical to the original per-call orbit walk (rep = first index of the orbit), computed once."""
+        cache = self.__dict__.setdefault("_orbit_cache", {})
+        if pseudo in cache:
+            return cache[pseudo]
+        rep = np.zeros(size, np.int64); sg = np.zeros(size)
+        done = np.zeros(size, bool)
+        for j in range(size):
+            if done[j]:
                 continue
-            # orbit of j: (g c)_j = s c_{src}, invariance => c_j = s c_src for all g
             members = {j: 1.0}
             stack = [j]
             consistent = True
             while stack:
                 a = stack.pop()
                 for src, sgn in maps:
-                    # invariance: c_a = sgn[a] * c_{src[a]}  =>  c_{src[a]} = sgn[a] * c_a
                     b = src[a]; sb = sgn[a] * members[a]
                     if b in members:
                         if members[b] != sb:
@@ -152,11 +159,11 @@ class Space:
                     else:
                         members[b] = sb
                         stack.append(b)
-            v = flat_avg[j] if consistent else 0.0
             for b, sb in members.items():
-                flat_out[b] = sb * v
-                flat_done[b] = True
-        return flat_out.reshape(avg.shape)
+                rep[b] = j; sg[b] = sb if consistent else 0.0
+                done[b] = True
+        cache[pseudo] = (rep, sg)
+        return rep, sg
 
     # ---------------------------------------------------------------- calculus on balls
     def curl(self, psi: Ball) -> Ball:
