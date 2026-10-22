@@ -25,3 +25,16 @@
 - Beaume, Knobloch et al. (arXiv:1407.2980; WHOI GFD report): lower-branch exact coherent states of Waleffe flow for **α = 0.5 (Lx = 4π), Lz = π**. The case reported is at Re = 400. Their reduced model has a lower-branch saddle-node near Re ≈ 136. These results come from the reduced (asymptotic) model; full Navier–Stokes confirmation is listed as future work.
 - A figure of "Re = 666" quoted in session notes was misattributed and is **retracted**.
 - Decision: the IX-1 search moves to α = 0.5, γ = 2. In the α = 1 box, the streaks' first instability is oscillatory, at both Re = 400 and Re = 600.
+
+## Part D: rigorous chaos and connecting orbits (searches 2026-10-22)
+
+| Question | Finding | Verdict |
+|---|---|---|
+| Rigorous (computer-assisted) chaos in a dissipative PDE? | **Yes, in 1D.** Wilczak–Zgliczyński: symbolic dynamics for the Kuramoto–Sivashinsky PDE (ν = 0.1212), with countably many homoclinic and heteroclinic orbits between two periodic orbits (arXiv:2405.17087). Covering relations and cone conditions; their own C¹ rigorous integrator. They need the linear part **diagonal in Fourier**; odd symmetry breaks translation invariance. | Method exists for 1D periodic PDEs |
+| The same framework for Navier–Stokes? | Wilczak–Zgliczyński, "Self-consistent bounds method for dissipative PDEs" (arXiv:2502.09760, Feb 2025): proves convergence and isolation for NS on T^d, i.e. NS **fits** their integrator framework. **No chaos, periodic or connecting orbits for NS proved there.** C¹ integrator for 1D PDEs (arXiv:2604.01046, 2026): no NS. | **Highest competitor risk.** The Kraków group has the tools for NS on a torus |
+| Rigorous chaos in any Navier–Stokes flow? | None found. Bedrossian–Blumenthal–Punshon-Smith: positive Lyapunov exponent for **stochastically forced** Galerkin 2D NS (arXiv:2106.13748); not a CAP and not deterministic. Periodic orbits in NS by CAP: van den Berg–Breden–Lessard–van Veen (arXiv:1902.00384, 3D T³). Kolmogorov-flow equilibria by CAP (Kim, Nakao et al.). | **Open** (deterministic NS chaos) |
+| Computer-assisted proof of chaos or connections in a shear flow or exact coherent structures? | None found. Heteroclinic CAPs exist only for low-dimensional ODEs and 1D PDEs (Ohta–Kawasaki, SIAM 2018; Shimizu–Morioka, arXiv:2605.07500; transverse heteroclinics, arXiv:2405.12446). | **Open** |
+| OpenAI Sept 2026 Navier–Stokes release | Forced 3D NS finite-time **blowup** (166 pp., Lean project; disputed provenance). Not about shear flows, coherent structures or chaos. | Not overlapping |
+| Other new 3D NS CAPs | arXiv:2609.16157 (Sept 2026): computer-assisted global **regularity** for families of periodic 3D NS initial data. Not equilibria or chaos. | Not overlapping |
+
+**Implication (rule 2).** Waleffe flow with free-slip walls is, through the period-4 extension, NS on a torus restricted to a symmetry subspace, with a Fourier-diagonal Stokes operator. That is exactly the setting the Kraków integrator needs. This is good, because the tools transfer, and bad, because they could do it too. Our edge is the ECS pipeline (continuation, normal forms, a resolved state in hand) and the shear-flow motivation. **Re-check the Kraków group's arXiv output before every milestone.**

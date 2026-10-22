@@ -29,6 +29,8 @@ class PrecondCache:
 
     def get(self, x, p):
         if self.Minv is None or self.last_its > self.rebuild_its:
+            self.Minv = None          # release the old factorisation BEFORE building the new one
+            import gc; gc.collect()   # (otherwise peak memory is two preconditioners: OOM, session 25)
             M0 = self.factory(x, p)
             self.Minv = M0 if self.deflate is None else self._deflated(M0)
             self.last_its = 0
@@ -72,7 +74,7 @@ def _solve(A, b, n, rtol, restart, maxiter, Minv):
     return Minv(y), info, nit[0]
 
 
-def newton_fixed(G, J, x, p, tol=1e-11, maxit=25, rtol=1e-8, restart=800, maxiter=1, log=print, save=None, pcache=None,
+def newton_fixed(G, J, x, p, tol=1e-11, maxit=25, rtol=1e-8, restart=300, maxiter=3, log=print, save=None, pcache=None,
                  forcing=None, stall=None):
     """Damped Newton-Krylov at fixed parameter.
     forcing: inexact-Newton forcing term (linear rtol = max(rtol, forcing)).
@@ -91,6 +93,7 @@ def newton_fixed(G, J, x, p, tol=1e-11, maxit=25, rtol=1e-8, restart=800, maxite
             return x, True
         gprev = gn
         A = LinearOperator((n, n), matvec=lambda v: J(x, p, v), dtype=float)
+        Minv = None
         Minv = None if pcache is None else pcache.get(x, p)
         dx, info, its = _solve(A, -g, n, rtol if forcing is None else max(rtol, forcing), restart, maxiter, Minv)
         if pcache is not None:
@@ -113,7 +116,7 @@ def newton_fixed(G, J, x, p, tol=1e-11, maxit=25, rtol=1e-8, restart=800, maxite
     return x, rms(G(x, p)) < tol
 
 
-def tangent(J, Gp, x, p, prev=None, rtol=1e-9, restart=800, maxiter=1, pcache=None):
+def tangent(J, Gp, x, p, prev=None, rtol=1e-9, restart=300, maxiter=3, pcache=None):
     n = x.size
     A = LinearOperator((n, n), matvec=lambda v: J(x, p, v), dtype=float)
     Minv = None if pcache is None else pcache.get(x, p)
@@ -126,7 +129,7 @@ def tangent(J, Gp, x, p, prev=None, rtol=1e-9, restart=800, maxiter=1, pcache=No
     return tx, tp
 
 
-def arclength(G, J, Gp, x, p, tx, tp, ds, tol=1e-10, maxit=12, rtol=1e-8, restart=800, maxiter=1, log=print, pcache=None,
+def arclength(G, J, Gp, x, p, tx, tp, ds, tol=1e-10, maxit=12, rtol=1e-8, restart=300, maxiter=3, log=print, pcache=None,
               x_pred=None, p_pred=None, coarse=False, forcing=None):
     """Predictor (along tangent, or a supplied higher-order predictor x_pred/p_pred) + Newton corrector
     on the bordered system; the constraint plane passes through the predictor with normal (tx, tp).
@@ -155,6 +158,7 @@ def arclength(G, J, Gp, x, p, tx, tp, ds, tol=1e-10, maxit=12, rtol=1e-8, restar
 
         A = LinearOperator((n + 1, n + 1), matvec=mv, dtype=float)
         Minv = None
+        Mx = None
         if pcache is not None:
             Mx = pcache.get(xc, pc)
             # Bordering algorithm (Keller; Govaerts): exact inverse of the bordered preconditioner

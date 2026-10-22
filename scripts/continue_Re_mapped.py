@@ -47,22 +47,30 @@ def inv(x, q):
                 z_tail=float(az[mz == int(Nz/3)].max()))
 
 P(f"=== Re continuation alpha={alpha} gamma={gamma} grid {Nx}x{Ny}x{Nz} a={amap} from Re={Re0}  {time.ctime()}")
-pc = ct.PrecondCache(factory, rebuild_its=40, log=P)
-q0 = Re0/100.0
-x0, ok = ct.newton_fixed(G, J, np.load(X0), q0, tol=1e-11, maxit=10, log=P, pcache=pc, forcing=1e-4, stall=1e-9)
-q1 = (Re0 + direction*dRe0)/100.0
-x1, ok1 = ct.newton_fixed(G, J, x0, q1, tol=1e-11, maxit=12, log=P, pcache=pc, forcing=1e-4, stall=1e-9)
-if not (ok and ok1):
-    P("stop reason: initial Newton failed"); sys.exit(1)
-pts = [inv(x0, q0), inv(x1, q1)]
-for p_ in pts: P(f"Re={p_['Re']:.4f} E'={p_['E']:.8e} E3d={p_['E3d']:.6e} D/Dlam={p_['D']:.8f} tails s={p_['s_tail']:.1e} z={p_['z_tail']:.1e}")
-np.save(os.path.join(out, "x_prev.npy"), x0); np.save(os.path.join(out, "x_last.npy"), x1)
+pc = ct.PrecondCache(factory, rebuild_its=150, log=P)
+if os.environ.get("RESUME"):
+    pts = json.load(open(os.path.join(out, "branch.json")))
+    x0 = np.load(os.path.join(out, "x_prev.npy")); q0 = pts[-2]["Re"]/100.0
+    x1 = np.load(os.path.join(out, "x_last.npy")); q1 = pts[-1]["Re"]/100.0
+    P(f"resume from Re={100*q1:.4f} (prev {100*q0:.4f}); |G| = {ct.rms(G(x1, q1)):.1e}, {ct.rms(G(x0, q0)):.1e}")
+else:
+    q0 = Re0/100.0
+    x0, ok = ct.newton_fixed(G, J, np.load(X0), q0, tol=1e-11, maxit=10, log=P, pcache=pc, forcing=1e-4, stall=1e-9)
+    q1 = (Re0 + direction*dRe0)/100.0
+    x1, ok1 = ct.newton_fixed(G, J, x0, q1, tol=1e-11, maxit=12, log=P, pcache=pc, forcing=1e-4, stall=1e-9)
+    if not (ok and ok1):
+        P("stop reason: initial Newton failed"); sys.exit(1)
+    pts = [inv(x0, q0), inv(x1, q1)]
+    for p_ in pts: P(f"Re={p_['Re']:.4f} E'={p_['E']:.8e} E3d={p_['E3d']:.6e} D/Dlam={p_['D']:.8f} tails s={p_['s_tail']:.1e} z={p_['z_tail']:.1e}")
+    np.save(os.path.join(out, "x_prev.npy"), x0); np.save(os.path.join(out, "x_last.npy"), x1)
 n = x0.size
 d = np.concatenate([(x1 - x0)/np.sqrt(n), [q1 - q0]]); ds = np.linalg.norm(d); t = d/ds
 x, q, tx, tp = x1, q1, t[:n], t[n]
 hit = None
 for step in range(500):
-    xn, qn, okc, its = ct.arclength(G, J, Gp, x, q, tx, tp, ds, pcache=pc, log=lambda s: None, forcing=1e-3)
+    # continuation tolerance 1e-9 (grid error is ~1e-4 at Ny=64); GMRES capped at 100 its per corrector solve
+    xn, qn, okc, its = ct.arclength(G, J, Gp, x, q, tx, tp, ds, pcache=pc, log=lambda s: None, forcing=1e-3,
+                                    tol=1e-9, restart=100, maxiter=1)
     if not okc:
         ds *= 0.5; P(f"  step {step}: corrector failed; ds -> {ds:.3g}")
         if ds < 1e-5: hit = "ds too small"; break
