@@ -87,3 +87,19 @@ Added, not changed. Registered while ls_switch.py is continuing the 3D branch; t
 EQ2 is the other member of the saddle-node pair, continued round the fold at Re_SN ≈ 223.15 back up to Re = 600 (32×64×32).
 - **W5.** EQ2 has **4 or 6** unstable directions in the symmetric subspace. Basis: at a generic saddle-node exactly one real eigenvalue crosses zero, and EQ1 has 5. Confidence 85 %; the residual risk is further crossings along the 380-unit Re path on each side.
 - **W5b (weak, 55 %).** It is 6, i.e. the higher-E′ member is the more unstable one.
+
+### Amendment 9 (2026-10-22, session 25): W5 scored; EQ2 refinement predictions registered
+
+- **W5 outcome.** For EQ2 (32×64×32; time-stepper Arnoldi, T = 4, dt = 0.04, 12 eigenvalues, residuals ≤ 6e−10, complete above |μ| = 0.944) the unstable eigenvalues in the symmetric subspace are:
+  - +0.099605 (real);
+  - +0.065438 ± 0.156026i;
+  - +0.045385 ± 0.567993i;
+  - +0.016702 ± 0.018013i.
+  
+  That is **7 unstable**: **FAIL** (predicted 4 or 6). W5b (6) also fails.
+- **Finding from the failure.**
+  - The parity of the number of real positive eigenvalues (= the Leray–Schauder index of the steady problem) must flip at each simple fold. EQ1 and EQ2 both have exactly 1 real positive eigenvalue, so the parity did not flip.
+  - Hence an odd number of further real zero-crossings (steady bifurcation points) lies on the path EQ1 → fold → EQ2.
+  - EQ2 has a real eigenvalue near zero (−0.002518), so it may be close to one.
+- **R-EQ2-y.** EQ2 refined Ny 64 → 96 (32×·×32): relative change in E′ and D ≤ 2e−4, in E3d ≤ 1e−4. Basis: EQ1's change was 1e−4; EQ2 is sharper (its s-spectrum zig-zags at about 2e−7).
+- **R-EQ2-z.** EQ2 refined Nz 32 → 40 (32×64×·): relative changes ≤ 1e−5. Basis: EQ1 gave 1.5e−6; EQ2's z-tail at the cutoff is about 3e−7, so roughly ×5.
