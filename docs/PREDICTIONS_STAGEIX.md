@@ -103,3 +103,9 @@ EQ2 is the other member of the saddle-node pair, continued round the fold at Re_
   - EQ2 has a real eigenvalue near zero (−0.002518), so it may be close to one.
 - **R-EQ2-y.** EQ2 refined Ny 64 → 96 (32×·×32): relative change in E′ and D ≤ 2e−4, in E3d ≤ 1e−4. Basis: EQ1's change was 1e−4; EQ2 is sharper (its s-spectrum zig-zags at about 2e−7).
 - **R-EQ2-z.** EQ2 refined Nz 32 → 40 (32×64×·): relative changes ≤ 1e−5. Basis: EQ1 gave 1.5e−6; EQ2's z-tail at the cutoff is about 3e−7, so roughly ×5.
+
+### Amendment 10 (2026-10-22, session 25): EQ2 refinement scored; R-EQ2-z2 registered
+
+- **R-EQ2-y.** Ny 64 → 96 at Nz = 32: relative changes E′ 1.44e−6, D 3.44e−6, E3d 8.3e−7. **PASS.**
+- **R-EQ2-z.** Nz 32 → 40 at Ny = 64: relative changes E′ 2.27e−5, D 5.52e−5, E3d 3.43e−5. **FAIL** (predicted ≤ 1e−5). The state persists (Newton converged in 3 iterations to 6e−15).
+- **R-EQ2-z2 (new).** Nz 40 → 48 at Ny = 64: every relative change ≤ 3e−6. Basis: the z-spectrum at Nz = 40 decays to 1.4e−8, and the step 32 → 40 gave ~5e−5. The EQ1 analogue improved about 50× per step.
