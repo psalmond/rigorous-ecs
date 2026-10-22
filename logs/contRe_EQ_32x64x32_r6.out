@@ -1,0 +1,17 @@
+=== Re continuation alpha=0.5 gamma=2.0 grid 32x64x32 a=0.6 from Re=600.0  Thu Oct 22 04:57:07 2026
+resume from Re=276.4275 (prev 296.4212); |G| = 7.0e-08, 2.5e-08
+      streak preconditioner: 11 kx blocks of size 4032, built in 50.5s
+      arclength corr it=0 p=2.5643372 |G|=5.23e-03 arc=+0.0e+00 gmres its=14 info=0 true rel res=6.6e-04 (bordered)
+      arclength corr it=1 p=2.5643802 |G|=1.34e-04 arc=-1.7e-17 gmres its=100 info=1 true rel res=3.0e-03 (bordered)
+      arclength corr it=2 p=2.5643814 |G|=4.05e-07 arc=-7.0e-17 gmres its=100 info=1 true rel res=9.3e-01 (bordered)
+      arclength corr it=3 p=2.5643814 |G|=3.78e-07 arc=+1.3e-16 gmres its=100 info=1 true rel res=9.5e-01 (bordered)
+      arclength corr it=4 p=2.5643814 |G|=3.60e-07 arc=+1.3e-16 gmres its=100 info=1 true rel res=9.6e-01 (bordered)
+      arclength corr it=5 p=2.5643814 |G|=3.45e-07 arc=-6.6e-17 gmres its=100 info=1 true rel res=9.2e-01 (bordered)
+      arclength corr it=6 p=2.5643814 |G|=3.17e-07 arc=-2.7e-16 gmres its=100 info=1 true rel res=9.0e-01 (bordered)
+      arclength corr it=7 p=2.5643814 |G|=2.86e-07 arc=-3.3e-16 gmres its=100 info=1 true rel res=9.1e-01 (bordered)
+      arclength corr it=8 p=2.5643814 |G|=2.59e-07 arc=-2.2e-16 gmres its=100 info=1 true rel res=9.1e-01 (bordered)
+      arclength corr it=9 p=2.5643814 |G|=2.36e-07 arc=-2.3e-17 gmres its=100 info=1 true rel res=9.1e-01 (bordered)
+      arclength corr it=10 p=2.5643814 |G|=2.14e-07 arc=-2.3e-16 gmres its=100 info=1 true rel res=9.1e-01 (bordered)
+      arclength corr it=11 p=2.5643814 |G|=1.94e-07 arc=-3.0e-16 gmres its=100 info=1 true rel res=9.6e-01 (bordered)
+Re=256.4381 E'=2.12183371e-01 E3d=1.721075e-03 D/Dlam=0.44840936 dRe/ds=-9.994e+01 ds=0.2 its=12 tails s=1.7e-07 z=7.7e-09
+      arclength corr it=0 p=2.3644964 |G|=7.04e-03 arc=+0.0e+00 gmres its=15 info=0 true rel res=8.2e-04 (bordered)

@@ -183,3 +183,17 @@ PID 5145
   - Logged corrector (logs/diag_arclength_step_Re316.out): |G| 1.3e-3 -> 3.2e-6 (12 its) -> 2.1e-8 (100 its, rel res 6e-3); then 100 its gave rel res 0.94. Inexact Newton leaves the residual in a few lift-up/non-normal directions where Krylov is slow, and tol = 1e-9 was 1e5 below the grid accuracy.
   - Fix: continuation tol 1e-8 (accept < 1e-7). Polish only the kept states (fold, endpoints) with large Krylov budgets.
   - Note for the proof stage: these slow directions are where the approximate inverse must be accurate.
+- Container restarted around Re 276 -> (step 2 retry at ds = 0.1). Saved states (Re 296, 276) persisted; only the in-progress step was lost. Resumed (r5).
+- r5: corrector failed from Re 276 at ds 0.2 and 0.1 (the saved Re 276 state is at |G| = 7e-8, near the 1e-7 acceptance). The reachable residual floor rises with E3d. Relaunched (r6) with CONT_TOL=1e-7 (accept < 1e-6; grid error ~1e-4) and corrector logging on.
+- r6 corrector history at Re 256: |G| 5.2e-3 -> 1.3e-4 -> 4.1e-7, then 9 iterations of 100 GMRES its each gaining only ~10% (rel res 0.9). Added stall-acceptance to arclength (accept if |G| < 10 tol and not halving). Relaunched r7 from 276/256.
+- r7: from Re 236 the step at ds 0.2 oscillated (|G| ~ 1e-2, no damping), and at ds 0.1 it stagnated at |G| ~ 3e-6 (GMRES rel res 0.99 per 100 its). The stagnation floor rises with E3d (4e-7 at Re 256, 3e-6 at 226). Accepting larger residuals is unsafe: the residual sits in the directions J^-1 amplifies (1e3-1e4). Relaunched r8 with the harmonic SGS preconditioner (mmax = 2) and a damped corrector (backtracking).
+- r8 (SGS precond): from Re 236 at ds 0.2 the corrector needed damping 0.25 -> 0.0625 -> 0.0156 with |G| stuck at ~7e-3. Interpretation: the predictor is outside the Newton basin, consistent with a fold near Re ~ 220-235 (|dRe/ds| had started to decrease). Added fail-fast (damping < 0.1 -> return failure) and a DS0 override. Relaunched r9 with DS0 = 0.05.
+- **ROOT CAUSE of the late-Newton GMRES stagnation (and a CORRECTION):**
+  - scripts/resid_spectrum.py: 97% of the stuck residual lies outside the projected subspace (non-symmetric / non-solenoidal / aliased), peaking at the s-Nyquist mode.
+  - scripts/test_projected_precond.py (logs/test_projected_precond.out): P is idempotent (1e-14), J = I on range(I - P) (3e-14), but the streak preconditioner has |M^-1 v - v| = 0.81|v| there. It is not symmetry-projected, and on the non-symmetric sector it acts like the unstable streak linearisation.
+  - Same system, same rhs: unprojected M took 201 its (rel res 0.14), |G| -> 1.1e-7; projected P M^-1 P + (I - P) took 24 its (rel res 9e-7), |G| -> 5.1e-10 in one Newton step.
+  - Every unprojected update had injected junk outside the subspace, which reappeared as residual.
+  - **The earlier notes attributing the stagnation to "lift-up non-normal slow directions" were WRONG.** That was a plausible story that I did not test; the data now show the cause.
+  - Fix: the projected preconditioner is the default in StreakPreconditioner and HarmonicSGS.
+  - Probably also explains the info=1 / round-off-floor behaviour at the end of every Newton solve since session 24.
+  - Unaffected: converged states and refinement scores (residuals were checked directly). The "1e3-1e4 amplification" in R2 rests on states converged on each grid, so it stands, but its lift-up interpretation is now unverified.

@@ -166,8 +166,16 @@ class StreakPreconditioner:
             tmp = out[:, j].copy(); tmp[:, :, self.kz_idx] = np.conj(xs)[:, :, self.zperm]; out[:, j] = tmp
 
     def __call__(self, xvec):
+        """Projected preconditioner  P M^-1 P + (I - P),  P = the solver's projection (dealias, symmetry,
+        div-free).  The Newton operator is exactly the identity on range(I - P), but the streak blocks are
+        not symmetry-projected: on the non-symmetric sector they behave like the (unstable) streak
+        linearisation and were O(1) wrong there (|M^-1 v - v| = 0.81|v|).  Unprojected, every Newton update
+        injected non-symmetric junk that came back as residual, and GMRES stagnated (session 25:
+        201 its / rel res 0.14 unprojected vs 24 its / 9e-7 projected, on the same system)."""
         W = self.W
-        return W.phys(self.solve_hybrid(W.from_vec(xvec))).ravel()
+        h = W.from_vec(xvec)
+        hp = W.project(h)
+        return W.phys(W.project(self.solve_hybrid(hp)) + (h - hp)).ravel()
 
 
 class HarmonicSGS:
@@ -209,7 +217,9 @@ class HarmonicSGS:
 
     def __call__(self, xvec):
         W = self.W
-        return W.phys(self.solve_hybrid(W.from_vec(xvec))).ravel()
+        h = W.from_vec(xvec)
+        hp = W.project(h)
+        return W.phys(W.project(self.solve_hybrid(hp)) + (h - hp)).ravel()
 
 
 def block_eigs(pc, i):

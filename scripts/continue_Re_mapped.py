@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 from ecs import continuation as ct
 from ecs import newton as nk
 from ecs.mapped import WaleffeMapped
-from ecs.precond import StreakPreconditioner
+from ecs.precond import StreakPreconditioner, HarmonicSGS
 
 alpha, gamma, Re0, amap = map(float, sys.argv[1:5])
 Nx, Ny, Nz = map(int, sys.argv[5:8])
@@ -34,8 +34,12 @@ def J(x, q, v):
     W.set_Re(100.0*q); return nk.dG_of(W, x, v)
 def Gp(x, q):
     W.set_Re(100.0*q); return 100.0*nk.dG_dRe(W, x)
+SGS_M = int(os.environ.get("PRECOND_SGS", "0"))   # 0: block-diagonal streak preconditioner; m>0: harmonic SGS over m<=SGS_M
 def factory(x, q):
-    W.set_Re(100.0*q); return StreakPreconditioner(W, W.project(W.from_vec(x)), log=P)
+    W.set_Re(100.0*q)
+    h = W.project(W.from_vec(x))
+    M = StreakPreconditioner(W, h, log=P)
+    return M if SGS_M == 0 else HarmonicSGS(M, h, mmax=SGS_M)
 def inv(x, q):
     W.set_Re(100.0*q)
     h = W.project(W.from_vec(x)); d = h - W.lamh
@@ -65,12 +69,13 @@ else:
     np.save(os.path.join(out, "x_prev.npy"), x0); np.save(os.path.join(out, "x_last.npy"), x1)
 n = x0.size
 d = np.concatenate([(x1 - x0)/np.sqrt(n), [q1 - q0]]); ds = np.linalg.norm(d); t = d/ds
+if os.environ.get("DS0"): ds = min(ds, float(os.environ["DS0"]))
 x, q, tx, tp = x1, q1, t[:n], t[n]
 hit = None
 for step in range(500):
     # continuation tolerance 1e-8 (accept < 1e-7; grid error ~1e-4 at Ny=64); GMRES capped at 100 its per solve; polish kept states separately
-    xn, qn, okc, its = ct.arclength(G, J, Gp, x, q, tx, tp, ds, pcache=pc, log=lambda s: None, forcing=1e-3,
-                                    tol=1e-8, restart=100, maxiter=1)
+    xn, qn, okc, its = ct.arclength(G, J, Gp, x, q, tx, tp, ds, pcache=pc, log=P, forcing=1e-3,
+                                    tol=float(os.environ.get("CONT_TOL", "1e-8")), restart=100, maxiter=1)
     if not okc:
         ds *= 0.5; P(f"  step {step}: corrector failed; ds -> {ds:.3g}")
         if ds < 1e-5: hit = "ds too small"; break

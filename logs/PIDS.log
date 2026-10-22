@@ -39,3 +39,14 @@
 2026-10-22T03:37:20Z PID 12582 : python3 -u scripts/diag_arclength_step.py 0.1
 2026-10-22T03:42:03Z STOP 12582
 2026-10-22T03:42:04Z PID 12666 : python3 scripts/continue_Re_mapped.py 0.5 2.0 600 0.6 32 64 32 results/refine_EQ_a05g2Re600_Nz32/xB.npy 10 80 EQ_32x64x32
+2026-10-22T04:30:03Z PID 220 : python3 scripts/continue_Re_mapped.py 0.5 2.0 600 0.6 32 64 32 results/refine_EQ_a05g2Re600_Nz32/xB.npy 10 80 EQ_32x64x32
+2026-10-22T04:57:06Z STOP 220
+2026-10-22T04:57:07Z PID 425 : python3 scripts/continue_Re_mapped.py 0.5 2.0 600 0.6 32 64 32 results/refine_EQ_a05g2Re600_Nz32/xB.npy 10 80 EQ_32x64x32
+2026-10-22T05:11:39Z STOP 425
+2026-10-22T05:11:40Z PID 523 : python3 scripts/continue_Re_mapped.py 0.5 2.0 600 0.6 32 64 32 results/refine_EQ_a05g2Re600_Nz32/xB.npy 10 80 EQ_32x64x32
+2026-10-22T05:42:06Z STOP 523
+2026-10-22T05:42:07Z PID 709 : python3 scripts/continue_Re_mapped.py 0.5 2.0 600 0.6 32 64 32 results/refine_EQ_a05g2Re600_Nz32/xB.npy 10 80 EQ_32x64x32
+2026-10-22T05:49:33Z STOP 709
+2026-10-22T05:49:34Z PID 838 : python3 scripts/continue_Re_mapped.py 0.5 2.0 600 0.6 32 64 32 results/refine_EQ_a05g2Re600_Nz32/xB.npy 10 80 EQ_32x64x32
+2026-10-22T06:20:57Z STOP 838
+2026-10-22T06:20:58Z PID 1050 : python3 -u scripts/test_projected_precond.py results/contRe_EQ_32x64x32/x_last.npy 236.4620

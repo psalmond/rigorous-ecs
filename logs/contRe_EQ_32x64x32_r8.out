@@ -1,0 +1,10 @@
+=== Re continuation alpha=0.5 gamma=2.0 grid 32x64x32 a=0.6 from Re=600.0  Thu Oct 22 05:42:07 2026
+resume from Re=236.4620 (prev 256.4381); |G| = 7.6e-07, 1.9e-07
+      streak preconditioner: 11 kx blocks of size 4032, built in 56.5s
+      arclength corr it=0 p=2.1648584 |G|=1.18e-02 arc=+0.0e+00 gmres its=9 info=0 true rel res=9.6e-04 (bordered)
+      arclength corr it=1 p=2.1656736 |G|=7.07e-03 arc=+5.6e-17 gmres its=23 info=0 true rel res=9.8e-04 (bordered)
+      arclength damped step 0.25
+      arclength corr it=2 p=2.1652800 |G|=6.75e-03 arc=+2.5e-16 gmres its=80 info=0 true rel res=9.8e-04 (bordered)
+      arclength damped step 0.0625
+      arclength corr it=3 p=2.1654318 |G|=6.54e-03 arc=+2.2e-16 gmres its=100 info=1 true rel res=1.4e-02 (bordered)
+      arclength damped step 0.0156

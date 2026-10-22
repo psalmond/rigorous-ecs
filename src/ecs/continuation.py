@@ -144,12 +144,19 @@ def arclength(G, J, Gp, x, p, tx, tp, ds, tol=1e-10, maxit=12, rtol=1e-8, restar
     xp_ = x + ds * tx * np.sqrt(n) if x_pred is None else x_pred.copy()
     pp_ = p + ds * tp if p_pred is None else p_pred
     xc, pc = xp_.copy(), pp_
+    gprev = None
     for it in range(maxit):
         g = G(xc, pc)
         arc = np.dot(xc - xp_, tx) / np.sqrt(n) + (pc - pp_) * tp
         gn = rms(g)
         if gn < tol and abs(arc) < tol:
             return xc, pc, True, it
+        # stall acceptance: within the 10*tol band and not halving -> Krylov is stuck in the non-normal
+        # slow directions (session 25 diagnosis); further iterations only waste time
+        if gprev is not None and gn < 10 * tol and gn > 0.5 * gprev and abs(arc) < 10 * tol:
+            log(f"      arclength stall-accept at |G|={gn:.2e} (prev {gprev:.2e})")
+            return xc, pc, True, it
+        gprev = gn
         gp = Gp(xc, pc)
 
         def mv(z):
@@ -204,8 +211,20 @@ def arclength(G, J, Gp, x, p, tx, tp, ds, tol=1e-10, maxit=12, rtol=1e-8, restar
             f"true rel res={lres:.1e}" + ("" if pcache is None else f" ({kind})"))
         if pcache is not None:
             pcache.last_its = its
-        xc = xc + dz[:n]
-        pc = pc + dz[n]
+        # damped update (backtracking on |G|): guards against the oscillation seen when the predictor
+        # lands far from a strongly curved branch (session 25, Re ~ 216)
+        lam = 1.0
+        for _ in range(6):
+            if rms(G(xc + lam * dz[:n], pc + lam * dz[n])) < gn * (1 - 1e-4 * lam):
+                break
+            lam *= 0.5
+        if lam < 1.0:
+            log(f"      arclength damped step {lam:.3g}")
+        if lam < 0.1:   # predictor outside the Newton basin (e.g. beyond a fold): fail fast, let the caller cut ds
+            log("      arclength: step too damped; failing fast")
+            return xc, pc, False, it
+        xc = xc + lam * dz[:n]
+        pc = pc + lam * dz[n]
     ok = rms(G(xc, pc)) < 10 * tol
     return xc, pc, ok, maxit
 

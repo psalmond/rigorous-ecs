@@ -1,0 +1,7 @@
+idempotency |P P z - P z|/|P z| = 1.1e-14
+J on (I-P) range: |J v - v|/|v| = 3.3e-14
+|g| = 7.59e-07, |(I-P)g|/|g| = 0.97
+      streak preconditioner: 11 kx blocks of size 4032, built in 54.1s
+M on (I-P) range: |M^-1 v - v|/|v| = 8.1e-01
+M (current)     : its=201 info=1 lin rel res=1.4e-01  |G| after Newton step: 1.08e-07  (152s)
+P M P + (I-P)   : its=24 info=0 lin rel res=9.0e-07  |G| after Newton step: 5.09e-10  (22s)

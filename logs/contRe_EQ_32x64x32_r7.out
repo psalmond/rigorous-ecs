@@ -1,0 +1,33 @@
+=== Re continuation alpha=0.5 gamma=2.0 grid 32x64x32 a=0.6 from Re=600.0  Thu Oct 22 05:11:39 2026
+resume from Re=256.4381 (prev 276.4275); |G| = 1.9e-07, 7.0e-08
+      streak preconditioner: 11 kx blocks of size 4032, built in 50.5s
+      arclength corr it=0 p=2.3644882 |G|=7.04e-03 arc=+0.0e+00 gmres its=15 info=0 true rel res=6.6e-04 (bordered)
+      arclength corr it=1 p=2.3646095 |G|=5.07e-04 arc=-8.9e-17 gmres its=100 info=1 true rel res=2.5e-03 (bordered)
+      arclength corr it=2 p=2.3646198 |G|=3.03e-06 arc=+1.8e-16 gmres its=100 info=1 true rel res=3.1e-01 (bordered)
+      arclength corr it=3 p=2.3646198 |G|=9.25e-07 arc=+1.6e-16 gmres its=100 info=1 true rel res=8.2e-01 (bordered)
+      arclength stall-accept at |G|=7.60e-07 (prev 9.25e-07)
+Re=236.4620 E'=2.20957018e-01 E3d=2.108208e-03 D/Dlam=0.43019988 dRe/ds=-9.985e+01 ds=0.2 its=4 tails s=2.5e-07 z=8.4e-09
+      arclength corr it=0 p=2.1648999 |G|=1.18e-02 arc=+0.0e+00 gmres its=24 info=0 true rel res=7.3e-04 (bordered)
+      arclength corr it=1 p=2.1657085 |G|=6.96e-03 arc=-1.7e-17 gmres its=100 info=1 true rel res=1.0e-03 (bordered)
+      arclength corr it=2 p=2.1641194 |G|=2.36e-02 arc=+8.2e-17 gmres its=26 info=0 true rel res=9.7e-04 (bordered)
+      arclength corr it=3 p=2.1650762 |G|=8.52e-03 arc=+9.7e-17 gmres its=100 info=1 true rel res=2.4e-03 (bordered)
+      arclength corr it=4 p=2.1661754 |G|=1.12e-02 arc=-1.5e-16 gmres its=100 info=1 true rel res=2.0e-03 (bordered)
+      arclength corr it=5 p=2.1653517 |G|=6.31e-03 arc=-1.4e-16 gmres its=100 info=1 true rel res=1.4e-02 (bordered)
+      arclength corr it=6 p=2.1670152 |G|=2.58e-02 arc=-1.2e-16 gmres its=100 info=1 true rel res=3.6e-03 (bordered)
+      arclength corr it=7 p=2.1660548 |G|=8.63e-03 arc=+1.6e-16 gmres its=100 info=1 true rel res=1.3e-02 (bordered)
+      arclength corr it=8 p=2.1652642 |G|=5.81e-03 arc=+3.7e-17 gmres its=100 info=1 true rel res=2.8e-02 (bordered)
+      arclength corr it=9 p=2.1657278 |G|=2.02e-03 arc=+2.1e-16 gmres its=100 info=1 true rel res=5.5e-02 (bordered)
+      arclength corr it=10 p=2.1644728 |G|=1.48e-02 arc=+1.3e-16 gmres its=100 info=1 true rel res=1.1e-02 (bordered)
+      arclength corr it=11 p=2.1651659 |G|=4.49e-03 arc=-1.6e-16 gmres its=100 info=1 true rel res=5.3e-02 (bordered)
+  step 1: corrector failed; ds -> 0.1
+      arclength corr it=0 p=2.2647599 |G|=4.57e-03 arc=+0.0e+00 gmres its=24 info=0 true rel res=9.3e-04 (bordered)
+      arclength corr it=1 p=2.2649785 |G|=5.35e-04 arc=+9.3e-18 gmres its=100 info=1 true rel res=7.4e-03 (bordered)
+      arclength corr it=2 p=2.2650152 |G|=1.32e-05 arc=-4.7e-18 gmres its=100 info=1 true rel res=2.7e-01 (bordered)
+      arclength corr it=3 p=2.2650158 |G|=3.58e-06 arc=+4.2e-18 gmres its=100 info=1 true rel res=9.6e-01 (bordered)
+      arclength corr it=4 p=2.2650159 |G|=3.46e-06 arc=+1.1e-16 gmres its=100 info=1 true rel res=9.7e-01 (bordered)
+      arclength corr it=5 p=2.2650153 |G|=3.36e-06 arc=-6.5e-17 gmres its=100 info=1 true rel res=9.7e-01 (bordered)
+      arclength corr it=6 p=2.2650152 |G|=3.27e-06 arc=-2.4e-16 gmres its=100 info=1 true rel res=9.9e-01 (bordered)
+      arclength corr it=7 p=2.2650153 |G|=3.23e-06 arc=-1.2e-16 gmres its=100 info=1 true rel res=9.9e-01 (bordered)
+      arclength corr it=8 p=2.2650153 |G|=3.21e-06 arc=-2.7e-16 gmres its=100 info=1 true rel res=9.9e-01 (bordered)
+      arclength corr it=9 p=2.2650154 |G|=3.19e-06 arc=-3.4e-16 gmres its=100 info=1 true rel res=9.9e-01 (bordered)
+      arclength corr it=10 p=2.2650153 |G|=3.15e-06 arc=-1.6e-16 gmres its=100 info=1 true rel res=9.8e-01 (bordered)
