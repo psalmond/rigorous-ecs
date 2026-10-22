@@ -1,0 +1,20 @@
+=== refine (32, 64, 40) -> (32, 64, 48)  alpha=0.5 gamma=2.0 Re=600.0 a=0.6 eps=0.0  Thu Oct 22 09:26:48 2026
+grid A: |G|=6.18e-15  E'=3.3960697942e-01 E3d=4.7931434347e-04 D/Dlam=0.2349006306
+interpolated to B: |G_B|=5.49e-07
+    newton p=0 it=0 |G|=5.485e-07
+      streak preconditioner: 11 kx blocks of size 5952, built in 125.3s
+      gmres its=21 info=0 achieved rel res=7.9e-05
+      step=1
+    newton p=0 it=1 |G|=5.092e-11
+      gmres its=60 info=3 achieved rel res=1.1e-04
+      step=1
+    newton p=0 it=2 |G|=6.749e-15
+grid B: converged=True  E'=3.3960695471e-01 E3d=4.7931429086e-04 D/Dlam=0.2349006721
+   rel change E: 7.27e-08
+   rel change E3d: 1.10e-07
+   rel change D: 1.77e-07
+   |x_B - interp(x_A)| / |x_B| = 2.25e-06
+   B s_spec: 2.2e-01 1.3e-01 1.5e-02 3.9e-02 8.1e-03 9.5e-03 3.4e-03 2.7e-03 1.3e-03 7.7e-04 4.3e-04 2.4e-04 1.5e-04 9.0e-05 5.7e-05 3.9e-05 2.3e-05 1.8e-05 9.7e-06 7.9e-06 4.1e-06 3.4e-06 1.7e-06 1.4e-06 6.7e-07 6.0e-07 2.6e-07 3.0e-07 1.0e-07 2.8e-07 5.3e-08 2.7e-07
+   B z_spec: 5.8e-03 3.7e-03 5.3e-04 2.7e-04 5.3e-05 2.4e-05 9.1e-06 4.9e-06 2.2e-06 8.5e-07 3.0e-07 9.8e-08 3.5e-08 1.3e-08 5.2e-09 2.5e-09 0.0e+00
+   B x_spec: 5.8e-03 2.1e-04 2.4e-05 4.1e-06 1.1e-06 2.9e-07 8.2e-08 2.2e-08 5.9e-09 1.5e-09 4.0e-10
+=== end Thu Oct 22 09:30:32 2026

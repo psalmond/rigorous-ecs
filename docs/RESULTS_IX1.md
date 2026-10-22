@@ -94,6 +94,34 @@ R2 and R3 failed as registered (optimistic tolerances); R2b, R3b and R3-x passed
 
 **Status.** A numerically resolved equilibrium of unforced Waleffe flow at Re = 600 (α = 0.5, γ = 2). Evidence grade; no rigorous claim.
 
+## 7. Re continuation, the saddle-node, and the second equilibrium (32×64×32 unless stated)
+
+**Continuation in Re (ε = 0)** from EQ1 (Re = 600) downward:
+- E3d grows monotonically.
+- **Fold at Re_SN = 223.151.** Cubic fit of Re(E′) through 6 points; the quadratic fit gives 223.1505. Provisional: fine-grid confirmation is pending.
+- The branch then returns to higher Re with larger E′ (W1a PASS, W1b FAIL).
+
+**EQ2**, the other member of the pair, at Re = 600:
+
+| | EQ1 | EQ2 |
+|---|---|---|
+| E′ | 0.17634 | 0.339607 |
+| D/D_lam | 0.52792 | 0.234901 |
+| E3d | 2.5816e−4 | 4.7931e−4 |
+| unstable directions (symmetric) | 5 | 7 (+0.0996; +0.065 ± 0.156i; +0.045 ± 0.568i; +0.017 ± 0.018i) |
+| resolved at | Nx ≥ 32, Ny ≥ 96, Nz ≥ 32 | Nx ≥ 32, Ny ≥ 64, Nz ≥ 40 |
+
+**Refinement of EQ2.**
+- y: Ny 64 → 96 gives ≤ 3.4e−6.
+- z: Nz 32 → 40 gives 5.5e−5 (FAIL as registered); Nz 40 → 48 gives ≤ 1.8e−7.
+- |R|/|u| ≈ 1e−14; I = D to 2e−14.
+
+**Parity finding (from the W5 failure).** EQ1 and EQ2 each have exactly one real positive eigenvalue. A simple fold flips that parity, so an odd number of further steady bifurcations lies on the path EQ1 → fold → EQ2. EQ2 has a near-zero real eigenvalue (−0.0025).
+
+**Solver lessons (details in SESSION_NOTES).**
+- The streak preconditioner must be applied as P M⁻¹ P + (I − P). Unprojected, it leaked out of the symmetric subspace and caused all the late-Newton stagnation.
+- The earlier "lift-up non-normality" and "10³–10⁴ amplification" explanations are withdrawn.
+
 ## Predictions
 
 | # | Outcome | Evidence |

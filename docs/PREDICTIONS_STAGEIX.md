@@ -109,3 +109,7 @@ EQ2 is the other member of the saddle-node pair, continued round the fold at Re_
 - **R-EQ2-y.** Ny 64 → 96 at Nz = 32: relative changes E′ 1.44e−6, D 3.44e−6, E3d 8.3e−7. **PASS.**
 - **R-EQ2-z.** Nz 32 → 40 at Ny = 64: relative changes E′ 2.27e−5, D 5.52e−5, E3d 3.43e−5. **FAIL** (predicted ≤ 1e−5). The state persists (Newton converged in 3 iterations to 6e−15).
 - **R-EQ2-z2 (new).** Nz 40 → 48 at Ny = 64: every relative change ≤ 3e−6. Basis: the z-spectrum at Nz = 40 decays to 1.4e−8, and the step 32 → 40 gave ~5e−5. The EQ1 analogue improved about 50× per step.
+
+### Amendment 11 (2026-10-22, session 25): score
+
+- **R-EQ2-z2.** Nz 40 → 48: relative changes E′ 7.3e−8, D 1.8e−7, E3d 1.1e−7. **PASS** (≤ 3e−6).

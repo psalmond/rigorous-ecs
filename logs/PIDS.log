@@ -64,3 +64,4 @@
 2026-10-22T09:11:53Z PID 2927 : python3 scripts/refine_eq.py 0.5 2.0 600 0.6 32 64 32 32 96 32 results/contRe_EQ_32x64x32/EQ2_Re600_32x64x32.npy 0.0 EQ2_Ny96
 2026-10-22T09:15:58Z PID 3019 : python3 scripts/refine_eq.py 0.5 2.0 600 0.6 32 64 32 32 96 32 results/refine_EQ_a05g2Re600_Nz32/xB.npy 0.0 EQ1_Nz32_Ny96
 2026-10-22T09:20:21Z PID 3111 : python3 scripts/refine_eq.py 0.5 2.0 600 0.6 32 64 32 32 64 40 results/contRe_EQ_32x64x32/EQ2_Re600_32x64x32.npy 0.0 EQ2_Nz40
+2026-10-22T09:26:49Z PID 3222 : python3 scripts/refine_eq.py 0.5 2.0 600 0.6 32 64 40 32 64 48 results/refine_EQ2_Nz40/xB.npy 0.0 EQ2_Nz48
