@@ -84,6 +84,17 @@ class Problem:
         return w
 
     # ---------------------------------------------------------------- rigorous residual (Ball)
+    def ball_grids(self):
+        """Ball enclosures of ubar and of d_j ubar_i on the residual grid.  They do not depend on the column, so
+        they are computed once and cached (same arithmetic as before, when they were recomputed per column)."""
+        if getattr(self, "_bg", None) is None:
+            Su = self.Su
+            P = self.Sp.grid_sizes(factor=2)
+            ug = Su.to_grid(self.ubar, P)
+            gu = [[Su.to_grid(Su.grad_comp(self.ubar[i], j)[None], P)[0] for j in range(3)] for i in range(3)]
+            self._bg = (ug, gu)
+        return self._bg
+
     def residual_Hstar(self, phi: Ball, xpot: np.ndarray, c_lower: float, adjoint=False):
         """Upper bound of ||iota phi - L_mu x||_{H*} for x = curl(xpot) (xpot exactly pseudo-invariant floats, or a Ball
         enclosing an exactly pseudo-invariant potential),
@@ -91,18 +102,18 @@ class Problem:
         Ss, Sp, Su = self.Ss, self.Sp, self.Su
         x = Ss.curl(xpot if isinstance(xpot, Ball) else Ball.exact(xpot))
         P = Sp.grid_sizes(factor=2)
-        ug = Su.to_grid(self.ubar, P)
+        ug, gu = self.ball_grids()                                                       # ubar and d_j ubar_i on the grid
         xg = Ss.to_grid(x, P)
         acc = [None, None, None]
         for i in range(3):
             for j in range(3):
                 if not adjoint:
                     t1 = ug[j] * Ss.to_grid(Ss.grad_comp(x[i], j)[None], P)[0]          # u_j d_j x_i
-                    t2 = xg[j] * Su.to_grid(Su.grad_comp(self.ubar[i], j)[None], P)[0]  # x_j d_j u_i
+                    t2 = xg[j] * gu[i][j]                                                # x_j d_j u_i
                     t = t1 + t2
                 else:
                     t1 = ug[j] * Ss.to_grid(Ss.grad_comp(x[i], j)[None], P)[0]
-                    t2 = xg[j] * Su.to_grid(Su.grad_comp(self.ubar[j], i)[None], P)[0]  # x_j d_i u_j  ((grad u)^T x)_i
+                    t2 = xg[j] * gu[j][i]                                                # x_j d_i u_j  ((grad u)^T x)_i
                     t = t2 - t1
                 acc[i] = t if acc[i] is None else acc[i] + t
         A = Ball(np.stack([a.mid for a in acc]), np.stack([a.rad for a in acc]))

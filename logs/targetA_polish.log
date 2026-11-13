@@ -1,0 +1,4 @@
+=== target A polish: state band (10, 26, 13) -> (13, 28, 18), Re = 250.0
+   basis: 14236 functions on the solve band (13, 28, 18)  (8.7s)
+   old state in the new basis: reconstruction error 6.1e-18
+   in-band Galerkin residual (H* norm) at start: 4.752e-09

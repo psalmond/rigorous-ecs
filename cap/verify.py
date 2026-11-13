@@ -334,3 +334,102 @@ def CL_fast(GP, C, GX, GY, mu, eps, etas, c_arb, vol: arb, log=print):
     log(f"   [fast 2-norm route] ||I-RA|| <= {f:.2e}; ||R_X K R_Y^T|| <= {m1:.4e}, ||R_X K|| <= {m2:.3e}, "
         f"||K R_Y^T|| <= {m3:.3e}, ||K|| <= {nK:.3e};  C_L <= {float(CL.upper()):.6e}")
     return CL
+
+
+# ====================================================================================================================
+# Second generation (2026-11): rank-one treatment of the column errors in C, and the bound on eta = ||L^{-1}E||_H.
+#
+# (a) C_ij = (phi_i, x_j) = (phi_i, x~_j) + (phi_i, e_j),  |(phi_i, e_j)| <= ||iota phi_i||_{H*} ||e_j||_H <= a_i eps_j.
+#     For any D with |D_ij| <= a_i eps_j:  ||R D||_2 <= || |R| a eps^T ||_2 = || |R| a ||_2 |eps|_2
+#     (entrywise domination of nonnegative matrices gives domination of 2-norms).  CL_fast put this part into a
+#     dense radius matrix and bounded its 2-norm by sqrt(||.||_1 ||.||_inf), which loses up to sqrt(N).
+# (b) L^{-1}E = L_mu^{-1}E + mu X p,  p = K q,  q_i = <E, y_i>   (same algebra as L^{-1} = L_mu^{-1} + mu X K Y^T), so
+#       eta <= delta/c + mu ( ||R_X p~|| + ||R_X|| Dp + (|p~| + Dp) |eps| ),
+#     q~_i = <E, y~_i> (computed),  |q_i - q~_i| <= rad + delta eta_i,  p~ = R q~,  Dp >= |p - p~|_2.
+# (c) Fixed point of w -> -L^{-1}(E + B(w,w)) in the ball of radius r:  eta + C_L C_B r^2 <= r  and  2 C_L C_B r < 1,
+#     i.e. 4 C_L C_B eta < 1, r* = (1 - sqrt(1 - 4 C_L C_B eta)) / (2 C_L C_B).  The older test 4 C_L^2 C_B delta < 1
+#     is the special case eta <= C_L delta.
+# ====================================================================================================================
+def _norm2_up(v):
+    v = np.abs(np.asarray(v, float)).ravel()
+    return float(np.sqrt((v * v).sum()) * (1 + 4 * (v.size + 4) * U)) + ETA
+
+
+def CL_fast2(GP, C, GX, GY, mu, eps, etas, a_dual, c_arb, vol: arb, log=print):
+    """C_L bound from (mid, rad) float matrices WITHOUT the |T| factor (applied here).  C is the computed part
+    Phi^T GL Xi only; the column-error part is the rank-one bound a_dual_i * eps_j (true units).
+    Returns (C_L as arb, dict of the verified pieces needed by eta_bound)."""
+    vm, vr = float(vol.mid()), float(vol.rad()) + 4 * U * float(vol.mid())
+    GP, C, GX, GY = (_scale(M, vm, vr) for M in (GP, C, GX, GY))
+    Am = GP[0] - mu * C[0]
+    Ar = (GP[1] + mu * C[1] + 2 * U * (np.abs(GP[0]) + mu * np.abs(C[0]))) * (1 + 4 * U) + ETA
+    Rm = np.linalg.inv(Am)
+    Fm, Fr = rig_matmul(Rm, None, Am, Ar)
+    Fm, Fr = _sub_identity(Fm, Fr)                    # R A~ - I for the computed part A~ of A
+    f0 = _two_norm_upper_crude(Fm, Fr)
+    va = rig_matmul(np.abs(Rm), None, np.asarray(a_dual, float)[:, None], None)
+    nRa = _norm2_up(va[0] + va[1])                    # || |R| a ||_2
+    eN_f, hN_f = _norm2_up(eps), _norm2_up(etas)
+    f = (f0 + mu * nRa * eN_f) * (1 + 8 * U)          # ||I - R A||_2 for the true A = A~ - mu D
+    if not f < 1:
+        raise ValueError(f"G_P - mu C not verified invertible (||I - R A||_2 <= {f:.3e}; computed part {f0:.3e}, "
+                         f"column-error part {mu * nRa * eN_f:.3e})")
+    nR = np.sqrt(rho_upper(*rig_matmul(Rm.T, None, Rm, None), symmetric=True))
+    dK = f / (1 - f) * nR * (1 + 8 * U)               # ||K - R||_2
+    nK = nR + dK
+    nRX = np.sqrt(rho_upper(*GX, symmetric=True))     # ||R_X||_2 = sqrt(lambda_max(G_X))
+    nRY = np.sqrt(rho_upper(*GY, symmetric=True))
+    T1 = rig_matmul(*rig_matmul(*rig_matmul(Rm.T, None, *GX), Rm, None), *GY)
+    m1 = np.sqrt(rho_upper(*T1)) + nRX * dK * nRY
+    T2 = rig_matmul(*rig_matmul(Rm.T, None, *GX), Rm, None)
+    m2 = np.sqrt(rho_upper(*T2, symmetric=True)) + nRX * dK            # ||R_X K||
+    T3 = rig_matmul(*rig_matmul(Rm, None, *GY), Rm.T, None)
+    m3 = np.sqrt(rho_upper(*T3, symmetric=True)) + dK * nRY            # ||K R_Y^T||
+    a = lambda x: arb(float(x) * (1 + 1e-12))
+    eN, hN = a(eN_f), a(hN_f)
+    CL = 1 / c_arb + arb(mu) * (a(m1) + a(m2) * hN + eN * (a(m3) + a(nK) * hN))
+    log(f"   [fast 2-norm route, rank-one column errors] ||I-RA|| <= {f:.2e} (computed part {f0:.2e}); "
+        f"||R_X K R_Y^T|| <= {m1:.4e}, ||R_X K|| <= {m2:.3e}, ||K R_Y^T|| <= {m3:.3e}, ||K|| <= {nK:.3e};  "
+        f"C_L <= {float(CL.upper()):.6e}")
+    return CL, dict(Rm=Rm, f=float(f), f0=float(f0), nR=float(nR), dK=float(dK), nK=float(nK), nRX=float(nRX),
+                    nRY=float(nRY), GX=GX, m1=float(m1), m2=float(m2), m3=float(m3), eN=eN_f, hN=hN_f)
+
+
+def eta_bound(pc, ebm, ebr, Eta, eps, etas, delta, c, mu, vol: arb, log=print):
+    """Upper bound on eta = ||L^{-1}E||_H.  pc: pieces from CL_fast2; (ebm, ebr): enclosures of <E, b_k>/|T| for the
+    solve-band basis; Eta: adjoint column coefficients; delta >= ||E||_{H*}; c: lower bound of the coercivity
+    constant."""
+    vm, vr = float(vol.mid()), float(vol.rad()) + 4 * U * float(vol.mid())
+    q = rig_matmul(Eta.T, None, np.asarray(ebm, float)[:, None], np.asarray(ebr, float)[:, None])
+    qm, qr = _scale(q, vm, vr)                                       # q~_i = <E, y~_i>
+    qr = (qr[:, 0] + delta * np.asarray(etas, float)) * (1 + 4 * U) + ETA   # |q_i - q~_i|
+    qm = qm[:, 0]
+    pm, pr = rig_matmul(pc["Rm"], None, qm[:, None], qr[:, None])    # R q for every admissible q
+    nq = _norm2_up(np.abs(qm) + qr)
+    Dp = (_norm2_up(pr) + pc["dK"] * nq) * (1 + 8 * U)               # |K q - p~|_2
+    GXm, GXr = pc["GX"]
+    tm, tr = rig_matmul(GXm, GXr, pm, None)
+    sm, sr = rig_matmul(pm.T.copy(), None, tm, tr)
+    quad = max(0.0, float(sm[0, 0] + sr[0, 0]))                      # p~^T G_X p~ = ||R_X p~||^2
+    npm = _norm2_up(pm)
+    term = (np.sqrt(quad) * (1 + 4 * U) + pc["nRX"] * Dp + (npm + Dp) * pc["eN"]) * (1 + 8 * U)
+    eta = (delta / c + mu * term) * (1 + 8 * U)
+    log(f"   eta = ||L^-1 E||_H <= {eta:.4e}   [delta/c = {delta/c:.3e}; mu*||X K q|| <= {mu*term:.3e}; "
+        f"delta = {delta:.3e}; C_L*delta would be {float(pc['m1'])*mu*delta:.3e}]")
+    return float(eta)
+
+
+def fixed_point_test(CL: arb, CB: arb, eta: float, log=print):
+    """4 C_L C_B eta < 1  =>  exactly one solution w of F(ubar + w) = 0 with ||w||_H <= r*, and no other with
+    ||w||_H < r_plus.  Returns (ok, r* upper bound as arb, r_plus lower bound as float)."""
+    kappa = CL * CB
+    disc = 4 * kappa * arb(float(eta) * (1 + 1e-12))
+    if disc < 1:
+        root = (1 - disc).sqrt()
+        r = (1 - root) / (2 * kappa)
+        rplus = (1 + root) / (2 * kappa)
+        log(f"   FIXED POINT: 4 C_L C_B eta <= {float(disc.upper()):.4e} < 1  ->  unique solution within "
+            f"r* <= {float(r.upper()):.4e} (no other within {float(rplus.lower()):.4e})")
+        return True, r, float(rplus.lower())
+    log(f"   FIXED POINT FAILS: 4 C_L C_B eta = {disc}")
+    return False, None, None

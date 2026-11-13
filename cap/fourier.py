@@ -34,14 +34,21 @@ PI_MID, PI_RAD = _pi_ball()
 
 
 class Space:
-    def __init__(self, alpha, gamma, band):
+    def __init__(self, alpha, gamma, band, _idx=None):
         self.alpha, self.gamma = float(alpha), float(gamma)
         assert self.alpha in (0.5, 1.0, 0.25) and self.gamma in (1.0, 2.0, 0.5), "exactly representable alpha, gamma"
         self.M, self.N, self.L = band
-        self.shape = (2 * self.M + 1, 2 * self.N + 1, 2 * self.L + 1)
-        m = np.arange(-self.M, self.M + 1)
-        n = np.arange(-self.N, self.N + 1)
-        l = np.arange(-self.L, self.L + 1)
+        if _idx is None:
+            m = np.arange(-self.M, self.M + 1)
+            n = np.arange(-self.N, self.N + 1)
+            l = np.arange(-self.L, self.L + 1)
+        else:
+            # sub-lattice (see Space.orbit_space): index sets symmetric about 0 and ascending, so that every
+            # method below (axis flips = k -> -k, parities, wavenumber balls) acts exactly as on the full band
+            m, n, l = (np.asarray(v, dtype=int) for v in _idx)
+            for v in (m, n, l):
+                assert np.array_equal(v, -v[::-1]) and np.all(np.diff(v) > 0)
+        self.shape = (len(m), len(n), len(l))
         self.m, self.n, self.l = np.meshgrid(m, n, l, indexing="ij")
         # wavenumber balls: kx, kz exact; ky = (pi/2) n
         self.kx = Ball.exact(self.alpha * self.m.astype(float))
@@ -57,6 +64,14 @@ class Space:
         self.k2_hi = k2.mid.real + k2.rad
         self.zero = (self.m == 0) & (self.n == 0) & (self.l == 0)
         self.volume_mid = 16 * PI_MID ** 2 * (0.5 / self.alpha) * (2.0 / self.gamma)   # |T| = (2pi/a)*4*(2pi/g)
+
+    @classmethod
+    def orbit_space(cls, alpha, gamma, m, n, l):
+        """The sub-lattice {+-m} x {+-n} x {+-l}: closed under the group and under k -> -k, so the group average,
+        make_invariant and curl of a field supported there give, entry for entry, the same floating-point values
+        as on any full band containing it.  Used to build basis functions without dense full-band arrays."""
+        ax = lambda a: [-abs(a), abs(a)] if a != 0 else [0]
+        return cls(alpha, gamma, (abs(m), abs(n), abs(l)), _idx=(ax(m), ax(n), ax(l)))
 
     def volume_upper(self):
         Lx = 2 * (PI_MID + PI_RAD) / self.alpha
@@ -198,6 +213,14 @@ class Space:
         """||grad u||^2_{L2(T)} = |T| sum |k|^2 |c_k|^2  (upper bound)."""
         w = self.k2_hi[None] * np.ones((3, 1, 1, 1))
         return self.volume_upper() * c.norm2_sq_upper(w) * (1 + 8 * U)
+
+    def H_norm_sq_lower(self, c: Ball):
+        """Lower bound of ||grad u||^2_{L2(T)} for every field in the ball c."""
+        a = np.maximum(np.abs(c.mid) * (1 - 4 * U) - c.rad, 0.0)
+        s = (self.k2_lo[None] * a * a)
+        Lx = 2 * (PI_MID - PI_RAD) / self.alpha
+        Lz = 2 * (PI_MID - PI_RAD) / self.gamma
+        return float(Lx * 4 * Lz * s.sum() * (1 - 4 * (s.size + 16) * U))
 
     def L2_norm_sq_upper(self, c: Ball):
         return self.volume_upper() * c.norm2_sq_upper() * (1 + 8 * U)

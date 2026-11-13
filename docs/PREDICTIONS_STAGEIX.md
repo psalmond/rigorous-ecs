@@ -147,3 +147,9 @@ EQ2 is the other member of the saddle-node pair, continued round the fold at Re_
 - **CV-η.** Rigorous η ≤ 3000·δ.
 - **CV-FP.** With CA-CL, CP-δ and CV-η: 4·C_L·C_B·η ≤ 0.1, and the proved radius is below 1e-7.
 - **CV-cost.** The whole cloud run (48 vCPU, 192 GB) finishes within 24 h wall time with peak memory ≤ 150 GB.
+
+### Amendment 14 (2026-11-14, session 26): gate criteria for the second-generation verifier, registered before the first run
+
+- **S4 (rerun, new route `cap.scale`).** Laminar Re = 10 and Re = 40: the fixed-point test closes; certified C_L ≥ the float ‖L⁻¹‖; certified C_L no larger than the first-generation values (45.1 at Re = 10, 762 at Re = 40).
+- **S5 (new).** Perturbed laminar state, ‖ū − U_lam‖_H = d = 1e-4, Re = 10. The pipeline proves "exactly one solution within r₊ of ū, lying within r*". The laminar flow is a solution at distance d, so if d < r₊ then r* ≥ d must hold; r* < d would show the η bound is unsound. Pass criteria: d < r₊, r* ≥ d, r* ≤ 3d, certified η ≥ float η.
+- **S6 (new).** `tests/test_scale_basis.py`: the orbit-by-orbit basis equals the original basis bit for bit on three bands. (Already run once while writing the test: pass. Recorded as unregistered.)
