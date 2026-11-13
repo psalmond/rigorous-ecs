@@ -125,3 +125,25 @@ EQ2 is the other member of the saddle-node pair, continued round the fold at Re_
 - **CA-L.** The float ‖L⁻¹‖_{H*→H} for that refined state lies within 2% of 1.92e5. Basis: the band-convergence study changed by < 2e-5.
 - **CA-CL.** The verified C_L from the fast 2-norm route is ≤ 2.0 × the float ‖L⁻¹‖. Basis: ratios on the laminar gates were 1.53 (2-norm route, Re = 10) and 1.82 (Frobenius route, Re = 40).
 - **CA-NK.** With CA-δ, CA-L and CA-CL, NK closes for target A with 4C_L²C_Bδ ≤ 0.1.
+
+### Amendment 13 (2026-11-14, session 26): review measurements recorded; registrations for the proof-basis polish and the cloud run
+
+**Process note (unregistered measurements, 2026-11-13 review).** Recorded so they are not lost; none was registered beforehand.
+- Float η = ‖L⁻¹E‖_H at target A (32×80×40 state): 1.114e-6 on band (8,20,17), 1.125e-6 on (10,26,16); η/δ = 238. Second singular value of L⁻¹: 3.89e3 (first: 1.92e5).
+- Exact lattice counts: dim V_N ≈ 4,630 with max |m| = 38 at margin 1.25; ≈ 9,370 with max |m| = 48 at margin 2.
+- Scalar proxy for column width: H-tail < 1e-4 needs |n| ≤ 31, |l| ≤ 19 at kx = 23.5; < 1e-6 needs |n| ≤ 38, |l| ≤ 23.
+- One rigorous column residual at solve band (48,30,18), state band (10,26,13): 24 s, 1.4 GB on one core.
+- **A wrong guess of mine, kept:** before running the proxy I estimated from critical-layer scaling that columns would need |n| ≈ 90. The proxy says about 31–38.
+
+**Plan change (not a prediction).** The fixed-point test becomes 4·C_L·C_B·η < 1 with η ≥ ‖L⁻¹E‖_H (same contraction argument; η ≤ δ/c + μ‖X K q‖). The state is polished by Galerkin–Newton in the proof basis instead of on a 48×80×64 solver grid. CA-δ, CA-L and CA-NK of amendment 12 referred to the old plan; they are superseded and will be scored "not run". CA-CL stands.
+
+**New registrations, before any run:**
+- **CP-δ.** Target A polished by Galerkin–Newton on the proof band (13,28,18): rigorous δ ≤ 5e-11. Basis: band-edge decay of 4.5×/shell in z, 7.3×/shell in x, 5.5×/shell in y gives about 1e-11.
+- **CP-it.** The polish converges (in-band Galerkin residual below 1e-13 in the H* norm) within 4 chord iterations with one Jacobian.
+- **CP-s.** The perturbation bound gives a certified s₋ ≤ 1.1651 for the polished state (increase ≤ 1.5e-4 over 1.164978).
+- **CP-H.** ‖ū₁ − ū₀‖_H ≤ 5e-6. Basis: η ≈ 1.1e-6 for the Newton step in a larger band.
+- **CV-ε.** Cloud run, solve band (48,33,24), margin 1.25: every certified column error satisfies ε_j ≤ 1e-3·‖x̃_j‖_H, and likewise for the adjoint columns. Basis: the scalar proxy (tail about 1e-5 at |n| ≤ 33) times a loss of up to about 40 between true error and residual/c. This is the least certain registration.
+- **CV-f.** At that band the verified-inverse test passes with ‖I − RA‖₂ ≤ 0.5.
+- **CV-η.** Rigorous η ≤ 3000·δ.
+- **CV-FP.** With CA-CL, CP-δ and CV-η: 4·C_L·C_B·η ≤ 0.1, and the proved radius is below 1e-7.
+- **CV-cost.** The whole cloud run (48 vCPU, 192 GB) finishes within 24 h wall time with peak memory ≤ 150 GB.
