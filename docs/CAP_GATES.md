@@ -71,3 +71,58 @@ Run on the Arb Frobenius route only; the fast 2-norm route did not exist yet.
 - **Column residuals** use a Ball potential: the float sum, plus a γ bound on its error.
 - **Laminar Re = 10 regression through the gate script:** C_L = 69.0406255033 (old) vs 69.0406255033 (scalable); same NK result. A standalone call with s₋ rounded to 1.149261 gives 69.0406242.
 - `make_invariant` now caches its orbit structure (bitwise-identical output, tested). The Re = 40 basis drops from 1,700 s to seconds.
+
+---
+
+# Second-generation verifier (2026-11-14, `cap/scale.py`, plan addendum v4)
+
+Criteria registered in amendments 14 and 15 before the runs (S6 was run once while writing its test; recorded as unregistered).
+
+## S6: orbit-by-orbit basis equals the original basis — PASS
+`python tests/test_scale_basis.py`. Bands (3,4,2), (5,9,6), (6,5,4): potentials identical bit for bit, velocities identical, new Gram enclosures overlap the old ones and are never wider, exact invariance verified independently.
+
+## S4 rerun: laminar Re = 10 and Re = 40 — PASS
+
+| | Re = 10 | Re = 40 |
+|---|---|---|
+| solve band, N | 642 functions, N = 77 | 6,406 functions, N = 587 |
+| column errors | ε ≤ 1.7e-7, η ≤ 3.3e-7 | ε ≤ 1.0e-8, η ≤ 1.2e-8 |
+| ‖I − RA‖₂ | ≤ 2.8e-11 | ≤ 2.6e-9 |
+| **C_L** | **≤ 45.079** (first generation 45.1) | **≤ 493.78** (first generation 762) |
+| float ‖L⁻¹‖ | 29.4 (ratio 1.53) | 419.7 (ratio 1.18) |
+| fixed-point test | 2.5e-11 < 1 | 5.6e-10 < 1 |
+| time | 9 s (was 99 s) | 627 s on 2 cores (was 3,361 s) |
+
+Logs: `logs/cap_gate_laminar_Re10_gen2.log`, `logs/cap_gate_laminar_Re40_gen2.log`.
+
+## S5: perturbed laminar state, Re = 10, d = ‖ū − U_lam‖_H = 1e-4 — FAIL, then PASS
+The pipeline proves "exactly one solution within r₊ of ū, lying within r*". The laminar flow is that solution, at distance d, so r* ≥ d is forced; r* < d would expose an unsound η.
+
+| | first run | after tightening ‖L_μ⁻¹E‖ |
+|---|---|---|
+| δ | 2.363e-5 | same |
+| float η (should equal d) | 1.0000e-4 | 1.0000e-4 |
+| certified η | 5.42e-4 | 1.298e-4 |
+| r*/d (registered: in [1, 3]) | **5.49: FAIL** | **1.30: PASS** |
+| soundness (r* ≥ d, d < r₊) | holds | holds |
+
+The first run used the Lax–Milgram bound δ/c for ‖L_μ⁻¹E‖, which is loose by 5× here. The rerun bounds it with a certified numerical solve. Logs: `logs/cap_gate_S5_Re10.log` (fail), `_run2.log`, `_run3.log`.
+
+## S4c: stress gate for the duality bound, laminar Re = 40 with y padding 10 — PASS
+This is the configuration where the first-generation code failed (inaccurate columns).
+
+| quantity | result |
+|---|---|
+| column errors | ε ≤ 7.3e-2, η ≤ 1.6e-1 (ℓ² sums 0.135 and 0.372) |
+| ‖I − RA‖₂ | ≤ 1.33e-7 (column-error part 1.31e-7: second order) |
+| **C_L** | **≤ 496.87** (accurate columns: 493.78; float 419.7) |
+| registered criterion | verified inverse passes and C_L ∈ [419.7, 1000]: **PASS** |
+
+Log: `logs/cap_gate_S4c_Re40_ypad10.log`.
+
+## Pipeline self-test — PASS
+`python scripts/run_targetA.py --selftest`: the six stages of the target-A driver on the S5 problem, including the pilot forecast (predicted ‖I − RA‖ 3.3e-11, verified 3.1e-11), checkpoint/restart, and 1 or 2 worker processes. `bash run.sh` was run end to end in a scratch copy under Python 3.12 with the shipped wheels; on the 7 GB sandbox the real target stops, as it should, at the stage-2 memory check.
+
+## Not covered by any gate
+- LAPACK through scipy on an 80k × 80k matrix, and 32–48 forked workers. The run is self-checking (bad columns give large certificates and the pilot stops the run), but these paths have only been exercised at small size.
+- The target-A columns themselves. Their accuracy is what the pilot stage measures (registered: CV-ε, CV-f).

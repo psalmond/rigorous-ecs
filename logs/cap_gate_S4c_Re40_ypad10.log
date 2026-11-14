@@ -1,0 +1,22 @@
+=== laminar gate Re=40.0 margin=2.0 ypad=10 perturbation=0.0 route=scale
+delta <= 1.971e-15;  ||ubar - U_lam||_H in [0.000000e+00, 8.765970e-15]
+   strain: second-derivative bound Lip2 = 3.876e+00
+   strain: sampled max(-lambda_min) = 1.109383;  upper bound s_up = 1.149261  (60160 evaluations; STOPPED by eval budget (bound still valid))
+s_up = 1.14926, mu = 1.14926, K_N = 9.5915;  solve band (19, 16, 4)
+   basis: 2896 functions on the solve band (19, 16, 4)  (1.9s)
+   N = dim V_N = 587
+   Galerkin matrix 2896 x 2896 assembled with 2 workers (10.0s)
+   LU done (0.3s)
+   1174 numerical columns solved (0.3s)
+   certified 587 columns with 2 workers: max eps = 7.29e-02, max eta = 1.59e-01; 0.9 s and 0.20 GB per column-pair worker  (254.9s)
+   rigorous N x N matrices assembled (0.5s)
+   [fast 2-norm route] ||I-RA|| <= 1.33e-07 (computed part 2.49e-09, column-error part 1.31e-07); ||R_X K R_Y^T|| <= 3.6009e+02, ||R_X K|| <= 5.166e+00, ||K R_Y^T|| <= 5.607e+00, ||K|| <= 7.959e-02;  C_L <= 4.968729e+02
+   ||L_mu^-1 E||_H <= ||z~||_H + rho_E/c = 1.5996e-16 + 1.5133e-13   (rho_E = 1.893e-15)
+   eta = ||L^-1 E||_H <= 5.6226e-13   [||L_mu^-1 E|| <= 1.515e-13 (delta/c = 1.576e-13); mu*||X K q|| <= 4.108e-13, of which from |q - q~| 4.07e-13; delta = 1.971e-15]
+   older test, for comparison:
+   NK: 4 C_L^2 C_B delta = [9.784906933779218e-10 +/- 9.08e-26]  < 1  ->  unique solution within r* <= [9.7944244991568276354929e-13 +/- 2.04e-36]
+   FIXED POINT: 4 C_L C_B eta <= 5.6171e-10 < 1  ->  unique solution within r* <= 5.6226e-13 (no other within 4.0039e-03)
+pipeline time 269s;  info {'c': 0.012507496626349493, 'N': 587, 'nb': 2896, 'eps_max': 0.07293837497686435, 'eta_max': 0.15921577815790955, 'f': 1.3326913288330033e-07, 'route': 'fast2', 'eps_l2': 0.1350626984832707, 'etas_l2': 0.37246422931796636, 'sec_per_col': 0.8657629977296117, 'rss_gb': 0.204416, 'seconds': 269.0789339542389}
+float estimate of true ||L^-1||_(H*->H) ~ 4.1970e+02;   certified C_L / estimate = 1.18
+float estimate of true eta = ||L^-1 E||_H ~ 3.1402e-15;   certified eta / estimate = 179.05
+GATE S4 Re=40: PASS

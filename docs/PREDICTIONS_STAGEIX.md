@@ -171,3 +171,10 @@ EQ2 is the other member of the saddle-node pair, continued round the fold at Re_
 **Change after registration (not a prediction).** The column-error part of C and of q is now handled by duality (plan addendum, section 3), which makes it second order. CV-f and CV-ε stand as registered; CV-ε is no longer the binding requirement.
 
 **New registration, before the run: S4c (stress gate for the duality bound).** Laminar Re = 40 with y padding 10. The first-generation code failed here because the columns are inaccurate (ε ≈ 7e-2). Prediction: with the duality bound the verified inverse passes (‖I − RA‖ < 1) and the certified C_L lies in [419.7, 1000], where 419.7 is the float ‖L⁻¹‖ from the well-resolved band. C_L < 419.7 would show the bound is unsound.
+
+### Amendment 16 (2026-11-14, session 26): scores
+
+- **S4c.** Laminar Re = 40, y padding 10: column errors ε ≤ 7.3e-2, η ≤ 1.6e-1; ‖I − RA‖₂ ≤ 1.33e-7; C_L ≤ 496.87. **PASS** (verified inverse passes; C_L ∈ [419.7, 1000]).
+- **S4 rerun, Re = 40, duality version.** C_L ≤ 493.78, ‖I − RA‖₂ ≤ 2.6e-9. **PASS.**
+
+Open registrations for the cloud run: CA-CL (amendment 12); CV-ε, CV-f, CV-η, CV-FP, CV-cost (amendment 13).

@@ -8,3 +8,15 @@ s_up = 1.14926, mu = 1.14926, K_N = 9.5915;  solve band (19, 36, 4)
    Galerkin matrix 6406 x 6406 assembled with 2 workers (66.4s)
    LU done (2.3s)
    1174 numerical columns solved (1.4s)
+   certified 587 columns with 2 workers: max eps = 1.00e-08, max eta = 1.16e-08; 1.9 s and 0.36 GB per column-pair worker  (549.8s)
+   rigorous N x N matrices assembled (1.2s)
+   [fast 2-norm route] ||I-RA|| <= 2.64e-09 (computed part 2.64e-09, column-error part 2.04e-19); ||R_X K R_Y^T|| <= 3.6009e+02, ||R_X K|| <= 5.166e+00, ||K R_Y^T|| <= 5.607e+00, ||K|| <= 7.959e-02;  C_L <= 4.937845e+02
+   ||L_mu^-1 E||_H <= ||z~||_H + rho_E/c = 1.5996e-16 + 1.5133e-13   (rho_E = 1.893e-15)
+   eta = ||L^-1 E||_H <= 5.6138e-13   [||L_mu^-1 E|| <= 1.515e-13 (delta/c = 1.576e-13); mu*||X K q|| <= 4.099e-13, of which from |q - q~| 4.07e-13; delta = 1.971e-15]
+   older test, for comparison:
+   NK: 4 C_L^2 C_B delta = [9.66364372588286e-10 +/- 4.36e-25]  < 1  ->  unique solution within r* <= [9.7335447130907041449246e-13 +/- 4.65e-36]
+   FIXED POINT: 4 C_L C_B eta <= 5.5734e-10 < 1  ->  unique solution within r* <= 5.6138e-13 (no other within 4.0289e-03)
+pipeline time 627s;  info {'c': 0.012507496626349493, 'N': 587, 'nb': 6406, 'eps_max': 1.0029059705746623e-08, 'eta_max': 1.1596137549339718e-08, 'f': 2.640091715300765e-09, 'route': 'fast2', 'eps_l2': 9.554331336704898e-08, 'etas_l2': 1.0910649343786501e-07, 'sec_per_col': 1.8688024475383596, 'rss_gb': 0.358816, 'seconds': 626.733731508255}
+float estimate of true ||L^-1||_(H*->H) ~ 4.1970e+02;   certified C_L / estimate = 1.18
+float estimate of true eta = ||L^-1 E||_H ~ 3.1402e-15;   certified eta / estimate = 178.77
+GATE S4 Re=40: PASS
