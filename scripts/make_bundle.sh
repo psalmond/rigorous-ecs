@@ -8,5 +8,5 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd)
 NAME="rigorous-ecs_v${VERSION}_$(date -u +%F)"
 cd "$ROOT/.."
 rm -f "$OUTDIR/$NAME.zip"
-zip -qr "$OUTDIR/$NAME.zip" "$(basename "$ROOT")" -x "*/__pycache__/*" "*.pyc"
+zip -qr "$OUTDIR/$NAME.zip" "$(basename "$ROOT")" -x "*/__pycache__/*" "*.pyc" "*/.venv/*" "*/run/*" "*/targetA_results_*.tar.gz"
 ( cd "$OUTDIR" && sha256sum "$NAME.zip" )

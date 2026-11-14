@@ -153,3 +153,21 @@ EQ2 is the other member of the saddle-node pair, continued round the fold at Re_
 - **S4 (rerun, new route `cap.scale`).** Laminar Re = 10 and Re = 40: the fixed-point test closes; certified C_L ≥ the float ‖L⁻¹‖; certified C_L no larger than the first-generation values (45.1 at Re = 10, 762 at Re = 40).
 - **S5 (new).** Perturbed laminar state, ‖ū − U_lam‖_H = d = 1e-4, Re = 10. The pipeline proves "exactly one solution within r₊ of ū, lying within r*". The laminar flow is a solution at distance d, so if d < r₊ then r* ≥ d must hold; r* < d would show the η bound is unsound. Pass criteria: d < r₊, r* ≥ d, r* ≤ 3d, certified η ≥ float η.
 - **S6 (new).** `tests/test_scale_basis.py`: the orbit-by-orbit basis equals the original basis bit for bit on three bands. (Already run once while writing the test: pass. Recorded as unregistered.)
+
+### Amendment 15 (2026-11-14, session 26): scores, and one stress gate registered before its run
+
+**Scores.**
+- **CP-δ.** Rigorous δ of the polished state: 2.2606e-11. **PASS** (≤ 5e-11; my point estimate was 1e-11).
+- **CP-it.** One chord iteration; in-band residual 4.75e-9 → 1.95e-17. **PASS.**
+- **CP-s.** s₋ ≤ 1.164980 (increase 2.2e-6). **PASS.**
+- **CP-H.** ‖ū₁ − ū₀‖_H ≤ 1.129e-6. **PASS.**
+- **S4 rerun, Re = 10.** Closes; C_L ≤ 45.079 (first generation 45.1; float 29.4). **PASS.**
+- **S4 rerun, Re = 40.** Closes; C_L ≤ 493.8 (first generation 762; float 419.7). **PASS.** (First-order rank-one version; rerun with the duality version recorded in CAP_GATES.md.)
+- **S5, first run.** d < r₊ and r* ≥ d held (sound), certified η ≥ float η held, but **r* ≤ 3d FAILED**: r*/d = 5.49. Cause: the Lax–Milgram bound δ/c on ‖L_μ⁻¹E‖ is loose by 5× when E sits at low wavenumbers. Log: `logs/cap_gate_S5_Re10.log`.
+- **S5, rerun** after bounding ‖L_μ⁻¹E‖ with a certified numerical solve: r*/d = 1.30; float η = 1.0000e-4 = d; certified η = 1.30e-4. **PASS.** Log: `logs/cap_gate_S5_Re10_run2.log` (and `_run3.log` after the duality change, same numbers).
+- **S6.** Pass (as recorded).
+- **CA-δ, CA-L, CA-NK (amendment 12).** Not run: superseded by the plan change of amendment 13.
+
+**Change after registration (not a prediction).** The column-error part of C and of q is now handled by duality (plan addendum, section 3), which makes it second order. CV-f and CV-ε stand as registered; CV-ε is no longer the binding requirement.
+
+**New registration, before the run: S4c (stress gate for the duality bound).** Laminar Re = 40 with y padding 10. The first-generation code failed here because the columns are inaccurate (ε ≈ 7e-2). Prediction: with the duality bound the verified inverse passes (‖I − RA‖ < 1) and the certified C_L lies in [419.7, 1000], where 419.7 is the float ‖L⁻¹‖ from the well-resolved band. C_L < 419.7 would show the bound is unsound.

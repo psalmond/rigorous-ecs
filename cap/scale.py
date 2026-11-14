@@ -251,6 +251,14 @@ def lu_solve(lu, piv, Bf, trans=0):
 
 
 # ---------------------------------------------------------------- certified columns
+# Besides the error bounds eps_j, eta_j the certificates return two pairings that cost nothing extra and remove the
+# first-order dependence of the N x N matrices on the column errors (duality / Galerkin orthogonality):
+#
+#   (phi_i, x_j - x~_j) = <rho_j, y_i> = <rho_j, y~_i> + <rho_j, y_i - y~_i>,     rho_j = iota phi_j - L_mu x~_j,
+#       D_ij := <rho_j, y~_i>  is computed (it is the Galerkin residual of column j paired with the coefficients of
+#       y~_i, so it is at rounding level), and  |<rho_j, y_i - y~_i>| <= ||rho_j||_{H*} eta_i.
+#   <E, y_i - y~_i> = <sigma_i, L_mu^{-1}E> = <sigma_i, z~> + <sigma_i, L_mu^{-1}E - z~>,   sigma_i = iota phi_i - L_mu^* y~_i,
+#       s_i := <sigma_i, z~>  is computed, and  |<sigma_i, L_mu^{-1}E - z~>| <= ||sigma_i||_{H*} ||E - L_mu z~||_{H*} / c.
 def _pot(coef):
     PsiT, absPsiT, g, shape = _G["PsiT"], _G["absPsiT"], _G["gpot"], _G["shape"]
     mid = (PsiT @ coef).reshape(shape)
@@ -258,51 +266,108 @@ def _pot(coef):
     return Ball(mid, rad)
 
 
+def basis_pairing(Xb, Rb, Ss: Space, r: Ball, Sr: Space):
+    """Rigorous (mid, rad) of  <rho, b_k>/|T| = sum Re(conj(b_k) r)  for every basis function, r = representer
+    coefficients of the functional rho on the band Sr (zero outside it).  Xb = [Re B, Im B], Rb = [rad B, rad B]."""
+    m = np.zeros((3,) + Ss.shape, complex); rr = np.zeros((3,) + Ss.shape)
+    M, N, L = min(Ss.M, Sr.M), min(Ss.N, Sr.N), min(Ss.L, Sr.L)
+    sl = lambda S: (slice(None), slice(S.M - M, S.M + M + 1), slice(S.N - N, S.N + N + 1), slice(S.L - L, S.L + L + 1))
+    m[sl(Ss)] = r.mid[sl(Sr)]; rr[sl(Ss)] = r.rad[sl(Sr)]
+    p = np.concatenate([m.real.ravel(), m.imag.ravel()])[:, None]
+    pr = np.concatenate([rr.ravel(), rr.ravel()])[:, None]
+    # rig_matmul's gamma uses the full column count; the true sums have at most 48 terms -- valid, just generous
+    gm, gr = V.rig_matmul(Xb, Rb, p, pr)
+    return gm[:, 0], gr[:, 0]
+
+
+def _matTvec(Mt, absMt, gm, gr):
+    """Enclosure of M^T g for an exact float matrix M (given as its transpose view Mt and |M|^T) and g in gm +- gr."""
+    g = V._gamma(Mt.shape[1] + 2)
+    mid = Mt @ gm
+    rad = (g * (absMt @ np.abs(gm)) + absMt @ gr) * (1 + 2 * g) + ETA
+    return mid, rad
+
+
 def _cert(jj):
     t0 = time.time()
-    prob, c, shape = _G["prob"], _G["c"], _G["shape"]
+    prob, c, shape, Ss = _G["prob"], _G["c"], _G["shape"], _G["prob"].Ss
     j = _G["idxN"][jj]
     phi = Ball(_G["Bm"][j].toarray().reshape(shape), _G["Br"][j].toarray().reshape(shape))
-    e = prob.residual_Hstar(phi, _pot(_G["Xi"][:, jj]), c) / c
-    h = prob.residual_Hstar(phi, _pot(_G["Eta"][:, jj]), c, adjoint=True) / c
-    return jj, e, h, time.time() - t0, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6
+    r, Sq = prob.residual_ball(phi, _pot(_G["Xi"][:, jj]))
+    e = float(np.sqrt(Sq.Hstar_norm_sq_upper(r))) / c
+    gm, gr = basis_pairing(_G["Xb"], _G["Rb"], Ss, r, Sq)
+    dm, dr = _matTvec(_G["EtaT"], _G["absEtaT"], gm, gr)                 # D_ij = <rho_j, y~_i>/|T|, i = 1..N
+    r, Sq = prob.residual_ball(phi, _pot(_G["Eta"][:, jj]), adjoint=True)
+    h = float(np.sqrt(Sq.Hstar_norm_sq_upper(r))) / c
+    sm = sr = 0.0
+    if _G["Zeta"] is not None:
+        gm, gr = basis_pairing(_G["Xb"], _G["Rb"], Ss, r, Sq)
+        a, b = _matTvec(_G["Zeta"][None, :], _G["absZeta"][None, :], gm, gr)   # s_j = <sigma_j, z~>/|T|
+        sm, sr = float(a[0]), float(b[0])
+    return jj, e, h, dm, dr, sm, sr, time.time() - t0, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6
 
 
-def _cert_setup(prob, B, idxN, Xi, Eta, c):
+class Certificates:
+    """eps_j, eta_j (H-norm error bounds of the columns), D (N x N, mid/rad, without |T|), s (N, mid/rad, without |T|)."""
+
+    def __init__(self, N):
+        self.eps = np.full(N, np.nan); self.etas = np.full(N, np.nan)
+        self.Dm = np.zeros((N, N)); self.Dr = np.zeros((N, N)); self.sm = np.zeros(N); self.sr = np.zeros(N)
+
+    def save(self, path):
+        np.savez(path + ".tmp.npz", eps=self.eps, etas=self.etas, Dm=self.Dm, Dr=self.Dr, sm=self.sm, sr=self.sr)
+        os.replace(path + ".tmp.npz", path)
+
+    def load(self, path):
+        d = np.load(path)
+        if d["eps"].shape != self.eps.shape:
+            return False
+        self.eps, self.etas, self.Dm, self.Dr, self.sm, self.sr = (d[k].copy() for k in ("eps", "etas", "Dm", "Dr", "sm", "sr"))
+        return True
+
+    @property
+    def done(self):
+        return np.isfinite(self.eps)
+
+
+def _cert_setup(prob, B, idxN, Xi, Eta, Zeta, c):
+    if _G.get("cert_for") is Xi:
+        return
     PsiT = B.Psi.T.tocsr()
     nnz_col = int(np.diff(PsiT.indptr).max()) if B.nb else 1
-    _G.update(prob=prob, c=c, shape=(3,) + prob.Ss.shape, idxN=idxN, Bm=B.Bm, Br=B.Br, Xi=Xi, Eta=Eta,
-              PsiT=PsiT, absPsiT=abs(PsiT).tocsr(), gpot=V._gamma(nnz_col + 2))
+    _G.update(prob=prob, c=c, shape=(3,) + prob.Ss.shape, idxN=idxN, Bm=B.Bm, Br=B.Br, Xi=Xi, Eta=Eta, Zeta=Zeta,
+              PsiT=PsiT, absPsiT=abs(PsiT).tocsr(), gpot=V._gamma(nnz_col + 2),
+              Xb=sparse.hstack([B.Bm.real, B.Bm.imag]).tocsr(), Rb=sparse.hstack([B.Br, B.Br]).tocsr(),
+              EtaT=Eta.T, absEtaT=np.abs(Eta).T, absZeta=None if Zeta is None else np.abs(Zeta), cert_for=Xi)
     prob.ball_grids()                       # computed once here, inherited by the workers
 
 
-def certify_columns(prob, B, idxN, Xi, Eta, c, which=None, workers=None, checkpoint=None, log=print):
-    """eps_j >= ||x_j - x~_j||_H and eta_j >= ||y_j - y~_j||_H for the columns `which` (default: all).
-    Returns arrays of length N with NaN where not computed.  `checkpoint` (path) is loaded and updated."""
+def certify_columns(prob, B, idxN, Xi, Eta, Zeta, c, which=None, workers=None, checkpoint=None, log=print):
+    """A posteriori certificates for the columns `which` (default: all).  Returns (Certificates, info); entries of
+    columns not yet certified are NaN.  `checkpoint` (path) is loaded if present and updated every 10 minutes."""
     t0 = time.time()
     N = len(idxN)
-    eps = np.full(N, np.nan); etas = np.full(N, np.nan)
-    if checkpoint and os.path.exists(checkpoint):
-        d = np.load(checkpoint)
-        if d["eps"].shape == eps.shape:
-            eps, etas = d["eps"].copy(), d["etas"].copy()
-            log(f"   resuming certification: {int(np.isfinite(eps).sum())}/{N} columns already done")
-    todo = [jj for jj in (range(N) if which is None else which) if not np.isfinite(eps[jj])]
+    ce = Certificates(N)
+    if checkpoint and os.path.exists(checkpoint) and ce.load(checkpoint):
+        log(f"   resuming certification: {int(ce.done.sum())}/{N} columns already done")
+    todo = [jj for jj in (range(N) if which is None else which) if not ce.done[jj]]
     if not todo:
-        return eps, etas, dict(sec_per_col=0.0, rss_gb=0.0)
-    _cert_setup(prob, B, idxN, Xi, Eta, c)
+        return ce, dict(sec_per_col=0.0, rss_gb=0.0)
+    _cert_setup(prob, B, idxN, Xi, Eta, Zeta, c)
     w = min(n_workers(workers), len(todo))
     secs, rss = [], 0.0
     last = time.time(); done = 0
 
     def take(res):
         nonlocal rss, done, last
-        jj, e, h, s, r = res
-        eps[jj] = e * (1 + 1e-12); etas[jj] = h * (1 + 1e-12); secs.append(s); rss = max(rss, r); done += 1
+        jj, e, h, dm, dr, sm, sr, s, r = res
+        ce.eps[jj] = e * (1 + 1e-12); ce.etas[jj] = h * (1 + 1e-12)
+        ce.Dm[:, jj] = dm; ce.Dr[:, jj] = dr; ce.sm[jj] = sm; ce.sr[jj] = sr
+        secs.append(s); rss = max(rss, r); done += 1
         if time.time() - last > 600:
             last = time.time()
             if checkpoint:
-                np.savez(checkpoint + ".tmp.npz", eps=eps, etas=etas); os.replace(checkpoint + ".tmp.npz", checkpoint)
+                ce.save(checkpoint)
             rate = (time.time() - t0) / done
             log(f"      certified {done}/{len(todo)} columns; about {rate*(len(todo)-done)/3600:.1f} h left")
     if w == 1:
@@ -313,16 +378,25 @@ def certify_columns(prob, B, idxN, Xi, Eta, c, which=None, workers=None, checkpo
             for res in pool.imap_unordered(_cert, todo, chunksize=1):
                 take(res)
     if checkpoint:
-        np.savez(checkpoint + ".tmp.npz", eps=eps, etas=etas); os.replace(checkpoint + ".tmp.npz", checkpoint)
-    log(f"   certified {len(todo)} columns with {w} workers: max eps = {np.nanmax(eps):.2e}, max eta = {np.nanmax(etas):.2e}; "
+        ce.save(checkpoint)
+    log(f"   certified {len(todo)} columns with {w} workers: max eps = {np.nanmax(ce.eps):.2e}, max eta = {np.nanmax(ce.etas):.2e}; "
         f"{np.mean(secs):.1f} s and {rss:.2f} GB per column-pair worker  ({time.time()-t0:.1f}s)")
-    return eps, etas, dict(sec_per_col=float(np.mean(secs)), rss_gb=float(rss))
+    return ce, dict(sec_per_col=float(np.mean(secs)), rss_gb=float(rss))
 
 
 # ====================================================================================================================
 # Galerkin columns (float) and the rigorous N x N matrices
 # ====================================================================================================================
 def select_VN(B: Basis, KN):
+    """Indices of the basis functions spanning V_N = H restricted to |k| < K_N.
+    SOUNDNESS: Pi_N must be the projector onto ALL of V_N, so the solve band has to contain every lattice point with
+    |k| < K_N.  A point outside the band has |m| >= M+1 or |n| >= N+1 or |l| >= L+1, hence
+    |k| >= min(alpha (M+1), (pi/2)(N+1), gamma (L+1)); we require that minimum to be >= K_N."""
+    from .fourier import PI_MID, PI_RAD
+    Ss = B.Ss
+    reach = min(Ss.alpha * (Ss.M + 1), (PI_MID - PI_RAD) / 2 * (Ss.N + 1) * (1 - 4 * U), Ss.gamma * (Ss.L + 1))
+    if not reach >= KN:
+        raise ValueError(f"solve band {(Ss.M, Ss.N, Ss.L)} does not contain the ball |k| < K_N = {KN:.4f} (reach {reach:.4f})")
     KN2 = KN ** 2
     if np.any((B.k2lo < KN2) & (KN2 <= B.k2hi)):
         raise ValueError("ambiguous K_N")
@@ -340,7 +414,8 @@ def coercivity(prob, s_up):
 
 
 def galerkin_columns(prob, B, idxN, extra_rhs=None, workers=None, log=print):
-    """Numerical columns Xi = A^{-1} R, Eta = A^{-T} R (R = L2 pairings of the basis with the V_N basis)."""
+    """Numerical columns Xi = A^{-1} R, Eta = A^{-T} R (R = L2 pairings of the basis with the V_N basis), and
+    Zeta = A^{-1} extra_rhs (the numerical L_mu^{-1}E when extra_rhs_i = <E, b_i>).  All FLOAT."""
     A, mm = galerkin_parallel(prob, B, workers=workers, log=log)
     vol = float(volume_arb(prob.Ss).mid())
     Rhs = np.asfortranarray((B.GL[0][:, idxN] * vol).toarray())
@@ -348,18 +423,39 @@ def galerkin_columns(prob, B, idxN, extra_rhs=None, workers=None, log=print):
     t0 = time.time()
     Xi = lu_solve(lu, piv, Rhs.copy(order="F"), trans=0)
     Eta = lu_solve(lu, piv, Rhs, trans=1)
+    Zeta = None if extra_rhs is None else lu_solve(lu, piv, np.asfortranarray(np.asarray(extra_rhs, float).reshape(B.nb, -1).copy()))[:, 0]
     log(f"   {2*len(idxN)} numerical columns solved ({time.time()-t0:.1f}s)")
     del lu, A, mm                           # the shared mapping is released with its last reference
-    return Xi, Eta
+    return Xi, Eta, Zeta
 
 
-def rigorous_matrices(B, idxN, Xi, Eta, log=print):
-    """G_Phi, C~ = Phi^T GL Xi, G_X = Xi^T GH Xi, G_Y = Eta^T GH Eta as (mid, rad) pairs, WITHOUT the |T| factor
-    and WITHOUT the column-error part of C (that part is handled as a rank-one bound in CL_fast2)."""
+def shifted_solve_bound(prob, B, Zeta, Pe: Ball, S2: Space, c, log=print):
+    """Upper bound on ||L_mu^{-1}E||_H from a numerical z~ = sum zeta_k b_k:
+         L_mu^{-1}E = z~ + L_mu^{-1}(E - L_mu z~)   =>   ||L_mu^{-1}E||_H <= ||z~||_H + ||E - L_mu z~||_{H*} / c.
+    Returns (bound, rho_E) with rho_E >= ||E - L_mu z~||_{H*}."""
+    PsiT = B.Psi.T.tocsr()
+    g = V._gamma(int(np.diff(PsiT.indptr).max()) + 2)
+    shape = (3,) + prob.Ss.shape
+    pot = Ball((PsiT @ Zeta).reshape(shape), (g * (abs(PsiT) @ np.abs(Zeta)) * (1 + 2 * g)).reshape(shape) + ETA)
+    rho = prob.residual_Hstar(Pe, pot, c, rhs_space=S2) * (1 + 1e-12)
+    vol = volume_arb(prob.Ss)
+    t = V.rig_matmul(B.GH[0], B.GH[1], Zeta[:, None], None)
+    q = V.rig_matmul(Zeta[None, :].copy(), None, *t)
+    zn = float(np.sqrt(max(0.0, q[0][0, 0] + q[1][0, 0]) * float(vol.upper())) * (1 + 8 * U))
+    log(f"   ||L_mu^-1 E||_H <= ||z~||_H + rho_E/c = {zn:.4e} + {rho/c:.4e}   (rho_E = {rho:.3e})")
+    return (zn + rho / c) * (1 + 4 * U), rho
+
+
+def rigorous_matrices(B, idxN, Xi, Eta, D=None, log=print):
+    """G_Phi, C~ = Phi^T GL Xi (+ D), G_X = Xi^T GH Xi, G_Y = Eta^T GH Eta as (mid, rad) pairs, WITHOUT the |T| factor
+    and WITHOUT the remainder of C (that part is handled as a rank-one bound in CL_fast2)."""
     t0 = time.time()
     GLm, GLr = B.GL; GHm, GHr = B.GH
     GP = (GLm[idxN][:, idxN].toarray(), GLr[idxN][:, idxN].toarray())
     C = V.rig_matmul(GLm[idxN], GLr[idxN], Xi, None)
+    if D is not None:                       # C_ij = (phi_i, x~_j) + <rho_j, y~_i>  (+ a remainder bounded separately)
+        Cm = C[0] + D[0]
+        C = (Cm, (C[1] + D[1] + 2 * U * np.abs(Cm)) * (1 + 4 * U) + ETA)
     T, Tr = V.rig_matmul(GHm, GHr, Xi, None); GX = V.rig_matmul(Xi.T, None, T, Tr)
     T, Tr = V.rig_matmul(GHm, GHr, Eta, None); GY = V.rig_matmul(Eta.T, None, T, Tr)
     del T, Tr
@@ -368,50 +464,58 @@ def rigorous_matrices(B, idxN, Xi, Eta, log=print):
 
 
 def dual_norms(B, idxN, GP, vol: arb):
-    """a_i >= ||iota phi_i||_{H*} = ||phi_i||_{L2} / |k_i|  (phi_i lives on one sign-orbit, where |k| is constant)."""
+    """a_i >= ||iota phi_i||_{H*} = ||phi_i||_{L2} / |k_i|  (phi_i lives on one sign-orbit, where |k| is constant).
+    Not used by the default route any more (the duality remainder eta_i ||rho_j|| is far smaller); kept because
+    |(phi_i, x_j - x~_j)| <= a_i eps_j is the fallback bound when D is not available."""
     phinorm = np.sqrt((np.diag(GP[0]) + np.diag(GP[1])) * float(vol.upper())) * (1 + 4 * U)
     kabs_lo = np.sqrt(B.k2lo[idxN]) * (1 - 4 * U)
     return phinorm / kabs_lo * (1 + 4 * U)
 
 
 def functional_pairings(B, Pe: Ball, S2: Space):
-    """Rigorous (mid, rad) of  <E, b_k>/|T| = sum Re(conj(b_k) Pe)  for every basis function; Pe = representer of
-    E on the band S2 (zero outside it)."""
-    Ss = B.Ss
-    m = np.zeros((3,) + Ss.shape, complex); r = np.zeros((3,) + Ss.shape)
-    M, N, L = min(Ss.M, S2.M), min(Ss.N, S2.N), min(Ss.L, S2.L)
-    sl = lambda S: (slice(None), slice(S.M - M, S.M + M + 1), slice(S.N - N, S.N + N + 1), slice(S.L - L, S.L + L + 1))
-    m[sl(Ss)] = Pe.mid[sl(S2)]; r[sl(Ss)] = Pe.rad[sl(S2)]
-    X = sparse.hstack([B.Bm.real, B.Bm.imag]).tocsr(); R = sparse.hstack([B.Br, B.Br]).tocsr()
-    p = np.concatenate([m.real.ravel(), m.imag.ravel()])[:, None]
-    pr = np.concatenate([r.ravel(), r.ravel()])[:, None]
-    em, er = V.rig_matmul(X, R, p, pr)
-    # rig_matmul's gamma uses the full column count; the true sums have at most 48 terms -- valid, just generous
-    return em[:, 0], er[:, 0]
+    """Rigorous (mid, rad) of <E, b_k>/|T| for every basis function; Pe = representer of E on the band S2."""
+    return basis_pairing(sparse.hstack([B.Bm.real, B.Bm.imag]).tocsr(), sparse.hstack([B.Br, B.Br]).tocsr(), B.Ss, Pe, S2)
+
+
+def bounds(prob, B, idxN, Xi, Eta, Zeta, ce: Certificates, c_arb, c, Pe=None, S2=None, delta=None, ebm=None, ebr=None, log=print):
+    """From certified columns to (C_L, eta, pieces).  Raises ValueError if the inverse of G_Phi - mu C is not verified."""
+    vol = volume_arb(prob.Ss)
+    GP, C, GX, GY = rigorous_matrices(B, idxN, Xi, Eta, D=(ce.Dm, ce.Dr), log=log)
+    # remainder of C: |<rho_j, y_i - y~_i>| <= eta_i * ||rho_j||_{H*},  ||rho_j||_{H*} <= c * eps_j
+    CL, pc = V.CL_fast2(GP, C, GX, GY, prob.mu, ce.eps, ce.etas, ce.etas, ce.eps * c * (1 + 4 * U), c_arb, vol, log=log)
+    pc["GXdiag"] = np.diag(GX[0]).copy(); pc["GYdiag"] = np.diag(GY[0]).copy()
+    eta = None
+    if Pe is not None:
+        if ebm is None:
+            ebm, ebr = functional_pairings(B, Pe, S2)
+        first, rhoE, s = delta / c, None, None
+        if Zeta is not None:
+            b, rhoE = shifted_solve_bound(prob, B, Zeta, Pe, S2, c, log=log)
+            first = min(first, b); s = (ce.sm, ce.sr)
+        eta = V.eta_bound(pc, ebm, ebr, Eta, ce.eps, ce.etas, delta, c, prob.mu, vol, first=first, s=s, rhoE=rhoE, log=log)
+    return CL, eta, pc
 
 
 def verified_CL(prob: Problem, s_up: float, Pe: Ball = None, S2: Space = None, delta: float = None, workers=None,
-                log=print, basis: Basis = None, columns=None, checkpoint=None):
+                log=print, checkpoint=None):
     """Verified C_L >= ||L^{-1}||_{H*->H}, and (if the residual functional is given) eta >= ||L^{-1}E||_H.
     Returns (C_L arb, eta float or None, info dict)."""
     t0 = time.time()
-    B = basis or build_basis(prob.Ss, log=log)
+    B = build_basis(prob.Ss, log=log)
     check_invariance(B)
     idxN = select_VN(B, prob.KN)
     N = len(idxN)
     log(f"   N = dim V_N = {N}")
     c_arb, c = coercivity(prob, s_up)
-    Xi, Eta = columns if columns is not None else galerkin_columns(prob, B, idxN, workers=workers, log=log)
-    eps, etas, cinfo = certify_columns(prob, B, idxN, Xi, Eta, c, workers=workers, checkpoint=checkpoint, log=log)
     vol = volume_arb(prob.Ss)
-    GP, C, GX, GY = rigorous_matrices(B, idxN, Xi, Eta, log=log)
-    a_dual = dual_norms(B, idxN, GP, vol)
-    CL, pc = V.CL_fast2(GP, C, GX, GY, prob.mu, eps, etas, a_dual, c_arb, vol, log=log)
-    eta = None
+    ebm = ebr = None
     if Pe is not None:
         ebm, ebr = functional_pairings(B, Pe, S2)
-        eta = V.eta_bound(pc, ebm, ebr, Eta, eps, etas, delta, c, prob.mu, vol, log=log)
-    info = dict(c=c, N=N, nb=B.nb, eps_max=float(eps.max()), eta_max=float(etas.max()), f=pc["f"], route="fast2",
-                eps_l2=float(np.sqrt((eps ** 2).sum())), etas_l2=float(np.sqrt((etas ** 2).sum())), **cinfo,
+    Xi, Eta, Zeta = galerkin_columns(prob, B, idxN, extra_rhs=None if ebm is None else ebm * float(vol.mid()),
+                                     workers=workers, log=log)
+    ce, cinfo = certify_columns(prob, B, idxN, Xi, Eta, Zeta, c, workers=workers, checkpoint=checkpoint, log=log)
+    CL, eta, pc = bounds(prob, B, idxN, Xi, Eta, Zeta, ce, c_arb, c, Pe=Pe, S2=S2, delta=delta, ebm=ebm, ebr=ebr, log=log)
+    info = dict(c=c, N=N, nb=B.nb, eps_max=float(ce.eps.max()), eta_max=float(ce.etas.max()), f=pc["f"], route="fast2",
+                eps_l2=float(np.sqrt((ce.eps ** 2).sum())), etas_l2=float(np.sqrt((ce.etas ** 2).sum())), **cinfo,
                 seconds=time.time() - t0)
     return CL, eta, info

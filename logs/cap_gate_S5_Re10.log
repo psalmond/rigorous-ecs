@@ -1,0 +1,22 @@
+=== laminar gate Re=10.0 margin=2.0 ypad=10 perturbation=0.0001 route=scale
+delta <= 2.363e-05;  ||ubar - U_lam||_H in [1.000000e-04, 1.000000e-04]
+   strain: second-derivative bound Lip2 = 3.877e+00
+   strain: sampled max(-lambda_min) = 1.109386;  upper bound s_up = 1.149270  (60160 evaluations; STOPPED by eval budget (bound still valid))
+s_up = 1.14927, mu = 1.14927, K_N = 4.7957;  solve band (11, 13, 4)
+   basis: 1398 functions on the solve band (11, 13, 4)  (0.9s)
+   N = dim V_N = 77
+   Galerkin matrix 1398 x 1398 assembled with 1 workers (5.0s)
+   LU done (0.0s)
+   154 numerical columns solved (0.0s)
+   certified 77 columns with 1 workers: max eps = 1.66e-07, max eta = 3.30e-07; 0.4 s and 0.16 GB per column-pair worker  (28.4s)
+   rigorous N x N matrices assembled (0.0s)
+   [fast 2-norm route, rank-one column errors] ||I-RA|| <= 2.01e-07 (computed part 1.74e-12); ||R_X K R_Y^T|| <= 2.1832e+01, ||R_X K|| <= 4.375e-01, ||K R_Y^T|| <= 4.375e-01, ||K|| <= 3.843e-02;  C_L <= 4.507905e+01
+   eta = ||L^-1 E||_H <= 5.4210e-04   [delta/c = 4.724e-04; mu*||X K q|| <= 6.974e-05; delta = 2.363e-05; C_L*delta would be 5.930e-04]
+   older test, for comparison:
+   NK: 4 C_L^2 C_B delta = [0.0965566863595860 +/- 4.37e-17]  < 1  ->  unique solution within r* <= [0.0010923454730438976892507 +/- 2.36e-26]
+   FIXED POINT: 4 C_L C_B eta <= 4.9135e-02 < 1  ->  unique solution within r* <= 5.4893e-04 (no other within 4.3583e-02)
+pipeline time 35s;  info {'c': 0.050029986505397986, 'N': 77, 'nb': 1398, 'eps_max': 1.6638866099815403e-07, 'eta_max': 3.3009181117727036e-07, 'f': 2.010098578853053e-07, 'route': 'fast2', 'eps_l2': 1.9424950574658541e-07, 'etas_l2': 4.248641438828069e-07, 'sec_per_col': 0.36745713902758315, 'rss_gb': 0.15504, 'seconds': 34.43107056617737}
+float estimate of true ||L^-1||_(H*->H) ~ 2.9395e+01;   certified C_L / estimate = 1.53
+float estimate of true eta = ||L^-1 E||_H ~ 1.0000e-04;   certified eta / estimate = 5.42
+S5 consistency: d = 1.000000e-04, r* <= 5.489292e-04, r_plus >= 4.358e-02:  r* >= d as required;  r*/d = 5.489
+GATE S5 Re=10: FAIL

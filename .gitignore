@@ -3,3 +3,7 @@ __pycache__/
 .ipynb_checkpoints/
 results/large/
 *.zip
+.venv/
+run/
+targetA_results_*.tar.gz
+vendor/wheels/*.whl

@@ -1,3 +1,5 @@
+> **SUPERSEDED (2026-11-14) by `CLOUD_RUNBOOK.md`.** Kept for the record. The sizing and the job list below predate the target-A feasibility note and the second-generation verifier.
+
 # Rented-machine (dicehub) runbook
 
 ## Recommended machine

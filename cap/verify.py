@@ -339,10 +339,13 @@ def CL_fast(GP, C, GX, GY, mu, eps, etas, c_arb, vol: arb, log=print):
 # ====================================================================================================================
 # Second generation (2026-11): rank-one treatment of the column errors in C, and the bound on eta = ||L^{-1}E||_H.
 #
-# (a) C_ij = (phi_i, x_j) = (phi_i, x~_j) + (phi_i, e_j),  |(phi_i, e_j)| <= ||iota phi_i||_{H*} ||e_j||_H <= a_i eps_j.
-#     For any D with |D_ij| <= a_i eps_j:  ||R D||_2 <= || |R| a eps^T ||_2 = || |R| a ||_2 |eps|_2
-#     (entrywise domination of nonnegative matrices gives domination of 2-norms).  CL_fast put this part into a
-#     dense radius matrix and bounded its 2-norm by sqrt(||.||_1 ||.||_inf), which loses up to sqrt(N).
+# (a) The part of C that is not computed is kept as a rank-one bound |D_ij| <= u_i v_j, for which
+#       ||R D||_2 <= || |R| u v^T ||_2 = || |R| u ||_2 |v|_2
+#     (entrywise domination of nonnegative matrices gives domination of 2-norms).  CL_fast put it into a dense radius
+#     matrix and bounded its 2-norm by sqrt(||.||_1 ||.||_inf), which loses up to sqrt(N).
+#     Which u, v:  (phi_i, x_j - x~_j) = <rho_j, y_i> = <rho_j, y~_i> + <rho_j, y_i - y~_i>  (rho_j = iota phi_j - L_mu x~_j).
+#     The first term is computed (cap.scale, matrix D); the remainder is <= ||rho_j||_{H*} eta_i, so u = eta, v = ||rho||.
+#     It is second order in the column errors.  (First-order alternative: u_i = ||phi_i||_{L2}/|k_i|, v = eps.)
 # (b) L^{-1}E = L_mu^{-1}E + mu X p,  p = K q,  q_i = <E, y_i>   (same algebra as L^{-1} = L_mu^{-1} + mu X K Y^T), so
 #       eta <= delta/c + mu ( ||R_X p~|| + ||R_X|| Dp + (|p~| + Dp) |eps| ),
 #     q~_i = <E, y~_i> (computed),  |q_i - q~_i| <= rad + delta eta_i,  p~ = R q~,  Dp >= |p - p~|_2.
@@ -355,9 +358,9 @@ def _norm2_up(v):
     return float(np.sqrt((v * v).sum()) * (1 + 4 * (v.size + 4) * U)) + ETA
 
 
-def CL_fast2(GP, C, GX, GY, mu, eps, etas, a_dual, c_arb, vol: arb, log=print):
-    """C_L bound from (mid, rad) float matrices WITHOUT the |T| factor (applied here).  C is the computed part
-    Phi^T GL Xi only; the column-error part is the rank-one bound a_dual_i * eps_j (true units).
+def CL_fast2(GP, C, GX, GY, mu, eps, etas, u_rank, v_rank, c_arb, vol: arb, log=print):
+    """C_L bound from (mid, rad) float matrices WITHOUT the |T| factor (applied here).  C is the computed part of
+    (phi_i, x_j); what is left of the true C is a remainder D with |D_ij| <= u_rank_i * v_rank_j (true units).
     Returns (C_L as arb, dict of the verified pieces needed by eta_bound)."""
     vm, vr = float(vol.mid()), float(vol.rad()) + 4 * U * float(vol.mid())
     GP, C, GX, GY = (_scale(M, vm, vr) for M in (GP, C, GX, GY))
@@ -367,13 +370,14 @@ def CL_fast2(GP, C, GX, GY, mu, eps, etas, a_dual, c_arb, vol: arb, log=print):
     Fm, Fr = rig_matmul(Rm, None, Am, Ar)
     Fm, Fr = _sub_identity(Fm, Fr)                    # R A~ - I for the computed part A~ of A
     f0 = _two_norm_upper_crude(Fm, Fr)
-    va = rig_matmul(np.abs(Rm), None, np.asarray(a_dual, float)[:, None], None)
-    nRa = _norm2_up(va[0] + va[1])                    # || |R| a ||_2
-    eN_f, hN_f = _norm2_up(eps), _norm2_up(etas)
-    f = (f0 + mu * nRa * eN_f) * (1 + 8 * U)          # ||I - R A||_2 for the true A = A~ - mu D
+    va = rig_matmul(np.abs(Rm), None, np.asarray(u_rank, float)[:, None], None)
+    nRu = _norm2_up(va[0] + va[1])                    # || |R| u ||_2
+    f1 = mu * nRu * _norm2_up(v_rank)
+    f = (f0 + f1) * (1 + 8 * U)                       # ||I - R A||_2 for the true A = A~ - mu D
     if not f < 1:
         raise ValueError(f"G_P - mu C not verified invertible (||I - R A||_2 <= {f:.3e}; computed part {f0:.3e}, "
-                         f"column-error part {mu * nRa * eN_f:.3e})")
+                         f"column-error part {f1:.3e})")
+    eN_f, hN_f = _norm2_up(eps), _norm2_up(etas)
     nR = np.sqrt(rho_upper(*rig_matmul(Rm.T, None, Rm, None), symmetric=True))
     dK = f / (1 - f) * nR * (1 + 8 * U)               # ||K - R||_2
     nK = nR + dK
@@ -388,34 +392,48 @@ def CL_fast2(GP, C, GX, GY, mu, eps, etas, a_dual, c_arb, vol: arb, log=print):
     a = lambda x: arb(float(x) * (1 + 1e-12))
     eN, hN = a(eN_f), a(hN_f)
     CL = 1 / c_arb + arb(mu) * (a(m1) + a(m2) * hN + eN * (a(m3) + a(nK) * hN))
-    log(f"   [fast 2-norm route, rank-one column errors] ||I-RA|| <= {f:.2e} (computed part {f0:.2e}); "
+    log(f"   [fast 2-norm route] ||I-RA|| <= {f:.2e} (computed part {f0:.2e}, column-error part {f1:.2e}); "
         f"||R_X K R_Y^T|| <= {m1:.4e}, ||R_X K|| <= {m2:.3e}, ||K R_Y^T|| <= {m3:.3e}, ||K|| <= {nK:.3e};  "
         f"C_L <= {float(CL.upper()):.6e}")
-    return CL, dict(Rm=Rm, f=float(f), f0=float(f0), nR=float(nR), dK=float(dK), nK=float(nK), nRX=float(nRX),
-                    nRY=float(nRY), GX=GX, m1=float(m1), m2=float(m2), m3=float(m3), eN=eN_f, hN=hN_f)
+    return CL, dict(Rm=Rm, f=float(f), f0=float(f0), f1=float(f1), nR=float(nR), dK=float(dK), nK=float(nK),
+                    nRX=float(nRX), nRY=float(nRY), GX=GX, m1=float(m1), m2=float(m2), m3=float(m3), eN=eN_f, hN=hN_f)
 
 
-def eta_bound(pc, ebm, ebr, Eta, eps, etas, delta, c, mu, vol: arb, log=print):
-    """Upper bound on eta = ||L^{-1}E||_H.  pc: pieces from CL_fast2; (ebm, ebr): enclosures of <E, b_k>/|T| for the
-    solve-band basis; Eta: adjoint column coefficients; delta >= ||E||_{H*}; c: lower bound of the coercivity
-    constant."""
+def eta_bound(pc, ebm, ebr, Eta, eps, etas, delta, c, mu, vol: arb, first=None, s=None, rhoE=None, log=print):
+    """Upper bound on eta = ||L^{-1}E||_H.
+    pc: pieces from CL_fast2; (ebm, ebr): enclosures of <E, b_k>/|T| for the solve-band basis; Eta: adjoint column
+    coefficients; delta >= ||E||_{H*}; c: lower bound of the coercivity constant;
+    first: an upper bound on ||L_mu^{-1}E||_H (default delta/c, Lax-Milgram);
+    s = (mid, rad) of <sigma_i, z~>/|T| with rhoE >= ||E - L_mu z~||_{H*}: then
+        q_i = <E, y~_i> + <sigma_i, z~> + remainder,  |remainder| <= eta_i * rhoE     (duality),
+    otherwise  q_i = <E, y~_i> + remainder,  |remainder| <= delta * eta_i."""
+    if first is None:
+        first = delta / c
     vm, vr = float(vol.mid()), float(vol.rad()) + 4 * U * float(vol.mid())
-    q = rig_matmul(Eta.T, None, np.asarray(ebm, float)[:, None], np.asarray(ebr, float)[:, None])
-    qm, qr = _scale(q, vm, vr)                                       # q~_i = <E, y~_i>
-    qr = (qr[:, 0] + delta * np.asarray(etas, float)) * (1 + 4 * U) + ETA   # |q_i - q~_i|
+    qm, qr = rig_matmul(Eta.T, None, np.asarray(ebm, float)[:, None], np.asarray(ebr, float)[:, None])
+    if s is not None and rhoE is not None:
+        qm2 = qm[:, 0] + s[0]
+        qm, qr = qm2[:, None], ((qr[:, 0] + s[1] + 2 * U * np.abs(qm2)) * (1 + 4 * U) + ETA)[:, None]
+        rem = rhoE * np.asarray(etas, float)
+    else:
+        rem = delta * np.asarray(etas, float)
+    qm, qr = _scale((qm, qr), vm, vr)
     qm = qm[:, 0]
-    pm, pr = rig_matmul(pc["Rm"], None, qm[:, None], qr[:, None])    # R q for every admissible q
-    nq = _norm2_up(np.abs(qm) + qr)
-    Dp = (_norm2_up(pr) + pc["dK"] * nq) * (1 + 8 * U)               # |K q - p~|_2
+    dq = _norm2_up((qr[:, 0] + rem) * (1 + 4 * U) + ETA)             # |q - q~|_2
+    nqm = _norm2_up(qm)
+    pm, pr = rig_matmul(pc["Rm"], None, qm[:, None], None)           # p~ = R q~
     GXm, GXr = pc["GX"]
     tm, tr = rig_matmul(GXm, GXr, pm, None)
-    sm, sr = rig_matmul(pm.T.copy(), None, tm, tr)
-    quad = max(0.0, float(sm[0, 0] + sr[0, 0]))                      # p~^T G_X p~ = ||R_X p~||^2
-    npm = _norm2_up(pm)
-    term = (np.sqrt(quad) * (1 + 4 * U) + pc["nRX"] * Dp + (npm + Dp) * pc["eN"]) * (1 + 8 * U)
-    eta = (delta / c + mu * term) * (1 + 8 * U)
-    log(f"   eta = ||L^-1 E||_H <= {eta:.4e}   [delta/c = {delta/c:.3e}; mu*||X K q|| <= {mu*term:.3e}; "
-        f"delta = {delta:.3e}; C_L*delta would be {float(pc['m1'])*mu*delta:.3e}]")
+    sm_, sr_ = rig_matmul(pm.T.copy(), None, tm, tr)
+    quad = max(0.0, float(sm_[0, 0] + sr_[0, 0]))                    # p~^T G_X p~ = ||R_X p~||^2
+    slack = _norm2_up(pr) + pc["dK"] * nqm                           # |K q~ - p~|_2
+    # X K q = X~ p~ + X~ (K q~ - p~) + X~ K (q - q~) + (X - X~) K q
+    XKq = np.sqrt(quad) * (1 + 4 * U) + pc["nRX"] * slack + pc["m2"] * dq
+    Kq = _norm2_up(pm) + slack + pc["nK"] * dq
+    term = (XKq + pc["eN"] * Kq) * (1 + 16 * U)
+    eta = (first + mu * term) * (1 + 8 * U)
+    log(f"   eta = ||L^-1 E||_H <= {eta:.4e}   [||L_mu^-1 E|| <= {first:.3e} (delta/c = {delta/c:.3e}); "
+        f"mu*||X K q|| <= {mu*term:.3e}, of which from |q - q~| {mu*pc['m2']*dq:.2e}; delta = {delta:.3e}]")
     return float(eta)
 
 

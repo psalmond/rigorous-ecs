@@ -205,3 +205,18 @@ PID 5145
   - So truncation-to-state amplification is ~5-10x, NOT the "1e3-1e4 (lift-up)" stated in amendment 3, RESULTS_IX1, the session-25 project doc and TARGET_IX3 (K6). That figure compared spectral-tail size (1e-7) with invariant changes measured from an Nz = 24 baseline, which is itself under-resolved: Ny refinement at Nz = 24 gave 1e-4, at Nz = 32 2e-5.
   - Conclusion withdrawn. Consequence for the CAP: no evidence of ||J^-1|| ~ 1e3-1e4; K6 less likely.
 - to_uniform target A at 32x96x40 (PID 465) OOM-killed at 6.1 GB during the preconditioner build: each block was assembled in complex128 before the cast to complex64. Fixed: blocks are assembled directly in complex64 when single=True. Relaunched at 32x80x40.
+
+## Session 26 (2026-11-13/14): review of v0.5.0, second-generation verifier, cloud packaging (v0.6.0)
+
+- Review (project doc REVIEW_v0_5_0_dicehub_readiness_2026-11-13): target still open; the v0.5.0 run plan was not runnable as written.
+  - V_N reaches |m| = 38 (margin 1.25); the planned 48x80x64 solver grid carries |m| <= 15, so the streak-preconditioned column solves could not represent their own right-hand sides.
+  - `verified_CL_scalable` would not survive target-A sizes (cond() of the full matrix, two factorisations, dense mass matrix, dense Gram conversions, serial loops).
+  - Float measurements: eta = ||L^-1 E||_H = 1.12e-6 = 238 delta; sigma_2(L^-1) = 3.9e3 against sigma_1 = 1.92e5. The large norm is ONE direction (fold eigenvalue x non-normality). The feasibility note's "not a near-zero eigenvalue" is misleading and is corrected here.
+  - A wrong guess of mine, kept: I estimated columns would need |n| ~ 90 from critical-layer scaling. The scalar proxy gives |n| <= 31-38.
+- Built (all gated, see CAP_GATES.md): cap/scale.py (orbit-by-orbit basis, parallel assembly, one in-place LU, parallel certificates with checkpoints), CL_fast2, eta bound, fixed-point test in eta, proof-basis polish, s_minus by perturbation, run.sh + scripts/run_targetA.py.
+- Polish of target A on band (13,28,18): ONE chord step, in-band residual 4.75e-9 -> 1.95e-17; rigorous delta 4.752e-9 -> 2.261e-11; ||u1 - u0||_H <= 1.129e-6 (equals the float eta, as it should); s_minus <= 1.164980. Done in the sandbox in 12 minutes; the 48x80x64 solver-grid refinement is no longer needed.
+- Gate S5, first run: soundness held (r* >= d) but the registered tightness criterion r* <= 3d FAILED (r*/d = 5.49): the Lax-Milgram bound delta/c on ||L_mu^-1 E|| was loose by 5x. Fix: bound it a posteriori with a certified numerical solve z~. Rerun: r*/d = 1.30, PASS. Both logs kept.
+- Realised while sizing the pilot: with one huge singular value in K, the first-order bound on the column-error part of C would need column errors ~1e-8 relative, which the proxy says the 128^3-grid bands cannot deliver (1e-5 to 2e-6 for the highest kx). Fix: duality. (phi_i, x_j - x~_j) = <rho_j, y~_i> + <rho_j, y_i - y~_i>; the first term is computed (rounding level by Galerkin orthogonality), the remainder is <= ||rho_j|| eta_i, second order. Same for q. ||I - RA|| at laminar Re = 10: 2.0e-7 -> 2.8e-11.
+  - This was found by estimate, not by a failed run. Whether the remaining requirement is met at target A is exactly what the pilot stage measures (registered: CV-f).
+- Not tested at scale (cannot be, 7 GB): LAPACK on an 80k x 80k matrix through scipy; 48 forked workers; the target-A columns themselves. The run is self-checking: bad columns give large certificates and the pilot stops the run after about an hour.
+- Timing at the real configuration (sandbox core): one column-pair certificate 51 s and 2.7 GB (128^3 ball grid); one float matrix column 0.52 s; basis of 79,613 functions 49 s.

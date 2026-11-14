@@ -2,3 +2,10 @@
    basis: 14236 functions on the solve band (13, 28, 18)  (8.7s)
    old state in the new basis: reconstruction error 6.1e-18
    in-band Galerkin residual (H* norm) at start: 4.752e-09
+      assembly 5712/14236 columns (300s)
+      assembly 11792/14236 columns (602s)
+   Galerkin matrix 14236 x 14236 assembled with 2 workers (711.2s)
+   LU done (23.8s)
+   chord iteration 1: in-band residual 1.954e-17, step |da|_H = 1.129e-06
+   polish done: 1 iterations, ||u1 - u0||_H ~ 1.129e-06  (745s)
+POLISH PASS: in-band residual 4.75e-09 -> 1.95e-17 in 1 iterations

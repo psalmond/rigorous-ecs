@@ -38,3 +38,16 @@
 | Other new 3D NS CAPs | arXiv:2609.16157 (Sept 2026): computer-assisted global **regularity** for families of periodic 3D NS initial data. Not equilibria or chaos. | Not overlapping |
 
 **Implication (rule 2).** Waleffe flow with free-slip walls is, through the period-4 extension, NS on a torus restricted to a symmetry subspace, with a Fourier-diagonal Stokes operator. That is exactly the setting the Kraków integrator needs. This is good, because the tools transfer, and bad, because they could do it too. Our edge is the ECS pipeline (continuation, normal forms, a resolved state in hand) and the shear-flow motivation. **Re-check the Kraków group's arXiv output before every milestone.**
+
+## Part E: re-check before the cloud run (2026-11-13; rule R1)
+
+Web search only (no arXiv full-text search). Nothing found that proves a shear-flow exact coherent structure or a rigorous upper bound on Re_G.
+
+| Item | Finding | Effect |
+|---|---|---|
+| Rigorous Re_G bounds | A. Zhang (Ohio State), Zenodo 10.5281/zenodo.24031059, 2026-11-07: computer-assisted proof that 2D plane Couette flow with L = 1.659 is globally stable for Re ≤ 197.639 (energy threshold 177.2), building on Darrow–Carlson–Goluskin (arXiv:2606.18232). Produced in three days with an AI research system; the record says no human has yet checked the proofs line by line. | Lower-bound side, 2D; no overlap. A rigorous upper bound is the natural counterpart. The record describes the earlier quartic-Lyapunov result as numerical, so part A's "SOS beyond the energy method" entries should be read as numerical unless separately verified |
+| Kraków group | Wilczak–Zgliczyński, rigorous C¹ integration (arXiv:2604.01046): tested on Burgers, KS, Swift–Hohenberg; NS named as motivation. No NS chaos or connecting orbits found | K5 not triggered |
+| OpenAI October release | Family 376, "Universal computation in forced Navier–Stokes flows" (9 manuscripts): engineered smooth forces on T³ such that a particle enters a set iff a Turing machine halts; Lean for lemmas only | Not Eulerian chaos, not a shear flow, not a CAP. Any later "first complicated dynamics in NS" claim must be worded to exclude it |
+| Liu / Watanabe; Lessard / van den Berg / Breden / van Veen | Nothing new found on 3D shear-flow equilibria | Unchanged (medium risk) |
+
+Re-check again before any write-up.

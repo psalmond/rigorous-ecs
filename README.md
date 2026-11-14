@@ -19,14 +19,17 @@ A single proven nontrivial equilibrium at Reynolds number X gives:
 | Stage | Flow | Status |
 |---|---|---|
 | IX-0 | Prior-art ledger, registered predictions | done (`docs/`) |
-| IX-1 | Waleffe flow: free-slip walls, sin(πy/2) forcing, linearly stable at all Re. Floating-point solver, equilibrium search, continuation | in progress |
-| IX-2 | Waleffe flow: computer-assisted proof of a lower-branch equilibrium, plus unstable count | planned |
+| IX-1 | Waleffe flow: free-slip walls, sin(πy/2) forcing, linearly stable at all Re. Floating-point solver, equilibrium search, continuation | done |
+| IX-2 | Waleffe flow: computer-assisted proof of an equilibrium (target A: Re = 250), plus unstable count | verifier built and gated; the proof run needs a cloud VM (`bash run.sh`, see `docs/CLOUD_RUNBOOK.md`) |
 | IX-3/4 | Plane Couette flow, no-slip (Fourier × Chebyshev × Fourier): Nagata lower branch, then its proof | planned |
 | IX-5 | Write-up; human check of analytic estimates | planned |
 
 ## Layout
 
 ```
+run.sh     one command: set up, self-test and run the target-A proof on a fresh Ubuntu 24.04 VM
+cap/       rigorous (interval) verifier: ball arithmetic, bounds, scalable drivers
+vendor/    pinned Python wheels (offline install)
 docs/      rules, prior-art ledger, registered predictions, results ledgers
 src/ecs/   solver code (spectral Navier–Stokes, Newton–Krylov, continuation; later the CAP)
 tests/     gate tests (each gate has a registered pass criterion)

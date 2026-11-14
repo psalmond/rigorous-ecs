@@ -1,0 +1,10 @@
+=== laminar gate Re=40.0 margin=2.0 ypad=30 perturbation=0.0 route=scale
+delta <= 1.971e-15;  ||ubar - U_lam||_H in [0.000000e+00, 8.765970e-15]
+   strain: second-derivative bound Lip2 = 3.876e+00
+   strain: sampled max(-lambda_min) = 1.109383;  upper bound s_up = 1.149261  (60160 evaluations; STOPPED by eval budget (bound still valid))
+s_up = 1.14926, mu = 1.14926, K_N = 9.5915;  solve band (19, 36, 4)
+   basis: 6406 functions on the solve band (19, 36, 4)  (3.9s)
+   N = dim V_N = 587
+   Galerkin matrix 6406 x 6406 assembled with 2 workers (66.4s)
+   LU done (2.3s)
+   1174 numerical columns solved (1.4s)

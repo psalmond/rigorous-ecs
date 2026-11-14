@@ -95,10 +95,17 @@ class Problem:
             self._bg = (ug, gu)
         return self._bg
 
-    def residual_Hstar(self, phi: Ball, xpot: np.ndarray, c_lower: float, adjoint=False):
+    def residual_Hstar(self, phi: Ball, xpot: np.ndarray, c_lower: float, adjoint=False, rhs_space: Space = None):
         """Upper bound of ||iota phi - L_mu x||_{H*} for x = curl(xpot) (xpot exactly pseudo-invariant floats, or a Ball
         enclosing an exactly pseudo-invariant potential),
-        phi a Ball velocity on the solve band (element of H)."""
+        phi a Ball velocity on the solve band (element of H).
+        With rhs_space given, phi is instead the representer of any functional (e.g. E = F(ubar)) on that band."""
+        r, Sq = self.residual_ball(phi, xpot, adjoint=adjoint, rhs_space=rhs_space)
+        return float(np.sqrt(Sq.Hstar_norm_sq_upper(r)))
+
+    def residual_ball(self, phi: Ball, xpot, adjoint=False, rhs_space: Space = None):
+        """Ball enclosure of the representer (Leray- and group-projected coefficients) of the residual functional
+        rho = iota phi - L_mu x  (or its adjoint version), and the space it lives on."""
         Ss, Sp, Su = self.Ss, self.Sp, self.Su
         x = Ss.curl(xpot if isinstance(xpot, Ball) else Ball.exact(xpot))
         P = Sp.grid_sizes(factor=2)
@@ -125,9 +132,13 @@ class Problem:
         inN_p = Sp.k2_hi < self.KN ** 2
         shift = Ball(self.mu * xe.mid * inN_p[None], (self.mu * xe.rad + 2 * U * self.mu * np.abs(xe.mid)) * inN_p[None] * INFL + ETA)
         Lx = nl + visc + shift
-        r = embed(phi, Ss, Sp) - Lx
-        r = Sp.leray(Sp.sym_project(r))
-        return float(np.sqrt(Sp.Hstar_norm_sq_upper(r)))
+        if rhs_space is None:
+            r = embed(phi, Ss, Sp) - Lx
+            Sq = Sp
+        else:
+            Sq = Space(Sp.alpha, Sp.gamma, (max(Sp.M, rhs_space.M), max(Sp.N, rhs_space.N), max(Sp.L, rhs_space.L)))
+            r = embed(phi, rhs_space, Sq) - embed(Lx, Sp, Sq)
+        return Sq.leray(Sq.sym_project(r)), Sq
 
 
 def inner_L2(S: Space, a: Ball, b: Ball) -> arb:
