@@ -11,7 +11,7 @@ Stages (one PASS/FAIL line each):
   5 certify   a posteriori certificates for all 2N columns (ball arithmetic, parallel)              [checkpointed]
   6 bounds    C_L, eta, fixed-point test 4 C_L C_B eta < 1, nontriviality                           -> RESULT line
 
-Options: --bands "48,33,24;48,35,28"  --margin 1.25  --workers N  --work DIR  --pilot-only
+Options: --bands "48,33,24;48,35,24"  --margin 1.25  --workers N  --work DIR  --pilot-only
 Floating point is used for the Galerkin matrix, its LU and the columns; none of that is trusted.  Everything that
 enters the RESULT line is computed with rigorous error bounds (see cap/scale.py, cap/verify.py, cap/linear.py).
 """
@@ -27,7 +27,7 @@ from cap.sobolev import C4
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--selftest", action="store_true")
-ap.add_argument("--bands", default="48,33,24;48,35,28")
+ap.add_argument("--bands", default="48,33,24;48,35,24")
 ap.add_argument("--margin", type=float, default=1.25)
 ap.add_argument("--workers", type=int, default=0)
 ap.add_argument("--work", default=None)

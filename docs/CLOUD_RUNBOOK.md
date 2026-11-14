@@ -9,7 +9,7 @@ Any x86-64 VM with **Ubuntu 24.04** works. Sizes below are Hetzner Cloud "dedica
 | Type | vCPU | RAM | About per hour | Expected run | Note |
 |---|---|---|---|---|---|
 | **CCX63** | 48 | 192 GB | €1.37 | 4–7 h | recommended: both solve bands fit with room to spare |
-| CCX53 | 32 | 128 GB | €0.86 | 6–10 h | works; the second (fallback) solve band is tight |
+| CCX53 | 32 | 128 GB | €0.86 | 6–10 h | works; fewer workers, so slower |
 
 - Use Ubuntu **24.04**, not 22.04: the pinned numpy needs Python ≥ 3.12.
 - Disk: 20 GB free is enough.
@@ -64,7 +64,7 @@ One line per stage. A full run looks like this:
 ## If something does not pass
 
 - **`STAGE 2 basis: FAIL … needs about X GB`**: the machine is too small for that band. Use a bigger type.
-- **`STAGE 4 pilot: FAIL`**: the columns are not accurate enough on that solve band. The run moves on to the next band by itself (`48,35,28`). If the last band fails too it stops with `RESULT: NOT PROVED`; the cost so far is about one hour. Send the log back before trying larger bands.
+- **`STAGE 4 pilot: FAIL`**: the columns are not accurate enough on that solve band. The run moves on to the next band by itself (`48,35,24`, wider in y, where the columns decay slowest). If the last band fails too it stops with `RESULT: NOT PROVED`; the cost so far is about one hour. Send the log back before trying larger bands.
 - **`STAGE 6 bounds: FAIL`**: the verified inverse or the fixed-point test did not close. The numbers in the log say which term is too large.
 - **The VM rebooted or the run was stopped**: `bash run.sh` again. Finished stages are loaded from `run/targetA/`; certification resumes from its last checkpoint (written every 10 minutes).
 
@@ -73,7 +73,7 @@ One line per stage. A full run looks like this:
 ```bash
 bash run.sh pilot                         # stop after stage 4 (about 1 h): sizes the run without paying for stage 5
 CAP_WORKERS=24 bash run.sh                # fewer worker processes
-CAP_BANDS="48,35,28" bash run.sh          # choose the solve band(s) yourself, separated by ';'
+CAP_BANDS="48,35,26" bash run.sh          # choose the solve band(s) yourself, separated by ';'
 bash run.sh stop                          # stop; `bash run.sh` resumes
 bash run.sh pack                          # make the result archive now
 ```
