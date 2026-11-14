@@ -1,3 +1,7 @@
+> **UPDATE 2026-11-14.** Two statements below are superseded (see `CAP_PLAN_IX2_v4_addendum.md`, `CLOUD_RUNBOOK.md`).
+> 1. "Not a near-zero eigenvalue": the second singular value of L⁻¹ is 3.9e3 against 1.92e5, so the large norm is one direction, the fold eigenvalue amplified by non-normality.
+> 2. "NK needs δ ≲ 5e-12, refine to 48×80×64": the fixed-point test is now 4·C_L·C_B·η < 1 with η ≈ Re·δ, and the state was polished in the proof basis to δ ≤ 2.26e-11. The solver-grid refinement and the streak-preconditioned column solves are not used.
+
 # Target A (EQ1 branch, Re = 250): feasibility after the first rigorous runs — 2026-10-22
 
 ## Measured: float, not rigorous
