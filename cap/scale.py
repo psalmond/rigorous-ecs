@@ -314,9 +314,19 @@ class Certificates:
         self.eps = np.full(N, np.nan); self.etas = np.full(N, np.nan)
         self.Dm = np.zeros((N, N)); self.Dr = np.zeros((N, N)); self.sm = np.zeros(N); self.sr = np.zeros(N)
 
-    def save(self, path):
-        np.savez(path + ".tmp.npz", eps=self.eps, etas=self.etas, Dm=self.Dm, Dr=self.Dr, sm=self.sm, sr=self.sr)
-        os.replace(path + ".tmp.npz", path)
+    def save(self, path, log=print):
+        """Checkpoint.  A failed write (full disk) is reported once and never stops the run."""
+        try:
+            np.savez(path + ".tmp.npz", eps=self.eps, etas=self.etas, Dm=self.Dm, Dr=self.Dr, sm=self.sm, sr=self.sr)
+            os.replace(path + ".tmp.npz", path)
+        except OSError as e:
+            if not getattr(self, "_warned", False):
+                log(f"   WARNING: could not write the certificate checkpoint ({e}); continuing without it")
+                self._warned = True
+            try:
+                os.remove(path + ".tmp.npz")
+            except OSError:
+                pass
 
     def load(self, path):
         d = np.load(path)
@@ -367,7 +377,7 @@ def certify_columns(prob, B, idxN, Xi, Eta, Zeta, c, which=None, workers=None, c
         if time.time() - last > 600:
             last = time.time()
             if checkpoint:
-                ce.save(checkpoint)
+                ce.save(checkpoint, log=log)
             rate = (time.time() - t0) / done
             log(f"      certified {done}/{len(todo)} columns; about {rate*(len(todo)-done)/3600:.1f} h left")
     if w == 1:
@@ -378,7 +388,7 @@ def certify_columns(prob, B, idxN, Xi, Eta, Zeta, c, which=None, workers=None, c
             for res in pool.imap_unordered(_cert, todo, chunksize=1):
                 take(res)
     if checkpoint:
-        ce.save(checkpoint)
+        ce.save(checkpoint, log=log)
     log(f"   certified {len(todo)} columns with {w} workers: max eps = {np.nanmax(ce.eps):.2e}, max eta = {np.nanmax(ce.etas):.2e}; "
         f"{np.mean(secs):.1f} s and {rss:.2f} GB per column-pair worker  ({time.time()-t0:.1f}s)")
     return ce, dict(sec_per_col=float(np.mean(secs)), rss_gb=float(rss))

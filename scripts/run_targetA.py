@@ -11,7 +11,9 @@ Stages (one PASS/FAIL line each):
   5 certify   a posteriori certificates for all 2N columns (ball arithmetic, parallel)              [checkpointed]
   6 bounds    C_L, eta, fixed-point test 4 C_L C_B eta < 1, nontriviality                           -> RESULT line
 
-Options: --bands "48,33,24;48,35,24"  --margin 1.25  --workers N  --work DIR  --pilot-only
+Options: --bands "48,33,24;48,35,24"  --margin 1.25  --workers N  --work DIR (or CAP_WORK)  --pilot-only
+Disk: the computation is all in RAM.  Disk is used only for restart checkpoints (about 6.3 GB at target A).  With too
+little free disk they go to the RAM disk /dev/shm; with neither, the run continues without checkpoints.
 Floating point is used for the Galerkin matrix, its LU and the columns; none of that is trusted.  Everything that
 enters the RESULT line is computed with rigorous error bounds (see cap/scale.py, cap/verify.py, cap/linear.py).
 """
@@ -55,13 +57,60 @@ def stage(n, name, ok, msg):
 
 def stop(reason, code=2):
     P(f"RESULT: NOT PROVED ({reason})")
-    json.dump(dict(proved=False, reason=reason, **OUT), open(os.path.join(WORK, "result.json"), "w"), indent=1, default=str)
+    try_save("result.json", lambda: json.dump(dict(proved=False, reason=reason, **OUT), open(os.path.join(WORK, "result.json"), "w"), indent=1, default=str))
     sys.exit(code)
 
 
 NAME = "selftest" if args.selftest else "targetA"
-WORK = args.work or os.path.join(ROOT, "run", NAME)
+WORK = args.work or os.environ.get("CAP_WORK") or os.path.join(ROOT, "run", NAME)
 os.makedirs(WORK, exist_ok=True)
+SHM = os.path.join("/dev/shm", "rigorous-ecs", NAME)      # RAM disk: survives a crash of the run, not a reboot
+
+
+def free_gb(path):
+    import shutil
+    try:
+        return shutil.disk_usage(path).free / 1e9
+    except OSError:
+        return 0.0
+
+
+def checkpoint_dir(tag, need_gb):
+    """Where the large checkpoint files go.  The computation itself is all in RAM; checkpoints only save a restart.
+    Order: wherever a checkpoint of this band already exists; else the work directory if it has room; else the RAM
+    disk if it has room; else nowhere (the run continues without checkpoints)."""
+    for d in (WORK, SHM):
+        if os.path.exists(os.path.join(d, f"columns_{tag}.json")):
+            return d, "existing checkpoint"
+    if free_gb(WORK) > need_gb + 1:
+        return WORK, f"{free_gb(WORK):.0f} GB free on disk"
+    try:
+        os.makedirs(SHM, exist_ok=True)
+        if free_gb(SHM) > need_gb + 1 and mem_gb() > need_gb + 1:
+            return SHM, f"only {free_gb(WORK):.1f} GB free on disk, so the RAM disk is used ({need_gb:.1f} GB of RAM)"
+    except OSError:
+        pass
+    return None, f"only {free_gb(WORK):.1f} GB free on disk and no usable RAM disk"
+
+
+def drop_checkpoints(files):
+    """Remove the large files of a solve band that is being abandoned, so that checkpoints never accumulate."""
+    for f in files:
+        if f and os.path.exists(f):
+            try:
+                os.remove(f)
+            except OSError:
+                pass
+
+
+def try_save(what, fn):
+    """A checkpoint that cannot be written is a warning, never a failure."""
+    try:
+        fn()
+        return True
+    except OSError as e:
+        P(f"   WARNING: could not write {what} ({e}); continuing without it")
+        return False
 W = args.workers or scale.n_workers()
 OUT = dict(name=NAME, started=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), host=platform.node(), cores=os.cpu_count(),
            workers=W, mem_total_gb=mem_gb("MemTotal"), python=sys.version.split()[0], numpy=np.__version__)
@@ -139,10 +188,15 @@ for ib, band in enumerate(bands):
         P(f"   band {band} rejected: {e}"); continue
     N = len(idxN)
     need = (B.nb ** 2 * 8 + 3 * B.nb * N * 8 * 2.2) / 1e9 + 4
+    ck_gb = (2 * B.nb * N * 8 + 2 * N * N * 8 * 2 + B.nb * 8) / 1e9           # Xi, Eta, Zeta, certificates (+ temp copy)
+    CKDIR, why = checkpoint_dir(tag, ck_gb)
+    if CKDIR == SHM:
+        need += ck_gb
     avail = mem_gb()
     ok = stage(2, "basis", need < 0.9 * avail, f"{B.nb} functions, N = dim V_N = {N}, K_N = {KN:.4f}, 1/c = {1/c:.1f}; "
-               f"exact invariance verified; needs about {need:.0f} GB, {avail:.0f} GB available  ({time.time()-t:.0f}s)")
-    OUT.update(band=band, nb=B.nb, N=N, KN=KN, c=c)
+               f"exact invariance verified; needs about {need:.0f} GB RAM, {avail:.0f} GB available  ({time.time()-t:.0f}s)")
+    P(f"   checkpoints ({ck_gb:.1f} GB): " + (f"{CKDIR}  [{why}]" if CKDIR else f"NONE [{why}]: a stopped run would restart from stage 3"))
+    OUT.update(band=band, nb=B.nb, N=N, KN=KN, c=c, checkpoint_dir=CKDIR)
     if not ok:
         if last_band:
             stop(f"band {band} needs about {need:.0f} GB but only {avail:.0f} GB is available")
@@ -152,19 +206,31 @@ for ib, band in enumerate(bands):
     # ---------------------------------------------------------------------------------------- stage 3: columns
     t = time.time()
     meta = dict(band=list(band), KN=KN, mu=mu, nb=B.nb, N=N, state=sinfo.get("psi1_sha256", "selftest"), delta=delta)
-    fmeta = os.path.join(WORK, f"columns_{tag}.json")
-    fcol = [os.path.join(WORK, f"{nm}_{tag}.npy") for nm in ("Xi", "Eta", "Zeta")]
-    ck = os.path.join(WORK, f"cert_{tag}.npz")
-    if os.path.exists(fmeta) and json.load(open(fmeta)) == meta and all(os.path.exists(f) for f in fcol):
+    fmeta = CKDIR and os.path.join(CKDIR, f"columns_{tag}.json")
+    fcol = CKDIR and [os.path.join(CKDIR, f"{nm}_{tag}.npy") for nm in ("Xi", "Eta", "Zeta")]
+    ck = CKDIR and os.path.join(CKDIR, f"cert_{tag}.npz")
+    if CKDIR and os.path.exists(fmeta) and json.load(open(fmeta)) == meta and all(os.path.exists(f) for f in fcol):
         Xi, Eta, Zeta = (np.load(f) for f in fcol)
-        stage(3, "columns", True, "loaded from checkpoint")
+        stage(3, "columns", True, f"loaded from checkpoint in {CKDIR}")
     else:
-        if os.path.exists(ck):
-            os.remove(ck)                      # certificates of older columns must not be reused
+        if CKDIR:
+            for f in fcol + [fmeta, ck]:       # stale or partial files of an earlier attempt must not be reused
+                if os.path.exists(f):
+                    os.remove(f)
         Xi, Eta, Zeta = scale.galerkin_columns(prob, B, idxN, extra_rhs=ebm * float(vol.mid()), workers=W, log=P)
-        for f, a in zip(fcol, (Xi, Eta, Zeta)):
-            np.save(f, a)
-        json.dump(meta, open(fmeta, "w"))
+        if CKDIR:
+            def _save_columns():
+                for f, a in zip(fcol, (Xi, Eta, Zeta)):
+                    np.save(f, a)
+                json.dump(meta, open(fmeta, "w"))          # written last: marks the set as complete
+            if not try_save("the column checkpoint", _save_columns):
+                for f in fcol + [fmeta]:
+                    if os.path.exists(f):
+                        try:
+                            os.remove(f)
+                        except OSError:
+                            pass
+                ck = None
         fin = bool(np.isfinite(Xi).all() and np.isfinite(Eta).all())
         if not stage(3, "columns", fin, f"{B.nb} x {B.nb} float system, {2*N} columns  ({(time.time()-t)/60:.1f} min)"):
             stop("non-finite numerical columns")
@@ -205,7 +271,8 @@ for ib, band in enumerate(bands):
     if not ok:
         if last_band:
             stop(f"pilot: columns on band {band} are not accurate enough (predicted ||I - RA|| ~ {f_pred:.2e}); use a larger solve band (--bands)")
-        P("   trying the next, larger solve band"); del Xi, Eta, Zeta; continue
+        P("   trying the next, larger solve band"); del Xi, Eta, Zeta
+        drop_checkpoints((fcol or []) + [fmeta, ck]); continue
     if args.pilot_only:
         P("pilot only: stopping here as requested"); sys.exit(0)
     # ---------------------------------------------------------------------------------------- stage 5: certify
@@ -223,7 +290,8 @@ for ib, band in enumerate(bands):
     except ValueError as e:
         if last_band:
             stop(str(e))
-        P(f"   {e}; trying the next, larger solve band"); continue
+        P(f"   {e}; trying the next, larger solve band")
+        drop_checkpoints((fcol or []) + [fmeta, ck]); continue
     ok, r, rplus = V.fixed_point_test(CL, CB, eta, log=P)
     CLu = float(CL.upper())
     xH = np.sqrt(np.maximum(pc["GXdiag"] * float(vol.mid()), 1e-300)); yH = np.sqrt(np.maximum(pc["GYdiag"] * float(vol.mid()), 1e-300))
@@ -232,7 +300,7 @@ for ib, band in enumerate(bands):
                eps_rel_max=float((eps / xH).max()), etas_rel_max=float((etas / yH).max()),
                test_new=float((4 * CL * CB * arb(eta)).upper()), test_old=float((4 * CL * CL * CB * arb(delta)).upper()),
                C_L_over_float=(CLu / CL_float if CL_float else None))
-    np.savez(os.path.join(WORK, f"certificates_{tag}.npz"), eps=eps, etas=etas, sm=ce.sm, sr=ce.sr)
+    try_save("the certificate file", lambda: np.savez(os.path.join(WORK, f"certificates_{tag}.npz"), eps=eps, etas=etas, sm=ce.sm, sr=ce.sr))
     if not ok:
         stage(6, "bounds", False, f"C_L <= {CLu:.4e}, eta <= {eta:.4e}: 4 C_L C_B eta = {OUT['test_new']:.3e} is not < 1")
         stop("fixed-point test does not close")
@@ -258,7 +326,8 @@ for ib, band in enumerate(bands):
 if not proved:
     stop("no solve band succeeded")
 OUT.update(proved=True, wall_hours=(time.time() - T0) / 3600, mem_peak_parent_gb=__import__("resource").getrusage(__import__("resource").RUSAGE_SELF).ru_maxrss / 1e6)
-json.dump(OUT, open(os.path.join(WORK, "result.json"), "w"), indent=1, default=str)
+try_save("result.json", lambda: json.dump(OUT, open(os.path.join(WORK, "result.json"), "w"), indent=1, default=str))
+P("RESULT DATA: " + json.dumps({k: v for k, v in OUT.items() if k not in ("state", "pilot")}, default=str))   # also in the log
 what = ("SELFTEST PASSED: the pipeline proves the (laminar) solution near the perturbed state" if args.selftest else
         f"PROVED (subject to human review of the analytic estimates): Waleffe flow at Re = {Re:g} in the box 4pi x 2 x pi has a "
         f"steady solution u with ||u - ubar||_H <= {OUT['r_star']:.3e}, at H-distance >= {sinfo['dist_lam_lo'] - OUT['r_star']:.4g} "

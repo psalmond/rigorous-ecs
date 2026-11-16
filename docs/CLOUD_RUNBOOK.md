@@ -12,7 +12,7 @@ Any x86-64 VM with **Ubuntu 24.04** works. Sizes below are Hetzner Cloud "dedica
 | CCX53 | 32 | 128 GB | €0.86 | 6–10 h | works; fewer workers, so slower |
 
 - Use Ubuntu **24.04**, not 22.04: the pinned numpy needs Python ≥ 3.12.
-- Disk: 20 GB free is enough.
+- Disk: the computation is all in RAM. Disk is only used for restart checkpoints: about 6.3 GB in total, written once (columns) or overwritten in place (certificates); nothing accumulates. With less than about 8 GB free the checkpoints go to the RAM disk `/dev/shm` instead (they then survive a crash of the run but not a reboot); the stage-2 log line says where they went. A failed checkpoint write is a warning, never a stop.
 - Run times are extrapolated from a 2-core sandbox (one column certificate: 51 s, 2.7 GB; one matrix column: 0.5 s). Treat them as ±2×.
 - A new Hetzner account may have a limit below these sizes; if the type is not selectable, ask for a limit increase or take the smaller type.
 
