@@ -1,27 +1,28 @@
 # Continuing this work
 
-One-page state of play for the author, collaborators, or a fresh session. Updated 2026-11-14 (bundle v0.6.0).
+One-page state of play for the author, collaborators, or a fresh session. Updated 2026-11-17 (bundle v0.6.2).
 
 ## Where things stand
 
 | Item | State | Where |
 |---|---|---|
-| Rules, prior-art ledger, registered predictions | current to amendment 16; hashes in `logs/REGISTRATION.log` | `docs/` |
+| Rules, prior-art ledger, registered predictions | current to amendment 17; hashes in `logs/REGISTRATION.log` | `docs/` |
 | Waleffe-flow solvers, continuation, eigensolver | done (stage IX-1) | `src/ecs/`, `docs/RESULTS_IX1.md` |
 | Target A: EQ1 branch at Re = 250, box 4π × 2 × π | state polished in the proof basis, band (13,28,18); rigorous δ ≤ 2.26e-11, s₋ ≤ 1.164980 | `results/cap_targetA/`, `logs/targetA_*.log` |
 | Rigorous verifier, second generation | built; gates S4 (Re = 10, 40), S5, S6 pass | `cap/scale.py`, `cap/verify.py`, `docs/CAP_GATES.md` |
 | Proof plan | v3 + v4 addendum (η-form test, rank-one column errors, polish, s₋ by perturbation) | `docs/CAP_PLAN_IX2_v3.md`, `docs/CAP_PLAN_IX2_v4_addendum.md` |
-| **Target-A proof run** | **not run yet**: needs about 75 GB RAM. One command on a cloud VM | `run.sh`, `docs/CLOUD_RUNBOOK.md` |
+| **Target-A proof run** | **done 2026-11-16: the fixed-point test closed** (4·C_L·C_B·η ≤ 0.68; r* ≤ 1.8e-6). Computer-verified, not yet human-reviewed | `docs/RESULTS_IX2_targetA.md`, `results/targetA_run_2026-11-16/` |
 | Prior art (re-checked 2026-11-13) | target still open | `docs/PRIORART_LEDGER.md` part E |
 
 Incidents and decisions are logged verbatim in `logs/SESSION_NOTES.md`.
 
 ## Next steps
 
-1. **Cloud run** (`docs/CLOUD_RUNBOOK.md`): Ubuntu 24.04 VM with 128–192 GB, `bash run.sh`, bring back `targetA_results_*.tar.gz`.
-2. Score the registered predictions CA-CL and CV-* (amendments 12–13) from `result.json`.
-3. If it closes: human review of the analytic estimates (v3 + v4 addendum), then the write-up. Re-check prior art first (R1).
-4. If the pilot fails on both solve bands: send the log back; the next lever is a larger or trimmed solve band.
+1. **Human review** of the analysis and code, following the checklist in `docs/RESULTS_IX2_targetA.md`. Until then the status is "computer-verified".
+2. **Independent reproduction**: a second run with a different margin or solve band (`bash run.sh`, about 3 h on 32 vCPU now that the worker count is fixed).
+3. Optional: evaluate E in extended precision to widen the margin from 0.68 to about 0.04.
+4. Re-check prior art (R1), then the write-up. Rule: contact outside groups only with a major finding; a reviewed proof qualifies.
+5. Follow-ons: rigorous energy-stability lower bound for the same box (two-sided bracket); rigorous unstable-eigenvalue count.
 
 ## Reproduce what is in the bundle (sandbox-sized)
 

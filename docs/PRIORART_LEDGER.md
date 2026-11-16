@@ -51,3 +51,5 @@ Web search only (no arXiv full-text search). Nothing found that proves a shear-f
 | Liu / Watanabe; Lessard / van den Berg / Breden / van Veen | Nothing new found on 3D shear-flow equilibria | Unchanged (medium risk) |
 
 Re-check again before any write-up.
+
+**2026-11-17 re-check (web search, after the run):** nothing new found on computer-assisted proofs of shear-flow exact coherent structures or rigorous upper bounds on Re_G. Note for framing: Waleffe flow is described in the bounds literature as a wall-bounded Kolmogorov flow (arXiv:2503.04005).

@@ -288,6 +288,22 @@ def _matTvec(Mt, absMt, gm, gr):
     return mid, rad
 
 
+def _worker_mem_gb():
+    """Memory attributable to this worker alone, in GB: its peak resident size minus the pages it merely shares with
+    the parent (the inherited columns are read by every worker but exist once).  The first cloud run used the raw
+    peak resident size, 12 GB instead of about 3 GB, and therefore ran 4 certification workers instead of 32."""
+    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6
+    try:
+        v = {}
+        for line in open("/proc/self/smaps_rollup"):
+            k = line.split(":")[0]
+            if k in ("Rss", "Pss"):
+                v[k] = int(line.split()[1]) / 1e6
+        return max(0.05, peak - (v["Rss"] - v["Pss"]))
+    except (OSError, KeyError, ValueError):
+        return peak
+
+
 def _cert(jj):
     t0 = time.time()
     prob, c, shape, Ss = _G["prob"], _G["c"], _G["shape"], _G["prob"].Ss
@@ -304,7 +320,7 @@ def _cert(jj):
         gm, gr = basis_pairing(_G["Xb"], _G["Rb"], Ss, r, Sq)
         a, b = _matTvec(_G["Zeta"][None, :], _G["absZeta"][None, :], gm, gr)   # s_j = <sigma_j, z~>/|T|
         sm, sr = float(a[0]), float(b[0])
-    return jj, e, h, dm, dr, sm, sr, time.time() - t0, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6
+    return jj, e, h, dm, dr, sm, sr, time.time() - t0, _worker_mem_gb()
 
 
 class Certificates:

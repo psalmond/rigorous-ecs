@@ -178,3 +178,17 @@ EQ2 is the other member of the saddle-node pair, continued round the fold at Re_
 - **S4 rerun, Re = 40, duality version.** C_L ≤ 493.78, ‖I − RA‖₂ ≤ 2.6e-9. **PASS.**
 
 Open registrations for the cloud run: CA-CL (amendment 12); CV-ε, CV-f, CV-η, CV-FP, CV-cost (amendment 13).
+
+### Amendment 17 (2026-11-17, session 27): scores for the cloud run of 2026-11-16
+
+Source: `results/targetA_run_2026-11-16/result.json` and log.
+
+- **CA-CL** (verified C_L ≤ 2 × float 1.92e5). C_L ≤ 2.4012e5, ratio 1.25. **PASS.**
+- **CV-ε** (every certified column error ≤ 1e-3 relative, band (48,33,24)). Largest: 4.5e-4 (columns), 7.8e-4 (adjoint columns). **PASS.**
+- **CV-f** (‖I − RA‖₂ ≤ 0.5). 5.15e-4. **PASS.**
+- **CV-η** (η ≤ 3000·δ). η ≤ 1.408e-6 = 62,294·δ. **FAIL**, by a factor 21. Cause: the interval radius of E in double precision, amplified through ‖R_X K‖ (see `RESULTS_IX2_targetA.md`). I had not considered that term when registering.
+- **CV-FP** (4·C_L·C_B·η ≤ 0.1 and radius below 1e-7). Test value 0.680; radius 1.80e-6. **FAIL** on both counts. The test still closes (< 1).
+- **CV-cost** (within 24 h, peak memory ≤ 150 GB, on 48 vCPU / 192 GB). 8.07 h on 32 vCPU / 132 GB. **PASS** on the letter; 5 of those hours were caused by a wrong worker-memory estimate.
+- **W3** (stage IX plan: "the CAP closes with ≤ 2×10⁴ unknowns; dense approximate inverse ≤ 4 GB"). The solve space has 79,613 functions and the dense matrix is 51 GB. **FAIL.**
+
+Summary: the fixed-point test closed, with far less margin than predicted.

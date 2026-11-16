@@ -220,3 +220,14 @@ PID 5145
   - This was found by estimate, not by a failed run. Whether the remaining requirement is met at target A is exactly what the pilot stage measures (registered: CV-f).
 - Not tested at scale (cannot be, 7 GB): LAPACK on an 80k x 80k matrix through scipy; 48 forked workers; the target-A columns themselves. The run is self-checking: bad columns give large certificates and the pilot stops the run after about an hour.
 - Timing at the real configuration (sandbox core): one column-pair certificate 51 s and 2.7 GB (128^3 ball grid); one float matrix column 0.52 s; basis of 79,613 functions 49 s.
+
+## Session 27 (2026-11-16/17): the cloud run
+
+- Run on Scaleway (32 vCPU, 132 GB, Ubuntu 24.04). Two false starts (run.sh as root; disk full at the first checkpoint, 47 min lost), then a complete run of 8.07 h.
+- RESULT: the fixed-point test closed. C_L <= 2.4012e5 (1.25 x float), eta <= 1.4082e-6, 4 C_L C_B eta <= 0.6799, r* <= 1.799e-6, distance to laminar >= 14.72. Details and reviewer checklist: docs/RESULTS_IX2_targetA.md.
+- Scores (amendment 17): CA-CL, CV-eps, CV-f, CV-cost pass; CV-eta and CV-FP FAIL (margin 0.68 instead of <= 0.1); W3 FAIL (79,613 unknowns, not <= 2e4).
+- Why the margin is thin: the interval radius of E (double precision) at low wavenumbers, 6.5e-13 in H* against a true in-band E of 2e-17, amplified by ||R_X K||. Not anticipated. Remedy: E in extended precision; needs stage 3 again.
+- My error, costly: per-worker memory was measured as peak RSS, which counts the shared columns (12 GB instead of ~3 GB), so stage 5 ran 4 workers instead of 32. About 5 h of rental wasted. Fixed (v0.6.2).
+- Untested-at-scale paths that worked first time: dgetrf/dgetrs on 79,613 x 79,613 through scipy (184 s + 74 s), 32 forked assembly workers.
+- Prior art re-checked 2026-11-17 (web search): nothing new on shear-flow ECS proofs or Re_G upper bounds.
+- Status wording to keep: "computer-verified, subject to human review". Not a theorem yet.
