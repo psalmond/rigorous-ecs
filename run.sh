@@ -51,7 +51,7 @@ echo "== $(date -u +%FT%TZ)  machine: $(nproc) cores, $(free -g | awk '/Mem:/{pr
 if [ ! -x "$PY" ]; then
   SUDO=""; [ "$(id -u)" = 0 ] || SUDO=sudo
   if ! python3 -c 'import ensurepip, venv' 2>/dev/null; then
-    $SUDO apt-get update -qq && $SUDO DEBIAN_FRONTEND=noninteractive apt-get install -y -qq python3-venv python3-pip >/dev/null
+    $SUDO apt-get update -qq && $SUDO env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq python3-venv python3-pip >/dev/null
   fi
   python3 -c 'import sys; assert sys.version_info[:2] >= (3, 12), "Python >= 3.12 needed (use Ubuntu 24.04): found %s" % sys.version.split()[0]'
   python3 -m venv .venv
