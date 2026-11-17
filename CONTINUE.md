@@ -6,7 +6,7 @@ One-page state of play for the author, collaborators, or a fresh session. Update
 
 | Item | State | Where |
 |---|---|---|
-| Rules, prior-art ledger, registered predictions | current to amendment 18; hashes in `logs/REGISTRATION.log` | `docs/` |
+| Rules, prior-art ledger, registered predictions | current to amendment 19; hashes in `logs/REGISTRATION.log` | `docs/` |
 | Waleffe-flow solvers, continuation, eigensolver | done (stage IX-1) | `src/ecs/`, `docs/RESULTS_IX1.md` |
 | Target A: EQ1 branch at Re = 250, box 4π × 2 × π | state polished in the proof basis, band (13,28,18); rigorous δ ≤ 2.26e-11, s₋ ≤ 1.164980 | `results/cap_targetA/`, `logs/targetA_*.log` |
 | Rigorous verifier, second generation | built; gates S4 (Re = 10, 40), S5, S6 pass | `cap/scale.py`, `cap/verify.py`, `docs/CAP_GATES.md` |

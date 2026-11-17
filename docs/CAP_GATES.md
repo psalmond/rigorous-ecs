@@ -139,4 +139,15 @@ Log: `logs/cap_gate_S4c_Re40_ypad10.log`.
 
 Target-A state, stage 1 (`python scripts/hires_targetA.py`, 35 s, log `logs/hires_targetA.log`): δ 2.2606e-11 → 2.2556e-11; H* norm of the interval radii 9.0e-13 → 1.6e-26; the two enclosures intersect on every coefficient (worst ratio 4.5e-4).
 
-Gate S7 (the self-test at d = 1e-13, where the double-precision radius of E matters): see amendment 18 for the criteria and amendment 19 for the score.
+### S7: self-test at d = 1e-13 — PASS (registered in amendment 18 before the run)
+`python scripts/run_targetA.py --selftest --selftest-d 1e-13`, log `logs/cap_gate_S7_d1e-13.log`. Here the true residual is comparable to the double-precision radius of E, as at target A.
+
+| | Arb enclosure of E | double-precision enclosure |
+|---|---|---|
+| δ | 2.3632e-14 | 2.5465e-14 |
+| ρ_E / c | 3.4e-25 | 1.65e-13 |
+| \|q − q̃\| part of η | 2.4e-24 | 1.26e-13 |
+| certified η (true value d = 9.91e-14) | 1.2976e-13 | 4.2153e-13 |
+| r*/d | **1.31** | 4.25 |
+
+Both bounds are sound (η ≥ d). The Arb route is as tight at d = 1e-13 as at d = 1e-4; the double route loses a factor 3.25.

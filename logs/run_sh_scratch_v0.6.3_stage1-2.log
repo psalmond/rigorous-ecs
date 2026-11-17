@@ -1,0 +1,11 @@
+== 2026-11-17T04:12:29Z starting target A (detached)
+[04:12:30 +   0.0m] === targetA: 2 cores, 8 GB RAM, 2 workers; numpy 2.5.3, scipy 1.18.1, python-flint 0.9.0
+[04:12:39 +   0.1m]    delta = ||F(ubar)||_H* <= 2.2606e-11;  ||ubar - U_lam||_H in [14.721592, 14.721592];  ||ubar1 - ubar0||_H <= 1.129e-06;  s_minus <= 1.164978 + 2.197e-06 = 1.164980
+[04:13:07 +   0.6m]    residual E in 256-bit Arb: delta <= 2.2556e-11 (double-precision route 2.2606e-11); H* norm of the interval radii 9.03e-13 -> 1.60e-26; the two enclosures intersect on every coefficient (worst |difference|/(sum of radii) = 4.50e-04)  (28s)
+[04:13:07 +   0.6m] STAGE 1 state: PASS  Re = 250, state band (13, 28, 18), delta <= 2.2556e-11, s_minus <= 1.164980, C_B <= 0.5027, ||ubar - U_lam||_H >= 14.7216
+[04:13:07 +   0.6m] --- solve band (48, 35, 24)
+[04:13:58 +   1.5m]    basis: 84366 functions on the solve band (48, 35, 24)  (50.4s)
+[04:13:59 +   1.5m] STAGE 2 basis: FAIL  84366 functions, N = dim V_N = 4640, K_N = 19.0860, 1/c = 1247.0; exact invariance verified; needs about 82 GB RAM, 7 GB available  (51s)
+[04:13:59 +   1.5m]    checkpoints (7.0 GB): /tmp/scratch/rigorous-ecs/scripts/../run/targetA  [30 GB free on disk]
+[04:13:59 +   1.5m] RESULT: NOT PROVED (band (48, 35, 24) needs about 82 GB but only 7 GB is available)
+packed: /tmp/scratch/rigorous-ecs/targetA_results_2026-11-17_0413.tar.gz  (4.0K);  sha256 f4e1209ffa9a01fd69efe804c51d1e7a1afc6071eee27ed207a8d9703ee47110

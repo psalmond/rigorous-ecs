@@ -1,4 +1,27 @@
-# Cloud runbook: the target-A proof run on a rented VM (bundle v0.6.0)
+# Cloud runbook: the target-A proof run on a rented VM (bundle v0.6.3)
+
+## Second run (2026-11-17, v0.6.3)
+
+Purpose: reproduce the result of 2026-11-16 on a different trial space, and in the same run bound η with the residual evaluated in 256-bit Arb (`cap/hires.py`), which should move the test value from about 0.7 to about 0.01 (registered forecast: amendment 18).
+
+- Machine: x86-64, Ubuntu 24.04, **128 GB RAM or more**, 16 to 32 vCPU. The band (48,35,24) has 84,366 functions; stage 2 asks for about 82 GB and the parent process peaks near 95 GB.
+- Expected time: 6 to 8 hours. The pilot line (after about 1 to 1.5 h) prints its own forecast for the long stage.
+
+```bash
+# on your computer
+scp rigorous-ecs_v0.6.3_2026-11-17.zip root@SERVER_IP:
+
+# on the server
+ssh root@SERVER_IP
+python3 -m zipfile -e rigorous-ecs_v0.6.3_2026-11-17.zip . && cd rigorous-ecs
+CAP_BANDS="48,35,24" bash run.sh
+```
+
+New lines to expect in the log:
+- stage 1: `residual E in 256-bit Arb: delta <= 2.2556e-11 (double-precision route 2.2606e-11); ... the two enclosures intersect on every coefficient (worst ... = 4.50e-04)`
+- stage 6: `4 C_L C_B eta:  ... with the Arb enclosure of E,  ... with the double-precision enclosure (2026-11-16 route)`
+
+The rest of this runbook is unchanged from v0.6.0 to v0.6.2, apart from file names.
 
 Supersedes `DICEHUB_RUNBOOK.md`. The run is one command. Everything that could be done beforehand (polishing the state, its rigorous residual and strain bound) is already in the bundle.
 
@@ -20,11 +43,11 @@ Any x86-64 VM with **Ubuntu 24.04** works. Sizes below are Hetzner Cloud "dedica
 
 ```bash
 # on your computer
-scp rigorous-ecs_v0.6.0_2026-11-14.zip root@SERVER_IP:
+scp rigorous-ecs_v0.6.3_2026-11-17.zip root@SERVER_IP:
 
 # on the server
 ssh root@SERVER_IP
-python3 -m zipfile -e rigorous-ecs_v0.6.0_2026-11-14.zip . && cd rigorous-ecs
+python3 -m zipfile -e rigorous-ecs_v0.6.3_2026-11-17.zip . && cd rigorous-ecs
 bash run.sh
 ```
 

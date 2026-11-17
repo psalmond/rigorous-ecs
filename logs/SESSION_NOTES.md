@@ -231,3 +231,14 @@ PID 5145
 - Untested-at-scale paths that worked first time: dgetrf/dgetrs on 79,613 x 79,613 through scipy (184 s + 74 s), 32 forked assembly workers.
 - Prior art re-checked 2026-11-17 (web search): nothing new on shear-flow ECS proofs or Re_G upper bounds.
 - Status wording to keep: "computer-verified, subject to human review". Not a theorem yet.
+
+## Session 28 (2026-11-17): paper draft; extended-precision residual (v0.6.3)
+
+- Paper draft written as a Claude doc ("A computer-assisted proof of a nontrivial steady state of Waleffe flow at Re = 250 (draft)"); pointer and to-do list in the project doc PAPER_DRAFT_targetA_2026-11-17. It reports one execution and says so.
+- Built cap/hires.py: E in 256-bit Arb (divergence form, Kronecker-substitution convolution with acb_poly, Leray projection in Arb, then conversion to balls). 24 s for the target-A state. The driver computes both enclosures, stops unless they intersect everywhere, and bounds eta with both (plan addendum section 6).
+- Measured at target A: delta 2.2606e-11 -> 2.2556e-11; H* norm of the radii 9.0e-13 -> 1.6e-26; true in-band E 2.7e-17 in H* (the float estimate 2e-17 was right).
+- A test of mine was wrong twice before it was right (kept): T3 first demanded an absolute radius ratio < 1e-6 (wrong for a state that is not a solution; the right criterion is radius at midpoint-rounding level), and T4 first compared an Arb enclosure's upper distance with a tight radius (two enclosures of the same number must intersect, not nest). The code under test was not changed.
+- Correction of an earlier estimate: "extended precision would give eta about 9e-8, test about 0.04" subtracted only mu*||R_X K||*dq from the logged eta. The same dq also enters through |eps|_2*||K||. Redone from the log and the returned certificates: eta about 1.6e-8 (1.1e-8 to 2.3e-8), test about 0.008. Registered in amendment 18. The Eta-dependent rounding terms could not be evaluated (columns stayed on the first server).
+- Correction of an earlier time estimate: I told the user "one 3-hour run". From the measured throughput of run 1 (0.27 columns/s with 32 workers, memory-bandwidth bound) the certification stage alone is about 4.8 h; the forecast is 6 to 8 h.
+- Gate S7 registered (amendment 18) and then run: pass (amendment 19). bash run.sh tested end to end in a scratch copy (Python 3.12, shipped wheels) up to the stage-2 memory stop.
+- Not tested: stages 3 to 6 at target A with the new residual (cannot be, 8 GB). The run reports both test values, so a surprise in the Arb route cannot hide a reproduction of the 2026-11-16 route or the reverse.

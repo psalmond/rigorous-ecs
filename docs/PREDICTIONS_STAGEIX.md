@@ -224,3 +224,15 @@ Basis of the forecast. From the log and certificates of 2026-11-16: the logged |
 | R2-cost | 6 to 8 h on 16 to 32 vCPU; parent peak memory below 100 GB | ≤ 10 h, no out-of-memory stop |
 
 If R2-η or R2-FP fails while test_arb < 1, the proof still closes; the failure would mean there is again a term I did not account for, and it will be recorded as such. If R2-repro fails while test_arb < 1, the statement is verified by the Arb route only and the 2026-11-16 route is not reproduced on this trial space.
+
+### Amendment 19 (2026-11-17, session 28): score of gate S7
+
+Run after amendment 18 was committed (66a1d65). Log: `logs/cap_gate_S7_d1e-13.log`. d = 9.911e-14 (certified lower bound of ‖ū − U_lam‖_H).
+
+- **S7a** (soundness, both enclosures). η_arb ≤ 1.2976e-13 and η_double ≤ 4.2153e-13; both ≥ d. **PASS.**
+- **S7b** (Arb enclosure, r*/d ∈ [1, 3]). r*/d = 1.31. **PASS.**
+- **S7c** (η_double ≥ 1.5·η_arb). Ratio 3.25. **PASS.** In the double route the |q − q̃| term is 1.26e-13 and ρ_E/c is 1.65e-13, both above d; in the Arb route they are 2.4e-24 and 3.4e-25.
+
+Also recorded (not predictions): `bash run.sh` end to end in a scratch copy under Python 3.12 with the shipped wheels and `CAP_BANDS="48,35,24"`. Self-tests pass; stage 1 of target A passes with the Arb residual in 28 s (δ ≤ 2.2556e-11, containment 4.50e-4); the band has 84,366 functions and stage 2 asks for about 82 GB, so the sandbox run stops there as it should. Logs: `logs/selftest_v0.6.3_py312.log`, `logs/run_sh_scratch_v0.6.3_stage1-2.log`.
+
+Open registrations: the second cloud run (R2-*, amendment 18).

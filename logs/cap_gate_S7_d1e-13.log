@@ -1,0 +1,28 @@
+[04:10:51 +   0.0m] === selftest: 2 cores, 8 GB RAM, 2 workers; numpy 2.5.3, scipy 1.18.1, python-flint 0.9.0
+[04:10:52 +   0.0m]    residual E in 256-bit Arb: delta <= 2.3632e-14 (double-precision route 2.5465e-14); H* norm of the interval radii 8.01e-15 -> 1.65e-29; the two enclosures intersect on every coefficient (worst |difference|/(sum of radii) = 3.03e-02)  (0s)
+[04:10:52 +   0.0m] STAGE 1 state: PASS  Re = 10, state band (2, 3, 2), delta <= 2.3632e-14, s_minus <= 1.149261, C_B <= 0.5027, ||ubar - U_lam||_H >= 9.91146e-14
+[04:10:52 +   0.0m] --- solve band (11, 13, 4)
+[04:10:53 +   0.0m]    basis: 1398 functions on the solve band (11, 13, 4)  (1.1s)
+[04:10:53 +   0.0m] STAGE 2 basis: PASS  1398 functions, N = dim V_N = 77, K_N = 4.7957, 1/c = 20.0; exact invariance verified; needs about 4 GB RAM, 8 GB available  (1s)
+[04:10:53 +   0.0m]    checkpoints (0.0 GB): /home/claude/bundle/rigorous-ecs/scripts/../run/selftest  [31 GB free on disk]
+[04:10:56 +   0.1m]    Galerkin matrix 1398 x 1398 assembled with 2 workers (2.7s)
+[04:10:56 +   0.1m]    LU done (0.0s)
+[04:10:56 +   0.1m]    154 numerical columns solved (0.0s)
+[04:10:56 +   0.1m] STAGE 3 columns: PASS  1398 x 1398 float system, 154 columns  (0.0 min)
+[04:11:03 +   0.2m]    certified 37 columns with 2 workers: max eps = 1.66e-07, max eta = 1.66e-07; 0.4 s and 0.06 GB per column-pair worker  (7.6s)
+[04:11:03 +   0.2m] STAGE 4 pilot: PASS  37 sample columns: max eps = 1.66e-07 (relative 2.03e-09), predicted ||I - RA|| ~ 3.29e-11 (column errors 9.3e-18 + rounding 3.3e-11; need < 0.5), float ||K|| ~ 3.843e-02; 0.4 s and 0.1 GB per column, 2 workers -> about 0.0 h to certify the rest
+[04:11:03 +   0.2m]    resuming certification: 37/77 columns already done
+[04:11:12 +   0.3m]    certified 40 columns with 2 workers: max eps = 1.66e-07, max eta = 3.30e-07; 0.4 s and 0.06 GB per column-pair worker  (8.2s)
+[04:11:12 +   0.3m] STAGE 5 certify: PASS  154 certified columns: max eps = 1.66e-07, max eta = 3.30e-07, |eps|_2 = 1.94e-07, |eta|_2 = 4.25e-07  (0.00 h)
+[04:11:12 +   0.3m]    rigorous N x N matrices assembled (0.0s)
+[04:11:12 +   0.3m]    [fast 2-norm route] ||I-RA|| <= 3.11e-11 (computed part 3.11e-11, column-error part 2.63e-18); ||R_X K R_Y^T|| <= 2.1832e+01, ||R_X K|| <= 4.375e-01, ||K R_Y^T|| <= 4.375e-01, ||K|| <= 3.843e-02;  C_L <= 4.507888e+01
+[04:11:12 +   0.3m]    ||L_mu^-1 E||_H <= ||z~||_H + rho_E/c = 6.0017e-14 + 3.3631e-25   (rho_E = 1.683e-26)
+[04:11:12 +   0.3m]    eta = ||L^-1 E||_H <= 1.2976e-13   [||L_mu^-1 E|| <= 6.002e-14 (delta/c = 4.724e-13); mu*||X K q|| <= 6.974e-14, of which from |q - q~| 2.41e-24; delta = 2.363e-14]
+[04:11:12 +   0.4m]    ||L_mu^-1 E||_H <= ||z~||_H + rho_E/c = 6.0017e-14 + 1.6493e-13   (rho_E = 8.251e-15)
+[04:11:12 +   0.4m]    eta = ||L^-1 E||_H <= 4.2153e-13   [||L_mu^-1 E|| <= 2.249e-13 (delta/c = 5.090e-13); mu*||X K q|| <= 1.966e-13, of which from |q - q~| 1.26e-13; delta = 2.547e-14]
+[04:11:12 +   0.4m]    4 C_L C_B eta:  1.1761e-11 with the Arb enclosure of E,  3.8206e-11 with the double-precision enclosure (2026-11-16 route); both are rigorous, the smaller eta is used
+[04:11:12 +   0.4m]    FIXED POINT: 4 C_L C_B eta <= 1.1761e-11 < 1  ->  unique solution within r* <= 1.2976e-13 (no other within 4.4132e-02)
+[04:11:12 +   0.4m] STAGE 6 bounds: PASS  C_L <= 4.507888e+01, eta <= 1.2976e-13 (5 x delta), 4 C_L C_B eta <= 1.176e-11 < 1, r* <= 1.298e-13; laminar flow at distance d = 9.911e-14: r*/d = 1.31 (must be in [1, 3])
+[04:11:12 +   0.4m] RESULT DATA: {"name": "selftest", "started": "2026-11-17T04:10:51Z", "host": "vm", "cores": 2, "workers": 2, "mem_total_gb": 8.216656, "python": "3.13.18", "numpy": "2.5.3", "scipy": "1.18.1", "flint": "0.9.0", "margin": 2.0, "mu": 1.1492622421844925, "C_B": 0.5026578639237833, "band": [11, 13, 4], "nb": 1398, "N": 77, "KN": 4.795728835146233, "c": 0.05002998650539797, "checkpoint_dir": "/home/claude/bundle/rigorous-ecs/scripts/../run/selftest", "eta_arb": 1.2976138378611502e-13, "eta_double": 4.2153205864837363e-13, "test_double": 3.820640596589156e-11, "test_arb": 1.1761184009408194e-11, "C_L": 45.07887860307285, "eta": 1.2976138378611502e-13, "eta_over_delta": 5.4909212854947755, "f": 3.107041317540128e-11, "f0": 3.107041054737267e-11, "f1": 2.6280285838656388e-18, "m1": 21.832150038282656, "m2": 0.4375272495435995, "m3": 0.43752724954360034, "nK": 0.03843217111562483, "eps_max": 1.6637780174965365e-07, "etas_max": 3.3006733350395406e-07, "eps_l2": 1.9423633197439605e-07, "etas_l2": 4.2483434329682227e-07, "eps_rel_max": 2.026184626810097e-09, "etas_rel_max": 4.063202896138877e-09, "test_new": 1.1761184009408194e-11, "test_old": 9.655592543077953e-11, "C_L_over_float": null, "r_star": 1.297613837866693e-13, "r_plus": 0.0441320818318743, "nontrivial": false, "proved": true, "wall_hours": 0.005888669225904677, "mem_peak_parent_gb": 0.16318}
+[04:11:12 +   0.4m] RESULT: SELFTEST PASSED: the pipeline proves the (laminar) solution near the perturbed state
+[04:11:12 +   0.4m] total wall time 0.01 h
