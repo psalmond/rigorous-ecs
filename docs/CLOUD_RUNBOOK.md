@@ -4,7 +4,7 @@
 
 Purpose: reproduce the result of 2026-11-16 on a different trial space, and in the same run bound η with the residual evaluated in 256-bit Arb (`cap/hires.py`), which should move the test value from about 0.7 to about 0.01 (registered forecast: amendment 18).
 
-- Machine: x86-64, Ubuntu 24.04, **128 GB RAM or more**, 16 to 32 vCPU. The band (48,35,24) has 84,366 functions; stage 2 asks for about 82 GB and the parent process peaks near 95 GB.
+- Machine: x86-64, Ubuntu 24.04, **128 GB RAM or more**, 16 to 32 vCPU. The band (48,35,24) has 84,366 functions; stage 2 asks for about 82 GB, and the parent process should peak near 95 GB (extrapolated from the 84 GB of run 1).
 - Expected time: 6 to 8 hours. The pilot line (after about 1 to 1.5 h) prints its own forecast for the long stage.
 
 ```bash
