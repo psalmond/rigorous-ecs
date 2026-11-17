@@ -37,6 +37,7 @@ The test closes at 0.68, not at the 0.01–0.1 expected. The loss is in η, and 
 - That uncertainty is the **interval radius of E itself**. E is a difference of O(1) terms evaluated in double precision, so each coefficient carries a radius near 1e-15. Inside the state band the true E is 2e-17 in H*, but its enclosure has radius 6.5e-13. Paired with the adjoint columns and multiplied by the near-singular direction, this gives 1.3e-6.
 - Without that term η would be about 9e-8 and the test about 0.04.
 - Remedy if a wider margin is wanted: evaluate E once in extended precision (Arb). It needs the adjoint columns, which were left on the server, so it costs a repeat of stage 3 (45 minutes of cloud time) but not of the certification stage if its checkpoint is kept.
+- **Update 2026-11-17 (v0.6.3):** the remedy is built (`cap/hires.py`, addendum section 6) and will be used in the second run. The server of the first run is gone, so the second run is a full run. Re-reading the log, the estimate "about 9e-8 and 0.04" above was too cautious: the same uncertainty |q − q̃| also enters through |ε|₂·‖K‖ (7.6e-8 of the remainder). The registered forecast is in amendment 18.
 
 C_L is 25% above the float value mainly through the term ‖R_X‖·‖K − R‖·‖R_Y‖, which scales with ‖I − RA‖; it would also tighten with a better inverse.
 
@@ -49,7 +50,7 @@ C_L is 25% above the float value mainly through the term ‖R_X‖·‖K − R�
 ## What a reviewer must check
 
 1. **Analysis:** `CAP_PLAN_IX2_v3.md` and `CAP_PLAN_IX2_v4_addendum.md`: coercive shift and finite-rank identity; the η identity; duality claims A–C; the rank-one norm bound; completeness of V_N; the s₋ chain (branch-and-bound for ū₀, then perturbation); the Sobolev constant C_B.
-2. **Code against analysis:** `cap/ball.py`, `cap/fourier.py`, `cap/state.py`, `cap/strain.py`, `cap/sobolev.py`, `cap/linear.py` (residuals), `cap/scale.py` (basis, certificates, matrices), `cap/verify.py` (`rig_matmul`, `rho_upper`, `CL_fast2`, `eta_bound`, `fixed_point_test`).
+2. **Code against analysis:** `cap/hires.py` (from v0.6.3), `cap/ball.py`, `cap/fourier.py`, `cap/state.py`, `cap/strain.py`, `cap/sobolev.py`, `cap/linear.py` (residuals), `cap/scale.py` (basis, certificates, matrices), `cap/verify.py` (`rig_matmul`, `rho_upper`, `CL_fast2`, `eta_bound`, `fixed_point_test`).
 3. **Rounding assumptions on the machine that ran it:** IEEE binary64 round-to-nearest; numpy elementwise operations within the per-operation bounds of `cap/ball.py` (the complex-multiply bound of 4u should be re-derived for kernels that use fused multiply-add); BLAS products within the γ_n bound; the radix-2 ball FFT.
 4. **Regularity:** the solution is found in H (weak, divergence-free, symmetric). The step to a smooth classical solution is standard but must be written.
 5. **Reproduction:** an independent rerun, ideally with a different margin or solve band, so that the result does not rest on one execution.

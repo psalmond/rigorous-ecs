@@ -8,7 +8,8 @@
 #   bash run.sh stop      stop the run (finished stages are kept; `bash run.sh` resumes)
 #   bash run.sh pilot     as the default, but stop after the pilot stage (about 1.5 h; sizes the full run)
 #
-# Environment: CAP_WORKERS=n (default: all cores), CAP_BANDS="48,33,24;48,35,24", CAP_MARGIN=1.25
+# Environment: CAP_WORKERS=n (default: all cores), CAP_BANDS="48,33,24;48,35,24", CAP_MARGIN=1.25,
+#              CAP_RESIDUAL=arb|double (default arb: the residual E is also enclosed in 256-bit Arb, see cap/hires.py)
 set -euo pipefail
 cd "$(dirname "$0")"
 LOG=logs/targetA_run.log
@@ -81,16 +82,18 @@ export OPENBLAS_NUM_THREADS=$(nproc) OMP_NUM_THREADS=$(nproc)
 echo "== self-tests (about 3 min)" | tee logs/selftest.log
 {
   $PY tests/test_scale_basis.py | tail -n 1
+  $PY tests/test_hires.py | tail -n 1
   rm -rf run/selftest
   $PY scripts/run_targetA.py --selftest | grep -E "STAGE|RESULT"
 } 2>&1 | tee -a logs/selftest.log
-grep -q "TEST scale_basis: PASS" logs/selftest.log && grep -q "RESULT: SELFTEST PASSED" logs/selftest.log \
+grep -q "TEST scale_basis: PASS" logs/selftest.log && grep -q "TEST hires: PASS" logs/selftest.log \
+  && grep -q "RESULT: SELFTEST PASSED" logs/selftest.log \
   || { echo "SELF-TEST FAILED: not starting the long run. See logs/selftest.log"; exit 1; }
 
 # ---------------------------------------------------------------------------------------------- 3. the run
 EXTRA=""; [ "${1:-run}" = pilot ] && EXTRA="--pilot-only"
 echo "== $(date -u +%FT%TZ) starting target A (detached)" | tee -a "$LOG"
-nohup setsid bash -c "echo \$\$ > $PIDF; $PY -u scripts/run_targetA.py --bands '${CAP_BANDS:-48,33,24;48,35,24}' --margin ${CAP_MARGIN:-1.25} $EXTRA; bash run.sh pack" >> "$LOG" 2>&1 < /dev/null &
+nohup setsid bash -c "echo \$\$ > $PIDF; $PY -u scripts/run_targetA.py --bands '${CAP_BANDS:-48,33,24;48,35,24}' --margin ${CAP_MARGIN:-1.25} --residual ${CAP_RESIDUAL:-arb} $EXTRA; bash run.sh pack" >> "$LOG" 2>&1 < /dev/null &
 sleep 2
 echo "Run started (pid $(cat "$PIDF")). Log: $LOG.  Safe to disconnect; check later with:  bash run.sh status"
 exec tail -n 5 -f "$LOG"

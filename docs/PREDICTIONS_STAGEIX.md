@@ -192,3 +192,35 @@ Source: `results/targetA_run_2026-11-16/result.json` and log.
 - **W3** (stage IX plan: "the CAP closes with ≤ 2×10⁴ unknowns; dense approximate inverse ≤ 4 GB"). The solve space has 79,613 functions and the dense matrix is 51 GB. **FAIL.**
 
 Summary: the fixed-point test closed, with far less margin than predicted.
+
+### Amendment 18 (2026-11-17, session 28): extended-precision residual (v0.6.3); registered before gate S7 and before the second cloud run
+
+**What changed.** `cap/hires.py` encloses the residual functional E in 256-bit Arb (plan addendum, section 6). The driver computes both enclosures, stops unless they intersect on every coefficient, and bounds η with both.
+
+**Already run while building (unregistered, recorded as such).**
+- `tests/test_hires.py` T1 to T4: pass.
+- Target-A state, stage 1 only (sandbox, 24 s): δ ≤ 2.2556e-11 (double route 2.2606e-11); H* norm of the radii 9.03e-13 → 1.60e-26; in-band H* norm 6.51e-13 → 2.73e-17; containment ratio 4.5e-4.
+- Pipeline self-test (d = 1e-4) with both enclosures: both give 4·C_L·C_B·η ≤ 1.1761e-2 and r*/d = 1.30. At d = 1e-4 the residual is far above rounding, so this shows only that nothing broke.
+
+**Gate S7 (registered now, not yet run).** The self-test problem with d = 1e-13 (`python scripts/run_targetA.py --selftest --selftest-d 1e-13`). There the true residual is comparable to the double-precision radius of E, which is the situation of target A.
+- S7a (soundness, both enclosures): certified η ≥ d·(1 − 1e-6) for both. A certified η below d would show an unsound bound.
+- S7b (Arb enclosure): r*/d ∈ [1, 3]. Point estimate 1.30, as at d = 1e-4.
+- S7c (double enclosure is the loose one): η_double ≥ 1.5·η_arb. Point estimate: a factor 2 to 4.
+
+**Second cloud run (registered now).** Bundle v0.6.3, `CAP_BANDS="48,35,24"`, margin 1.25, x86-64, Ubuntu 24.04, 128 GB or more.
+
+Basis of the forecast. From the log and certificates of 2026-11-16: the logged |q − q̃| term is μ·‖R_XK‖·dq = 1.32e-6, so dq = 2.86e-9. The same dq enters again through |ε|₂·‖K‖ (7.6e-8). Together 1.396e-6 of the logged μ‖XKq‖ ≤ 1.401e-6; the part that does not depend on dq is therefore about 5e-9, known only to ±5e-9. With the Arb enclosure dq is left with ρ_E·|ε′|₂ = 1.542e-12 × 5.15 = 7.9e-12 (the s-radius part is 1e-17), which gives 3.9e-9. Shifted part 7.4e-9. Sum: 1.6e-8, range 1.1e-8 to 2.3e-8. This corrects my earlier "about 9e-8, test about 0.04", which subtracted only the first of the two dq terms. The Eta-dependent rounding terms cannot be evaluated here (the columns stayed on the first server); I estimate them below 1e-13 in dq.
+
+| ID | Prediction | Pass criterion |
+|---|---|---|
+| R2-stage1 | Stage 1 on the server reproduces the sandbox: δ ≤ 2.2556e-11, containment ratio 4.5e-4 | δ agrees to 4 digits; the enclosures intersect |
+| R2-repro | With the double-precision enclosure (the 2026-11-16 route) on the new trial space the test closes; point estimate 0.5 to 0.8 | test_double < 1 |
+| R2-CL | C_L close to run 1 | 1.92e5 ≤ C_L ≤ 2.6e5 |
+| R2-f | Verified inverse as in run 1 (5.15e-4) | ‖I − RA‖₂ ≤ 5e-3 |
+| R2-ε | Column errors as in run 1 | relative errors ≤ 1e-3 |
+| R2-η | With the Arb enclosure η ≈ 1.6e-8 | η_arb ≤ 4e-8 |
+| R2-FP | Test value ≈ 0.008; r* ≈ 1.6e-8 | test_arb ≤ 0.02 and r* ≤ 4.1e-8 |
+| R2-dq | The logged |q − q̃| part of η (Arb route) ≈ 3.7e-9 | ≤ 1e-8 |
+| R2-cost | 6 to 8 h on 16 to 32 vCPU; parent peak memory below 100 GB | ≤ 10 h, no out-of-memory stop |
+
+If R2-η or R2-FP fails while test_arb < 1, the proof still closes; the failure would mean there is again a term I did not account for, and it will be recorded as such. If R2-repro fails while test_arb < 1, the statement is verified by the Arb route only and the 2026-11-16 route is not reproduced on this trial space.

@@ -1,12 +1,12 @@
 # Continuing this work
 
-One-page state of play for the author, collaborators, or a fresh session. Updated 2026-11-17 (bundle v0.6.2).
+One-page state of play for the author, collaborators, or a fresh session. Updated 2026-11-17 (bundle v0.6.3).
 
 ## Where things stand
 
 | Item | State | Where |
 |---|---|---|
-| Rules, prior-art ledger, registered predictions | current to amendment 17; hashes in `logs/REGISTRATION.log` | `docs/` |
+| Rules, prior-art ledger, registered predictions | current to amendment 18; hashes in `logs/REGISTRATION.log` | `docs/` |
 | Waleffe-flow solvers, continuation, eigensolver | done (stage IX-1) | `src/ecs/`, `docs/RESULTS_IX1.md` |
 | Target A: EQ1 branch at Re = 250, box 4π × 2 × π | state polished in the proof basis, band (13,28,18); rigorous δ ≤ 2.26e-11, s₋ ≤ 1.164980 | `results/cap_targetA/`, `logs/targetA_*.log` |
 | Rigorous verifier, second generation | built; gates S4 (Re = 10, 40), S5, S6 pass | `cap/scale.py`, `cap/verify.py`, `docs/CAP_GATES.md` |
@@ -19,8 +19,8 @@ Incidents and decisions are logged verbatim in `logs/SESSION_NOTES.md`.
 ## Next steps
 
 1. **Human review** of the analysis and code, following the checklist in `docs/RESULTS_IX2_targetA.md`. Until then the status is "computer-verified".
-2. **Independent reproduction**: a second run with a different margin or solve band (`bash run.sh`, about 3 h on 32 vCPU now that the worker count is fixed).
-3. Optional: evaluate E in extended precision to widen the margin from 0.68 to about 0.04.
+2. **Second run (v0.6.3)**: `CAP_BANDS="48,35,24" bash run.sh` on a 128 GB x86-64 VM. It reproduces the 2026-11-16 route on a different trial space and, in the same run, bounds η with the residual evaluated in 256-bit Arb (`cap/hires.py`). Forecast (amendment 18): about 6 to 8 h; test value near 0.01 with the Arb residual, near 0.7 with the double-precision one.
+3. Paper draft: Claude doc "A computer-assisted proof of a nontrivial steady state of Waleffe flow at Re = 250 (draft)"; update its results after the second run.
 4. Re-check prior art (R1), then the write-up. Rule: contact outside groups only with a major finding; a reviewed proof qualifies.
 5. Follow-ons: rigorous energy-stability lower bound for the same box (two-sided bracket); rigorous unstable-eigenvalue count.
 
@@ -29,6 +29,7 @@ Incidents and decisions are logged verbatim in `logs/SESSION_NOTES.md`.
 ```bash
 pip install -r requirements-lock.txt
 python tests/test_scale_basis.py                       # S6
+python tests/test_hires.py                             # extended-precision residual (1 s)
 python scripts/cap_gate_laminar.py 10                  # S4, Re = 10 (10 s)
 python scripts/cap_gate_laminar.py 10 2.0 10 1e-4      # S5 (40 s)
 python scripts/run_targetA.py --selftest               # the whole pipeline on a tiny problem (1 min)

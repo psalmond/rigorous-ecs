@@ -68,6 +68,28 @@ So q_i = ⟨E, ỹ_i⟩ + ⟨σ_i, z̃⟩ up to η_i·ρ_E, where ρ_E ≥ ‖E 
 
 **Code.** `cap.target.polished_state`.
 
+## 6. The residual functional in extended precision (added 2026-11-17, v0.6.3)
+
+**Problem.** In the run of 2026-11-16, 94% of the certified η came from the interval radius of E itself. E = Π[(ū·∇)ū − Δū/Re − f] is evaluated in double-precision balls. The unprojected field contains the O(1) pressure gradient, so each coefficient of E carries a radius near 1e-15, while the true E inside the state band is 2.7e-17 in H*. The H* norm of the radii alone was 9.0e-13.
+
+**Change.** The same field is evaluated in 256-bit Arb and only then stored as double-precision balls (`cap.hires.residual_functional_arb`). The radius of each coefficient is then the rounding of its own midpoint. Nothing else in the proof changes: E is the same functional, and every bound that takes its enclosure as input (δ, the pairings ⟨E, b_k⟩, ρ_E) is evaluated by the same code as before.
+
+**Claims to check.**
+- *Same object.* ū = U_lam + curl ψ̄ with ψ̄ the stored float array (exact dyadic numbers), k = (αm, πn/2, γl). The Arb code forms u_k = i k × ψ̄_k (plus the laminar entries), the products, the viscous and forcing terms, and the Leray projection, with π and √2 as Arb balls.
+- *Divergence form.* The nonlinear term is computed as Σ_j i k_j (u_j ∗ u_i)_k. This equals Σ_j (u_j ∗ i k_j u_i)_k because k·u_k = 0 exactly (ū is a curl plus the laminar profile). Six products instead of nine.
+- *Convolution by Kronecker substitution.* A 3D array of shape A₀ × A₁ × A₂ is packed into a polynomial with exponent (iP₁ + j)P₂ + l, P₁ = 2A₁ − 1, P₂ = 2A₂ − 1. Index sums satisfy 0 ≤ j < P₁ and 0 ≤ l < P₂, so no carries occur and the polynomial product (Arb `acb_poly`, rigorous coefficient enclosures) is the convolution.
+- *Conversion.* For an Arb enclosure z: mid = nearest double of its midpoint, rad ≥ |z − mid| computed in Arb, inflated by (1 + 4u) for the final conversion.
+- *Symmetrisation.* None is applied in Arb. The exact E is 𝒢-invariant because ū is. `Space.sym_project` is applied to the resulting balls afterwards, which keeps the enclosure valid.
+
+**Cross-checks in the code.**
+- `tests/test_hires.py`: T1 Kronecker convolution against a direct triple loop; T2 the laminar state gives an enclosure of 0 with radius below 1e-60; T3 on a random state the Arb and double-precision enclosures intersect on every coefficient; T4 the non-divergence form by direct convolution in Arb lies in the enclosure.
+- At run time, stage 1 computes both enclosures and stops unless they intersect on every coefficient.
+- Stage 6 bounds η with both enclosures and reports both test values. Both are rigorous bounds on the same η, so the smaller is used. The double-precision value is the route of 2026-11-16.
+
+**Measured at target A (sandbox, 24 s).** δ ≤ 2.2556e-11 (was 2.2606e-11). H* norm of the radii 9.0e-13 → 1.6e-26. In-band H* norm of the enclosure 6.5e-13 → 2.7e-17. Worst |difference of midpoints| / (sum of radii) = 4.5e-4.
+
+**Code.** `cap/hires.py` (about 150 lines), `scripts/run_targetA.py` (stage 1 and stage 6).
+
 ## Organisation changes that do not alter the mathematics
 
 `cap/scale.py`: orbit-by-orbit basis and sparse Gram blocks; parallel float assembly into one shared array; one in-place LU for A and Aᵀ; parallel certificates with checkpoints; grid values of ū cached. The laminar gates were rerun through this route (`CAP_GATES.md`).
@@ -77,7 +99,7 @@ So q_i = ⟨E, ỹ_i⟩ + ⟨σ_i, z̃⟩ up to η_i·ρ_E, where ρ_E ≥ ‖E 
 | Not trusted (floating point) | Trusted (rigorous enclosures) |
 |---|---|
 | Galerkin matrix, LU, columns Xi, Eta, z̃ | basis potentials (exact invariance checked) and Gram blocks |
-| polish | δ, s₋, C_B, coercivity c |
+| polish | δ, s₋, C_B, coercivity c; E in double-precision balls and in 256-bit Arb (section 6) |
 | pilot predictions | column certificates ε_j, η_j |
 | | N×N matrices, C_L (`CL_fast2`), η (`eta_bound`), fixed-point test, distance to the laminar flow |
 

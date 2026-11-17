@@ -4,14 +4,17 @@
     python scripts/run_targetA.py --selftest      # same code path on a tiny perturbed-laminar problem (about 1 min)
 
 Stages (one PASS/FAIL line each):
-  1 state     rigorous delta, distance to the laminar flow, s_minus, C_B
+  1 state     rigorous delta, distance to the laminar flow, s_minus, C_B; the residual functional E is enclosed
+              twice: in double-precision balls (as in the run of 2026-11-16) and in 256-bit Arb (cap/hires.py)
   2 basis     invariant divergence-free basis of the solve band; exact-invariance check; memory check
   3 columns   float Galerkin matrix, one LU, 2N numerical columns (+ the numerical L_mu^{-1}E)      [checkpointed]
   4 pilot     certify a sample of columns; predict ||I - RA||, run time and memory; go / next band / stop
   5 certify   a posteriori certificates for all 2N columns (ball arithmetic, parallel)              [checkpointed]
   6 bounds    C_L, eta, fixed-point test 4 C_L C_B eta < 1, nontriviality                           -> RESULT line
+              eta is bounded with both enclosures of E; both are rigorous, the smaller one is used
 
 Options: --bands "48,33,24;48,35,24"  --margin 1.25  --workers N  --work DIR (or CAP_WORK)  --pilot-only
+         --residual arb|double   (double: skip the extended-precision enclosure of E)
 Disk: the computation is all in RAM.  Disk is used only for restart checkpoints (about 6.3 GB at target A).  With too
 little free disk they go to the RAM disk /dev/shm; with neither, the run continues without checkpoints.
 Floating point is used for the Galerkin matrix, its LU and the columns; none of that is trusted.  Everything that
@@ -35,6 +38,8 @@ ap.add_argument("--workers", type=int, default=0)
 ap.add_argument("--work", default=None)
 ap.add_argument("--pilot-only", action="store_true")
 ap.add_argument("--pilot-sample", type=int, default=0)
+ap.add_argument("--residual", choices=("arb", "double"), default="arb")
+ap.add_argument("--selftest-d", type=float, default=1e-4, help="distance of the self-test state from the laminar flow")
 args = ap.parse_args()
 T0 = time.time()
 
@@ -125,8 +130,9 @@ if args.selftest:
     rng = np.random.default_rng(7)
     p = (rng.standard_normal((3,) + Su.shape) + 1j * rng.standard_normal((3,) + Su.shape)) * np.exp(-np.sqrt(Su.k2.mid.real))[None]
     p = Su.make_invariant(p + np.conj(p[:, ::-1, ::-1, ::-1]), pseudo=True)
-    p *= 1e-4 / np.sqrt(Su.H_norm_sq_upper(Su.curl(Ball.exact(p))))
-    ub = st.ubar_from_potential(Su.make_invariant(p, pseudo=True), Su)
+    p *= args.selftest_d / np.sqrt(Su.H_norm_sq_upper(Su.curl(Ball.exact(p))))
+    psi_state = Su.make_invariant(p, pseudo=True)
+    ub = st.ubar_from_potential(psi_state, Su)
     S2 = Space(0.5, 2.0, (2 * Su.M, 2 * Su.N, 2 * Su.L))
     Pe, _ = st.residual_functional(ub, Su, Re, S2)
     delta = float(np.sqrt(S2.Hstar_norm_sq_upper(Pe)))
@@ -145,12 +151,35 @@ else:
         stop("state files do not match the hashes recorded in polish.json")
     Re = d0["Re"]; margin = args.margin
     Su = Space(0.5, 2.0, tuple(pj["band"]))
+    psi_state = np.load(os.path.join(R, "psi1.npy"))
     ub, S2, Pe, sinfo = polished_state(np.load(os.path.join(R, "psi.npy")), Space(0.5, 2.0, tuple(d0["band"])),
-                                       np.load(os.path.join(R, "psi1.npy")), Su, Re, d0["s_up_frob"], log=P)
+                                       psi_state, Su, Re, d0["s_up_frob"], log=P)
     sinfo.update(psi1_sha256=pj["psi1_sha256"])
     delta, s_up = sinfo["delta"], sinfo["s_up"]
     bands = [tuple(int(a) for a in b.split(",")) for b in args.bands.split(";")]
     CL_float = 1.92e5
+# Two enclosures of the same functional E = F(ubar).  (Pe_d, delta_d): double-precision balls, the route of the
+# run of 2026-11-16.  (Pe, delta): 256-bit Arb, converted to balls (cap/hires.py).  Both contain the exact Pi e, so
+# they must intersect on every coefficient; if they do not, one of the two codes is wrong and the run stops.
+Pe_d, delta_d = Pe, delta
+if args.residual == "arb":
+    from cap import hires
+    t = time.time()
+    Pe_hi = hires.residual_functional_arb(psi_state, Su, Re, S2)
+    okc, worst = hires.check_containment(Pe_hi, Pe_d)
+    if not okc:
+        stop(f"the extended-precision and double-precision enclosures of the residual do not intersect (worst ratio {worst:.3g})")
+    Pe = S2.sym_project(Pe_hi)
+    delta = float(np.sqrt(S2.Hstar_norm_sq_upper(Pe)))
+    rad_d = float(np.sqrt(S2.Hstar_norm_sq_upper(Ball(np.zeros_like(Pe_d.mid), Pe_d.rad))))
+    rad_h = float(np.sqrt(S2.Hstar_norm_sq_upper(Ball(np.zeros_like(Pe.mid), Pe.rad))))
+    sinfo.update(delta=delta, delta_double=delta_d, residual="arb256", residual_containment=worst,
+                 residual_radius_Hstar=rad_h, residual_radius_Hstar_double=rad_d)
+    P(f"   residual E in 256-bit Arb: delta <= {delta:.4e} (double-precision route {delta_d:.4e}); H* norm of the interval "
+      f"radii {rad_d:.2e} -> {rad_h:.2e}; the two enclosures intersect on every coefficient "
+      f"(worst |difference|/(sum of radii) = {worst:.2e})  ({time.time()-t:.0f}s)")
+else:
+    sinfo.update(residual="double")
 c4 = C4(0.5, 2.0, 4 * arb.pi(), arb.pi(), R=40.0)[0]
 CB = c4 * c4
 mu = s_up * (1 + 1e-6)
@@ -203,6 +232,7 @@ for ib, band in enumerate(bands):
         continue
     vol = volume_arb(Ss)
     ebm, ebr = scale.functional_pairings(B, Pe, S2)
+    ebm_d, ebr_d = (ebm, ebr) if Pe_d is Pe else scale.functional_pairings(B, Pe_d, S2)
     # ---------------------------------------------------------------------------------------- stage 3: columns
     t = time.time()
     meta = dict(band=list(band), KN=KN, mu=mu, nb=B.nb, N=N, state=sinfo.get("psi1_sha256", "selftest"), delta=delta)
@@ -292,6 +322,18 @@ for ib, band in enumerate(bands):
             stop(str(e))
         P(f"   {e}; trying the next, larger solve band")
         drop_checkpoints((fcol or []) + [fmeta, ck]); continue
+    OUT.update(eta_arb=None, eta_double=eta)
+    if Pe_d is not Pe:
+        # the same bound with the double-precision enclosure of E (the route of 2026-11-16); z~ is the same element
+        OUT.update(eta_arb=eta)
+        b_d, rho_d = scale.shifted_solve_bound(prob, B, Zeta, Pe_d, S2, c, log=P)
+        eta_d = V.eta_bound(pc, ebm_d, ebr_d, Eta, ce.eps, ce.etas, delta_d, c, mu, vol, first=min(delta_d / c, b_d),
+                            s=(ce.sm, ce.sr), rhoE=rho_d, log=P)
+        OUT.update(eta_double=eta_d, test_double=float((4 * CL * CB * arb(eta_d)).upper()),
+                   test_arb=float((4 * CL * CB * arb(eta)).upper()))
+        P(f"   4 C_L C_B eta:  {OUT['test_arb']:.4e} with the Arb enclosure of E,  {OUT['test_double']:.4e} with the "
+          f"double-precision enclosure (2026-11-16 route); both are rigorous, the smaller eta is used")
+        eta = min(eta, eta_d)
     ok, r, rplus = V.fixed_point_test(CL, CB, eta, log=P)
     CLu = float(CL.upper())
     xH = np.sqrt(np.maximum(pc["GXdiag"] * float(vol.mid()), 1e-300)); yH = np.sqrt(np.maximum(pc["GYdiag"] * float(vol.mid()), 1e-300))

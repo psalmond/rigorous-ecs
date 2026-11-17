@@ -126,3 +126,17 @@ Log: `logs/cap_gate_S4c_Re40_ypad10.log`.
 ## Not covered by any gate
 - LAPACK through scipy on an 80k × 80k matrix, and 32–48 forked workers. The run is self-checking (bad columns give large certificates and the pilot stops the run), but these paths have only been exercised at small size.
 - The target-A columns themselves. Their accuracy is what the pilot stage measures (registered: CV-ε, CV-f).
+
+## Extended-precision residual (v0.6.3) — tests PASS; gate S7 registered in amendment 18
+`python tests/test_hires.py` (1 s), log `logs/test_hires.log`:
+
+| test | result |
+|---|---|
+| T1 Kronecker convolution against a direct triple loop | max error 0 |
+| T2 laminar state: enclosure of the zero residual | max \|mid\| + rad = 2.3e-77 |
+| T3 random state: Arb and double-precision enclosures intersect on every coefficient | worst ratio 0.008; new radii at midpoint-rounding level |
+| T4 non-divergence form by direct convolution in Arb lies in the enclosure | worst ratio 1.000 (the radii are tight) |
+
+Target-A state, stage 1 (`python scripts/hires_targetA.py`, 35 s, log `logs/hires_targetA.log`): δ 2.2606e-11 → 2.2556e-11; H* norm of the interval radii 9.0e-13 → 1.6e-26; the two enclosures intersect on every coefficient (worst ratio 4.5e-4).
+
+Gate S7 (the self-test at d = 1e-13, where the double-precision radius of E matters): see amendment 18 for the criteria and amendment 19 for the score.

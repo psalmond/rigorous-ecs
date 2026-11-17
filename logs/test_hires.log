@@ -1,0 +1,5 @@
+   T1 convolution: PASS  max error 0.0e+00
+   T2 laminar residual: PASS  max |mid| + rad = 2.3e-77
+   T3 containment: PASS  worst |mid_hi - mid_lo|/(rad_hi + rad_lo) = 0.008 (must be <= 1); new radii at midpoint-rounding level: True; largest radius 6.5e-16 -> 7.1e-20; delta 4.777257e-02 -> 4.777257e-02
+   T4 direct non-divergence form: PASS  worst (distance of the direct enclosure from the midpoint) / radius = 1.000 (must be <= 1)
+TEST hires: PASS

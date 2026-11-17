@@ -1,0 +1,15 @@
+double route 10.052431583404541 s
+   extended precision: product u_0 * u_0 done
+   extended precision: product u_0 * u_1 done
+   extended precision: product u_0 * u_2 done
+   extended precision: product u_1 * u_1 done
+   extended precision: product u_1 * u_2 done
+   extended precision: product u_2 * u_2 done
+arb route 25.198110342025757 s
+containment True 0.00045009556214593773
+delta 2.260627004274931e-11 -> 2.255629591441013e-11
+in-band  H* norm: double route 6.513499579672304e-13  arb route 2.7335291330175993e-17
+out-band H* norm: double route 2.2596884486095885e-11  arb route 2.2556295914393568e-11
+H* norm of the double-route radii alone: 9.034962719268604e-13
+H* norm of the arb-route radii alone: 1.597090043614576e-26
+max |mid diff| between sym-projected and raw arb: 0.0  max |mid| 1.0522285823778275e-11
