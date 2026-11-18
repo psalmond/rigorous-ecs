@@ -54,7 +54,7 @@ What this shows.
 - **The 2026-11-16 route is reproduced on a different trial space and machine.** Test value 0.640 against 0.680; C_L within 3%; the four matrix norms agree to 0.2%.
 - **The two runs describe the same solution.** Run 2 puts it within 5.727e-9 of ū; run 1's ball (1.799e-6) contains that, and both uniqueness radii (6.486e-6, 8.544e-6) are larger than both balls.
 - **With E in Arb the bound on η is essentially sharp.** η ≤ 5.7225e-9 is ‖z̃‖_H = 5.474e-9 plus 4.5%. The |q − q̃| part fell from 1.32e-6 to 6.4e-11, and ρ_E fell by a factor 31, so most of the old ρ_E was the radius of E as well. C_L (1.21 × float) is now the looser of the two factors.
-- **What it does not show.** Both runs use the same code, the same state, the same libraries and the same CPU vendor's cloud. This is a repeat, not an independent implementation. It rules out a one-off hardware fault and dependence on one trial space; it does not check the analysis or the code.
+- **What it does not show.** Both runs use the same code, the same state, the same library versions and the same cloud provider. This is a repeat, not an independent implementation. It rules out a one-off hardware fault and dependence on one trial space; it does not check the analysis or the code.
 
 Scores of the registered forecast: amendment 20 (eight of nine pass; the time forecast failed: 13.4 h against "at most 10 h").
 
