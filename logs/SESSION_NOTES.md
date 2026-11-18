@@ -242,3 +242,12 @@ PID 5145
 - Correction of an earlier time estimate: I told the user "one 3-hour run". From the measured throughput of run 1 (0.27 columns/s with 32 workers, memory-bandwidth bound) the certification stage alone is about 4.8 h; the forecast is 6 to 8 h.
 - Gate S7 registered (amendment 18) and then run: pass (amendment 19). bash run.sh tested end to end in a scratch copy (Python 3.12, shipped wheels) up to the stage-2 memory stop.
 - Not tested: stages 3 to 6 at target A with the new residual (cannot be, 8 GB). The run reports both test values, so a surprise in the Arb route cannot hide a reproduction of the 2026-11-16 route or the reverse.
+
+## Session 29 (2026-11-18): second cloud run returned
+
+- Run of 2026-11-17 on Scaleway (16 vCPU, 132 GB), bundle v0.6.3, band (48,35,24), 84,366 functions, 13.42 h, no incidents. Archive sha256 f375cd12...ca1e.
+- RESULT: both routes closed. Double-precision E (the 2026-11-16 route): 4 C_L C_B eta <= 0.6401. Arb E: eta <= 5.7225e-9, test <= 2.677e-3, r* <= 5.727e-9, no other solution within 8.544e-6. C_L <= 2.3267e5 (1.21 x float).
+- Checked here: the certificates file reproduces the logged maxima and l2 sums; C_L recomputed from the logged norms agrees to 12 digits; test value, r* and r+ recomputed in Arb from the logged C_L, C_B, eta agree; state hash, mu and c are identical to run 1; stage-1 numbers on the server equal the sandbox values.
+- Scores (amendment 20): eight of nine pass. FAIL: time (13.4 h against "at most 10 h"; my estimate was 6 to 8 h). My advice that fewer cores would cost little time was wrong: throughput is roughly proportional to cores.
+- My eta estimate (1.6e-8) was pessimistic by 2.8x because I kept rho_E fixed; most of rho_E was the radius of E.
+- Wording to keep: this is a repeat with the same code on a different trial space and machine, not an independent implementation. Status unchanged: computer-verified, subject to human review.

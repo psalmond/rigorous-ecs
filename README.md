@@ -20,7 +20,7 @@ A single proven nontrivial equilibrium at Reynolds number X gives:
 |---|---|---|
 | IX-0 | Prior-art ledger, registered predictions | done (`docs/`) |
 | IX-1 | Waleffe flow: free-slip walls, sin(πy/2) forcing, linearly stable at all Re. Floating-point solver, equilibrium search, continuation | done |
-| IX-2 | Waleffe flow: computer-assisted proof of an equilibrium (target A: Re = 250), plus unstable count | **equilibrium: computer-verified 2026-11-16, awaiting human review** (`docs/RESULTS_IX2_targetA.md`); unstable count not started |
+| IX-2 | Waleffe flow: computer-assisted proof of an equilibrium (target A: Re = 250), plus unstable count | **equilibrium: computer-verified 2026-11-16 and again 2026-11-17 (second trial space, 4·C_L·C_B·η ≤ 2.7e-3), awaiting human review** (`docs/RESULTS_IX2_targetA.md`); unstable count not started |
 | IX-3/4 | Plane Couette flow, no-slip (Fourier × Chebyshev × Fourier): Nagata lower branch, then its proof | planned |
 | IX-5 | Write-up; human check of analytic estimates | planned |
 

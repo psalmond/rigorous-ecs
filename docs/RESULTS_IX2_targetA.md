@@ -29,6 +29,35 @@ and no other steady solution within 6.486e-6 of ū in H. Since ‖ū − U_lam�
 
 Machine: Scaleway, 32 vCPU, 132 GB, Ubuntu 24.04, Python 3.12.3, numpy 2.5.3, scipy 1.18.1, python-flint 0.9.0. Wall time 8.07 h. Files: `results/targetA_run_2026-11-16/`.
 
+## Second run, 2026-11-17 (bundle v0.6.3)
+
+Same state (ψ̄ sha256 b2381980…), same K_N, μ and c. Different trial space, band (48,35,24) with 84,366 functions; different machine (Scaleway, 16 vCPU, 132 GB). The run bounds η twice: with E in double-precision balls (the route of the first run) and with E in 256-bit Arb (`cap/hires.py`, plan addendum section 6). Records: `results/targetA_run_2026-11-17/`.
+
+| Quantity | Run 1 (48,33,24) | Run 2 (48,35,24) |
+|---|---|---|
+| δ | ≤ 2.2606e-11 | ≤ 2.2556e-11 (Arb); ≤ 2.2606e-11 (double) |
+| column errors, relative | ≤ 4.5e-4, ≤ 7.8e-4 | ≤ 1.64e-4, ≤ 4.29e-4 |
+| \|ε\|₂, \|ε′\|₂ | ≤ 2.51, ≤ 5.15 | ≤ 1.217, ≤ 2.807 |
+| ‖I − RA‖₂ | ≤ 5.15e-4 | ≤ 5.08e-4 (column-error part 1.26e-6) |
+| ‖R_XKR_Yᵀ‖, ‖R_XK‖, ‖KR_Yᵀ‖, ‖K‖ | 1.9315e5, 396.0, 3880, 9.03 | 1.9278e5, 395.9, 3880, 9.033 |
+| C_L | ≤ 2.4012e5 (1.25 × float) | ≤ 2.3267e5 (1.21 × float) |
+| ρ_E | 1.542e-12 | 4.927e-14 (Arb); 1.512e-12 (double) |
+| ‖L_μ⁻¹E‖ | ≤ 7.396e-9 | ≤ 5.536e-9 (Arb); ≤ 7.359e-9 (double) |
+| η, double-precision E | ≤ 1.4082e-6 | ≤ 1.3682e-6 |
+| η, Arb E | not computed | **≤ 5.7225e-9** |
+| 4·C_L·C_B·η, double-precision E | ≤ 0.6799 | ≤ 0.6401 |
+| 4·C_L·C_B·η, Arb E | not computed | **≤ 2.677e-3** |
+| r* ; r₊ | ≤ 1.799e-6 ; ≥ 6.486e-6 | **≤ 5.727e-9 ; ≥ 8.544e-6** |
+| wall time; workers; parent peak memory | 8.07 h; 32 then 4; 84 GB | 13.42 h; 16; 92.3 GB |
+
+What this shows.
+- **The 2026-11-16 route is reproduced on a different trial space and machine.** Test value 0.640 against 0.680; C_L within 3%; the four matrix norms agree to 0.2%.
+- **The two runs describe the same solution.** Run 2 puts it within 5.727e-9 of ū; run 1's ball (1.799e-6) contains that, and both uniqueness radii (6.486e-6, 8.544e-6) are larger than both balls.
+- **With E in Arb the bound on η is essentially sharp.** η ≤ 5.7225e-9 is ‖z̃‖_H = 5.474e-9 plus 4.5%. The |q − q̃| part fell from 1.32e-6 to 6.4e-11, and ρ_E fell by a factor 31, so most of the old ρ_E was the radius of E as well. C_L (1.21 × float) is now the looser of the two factors.
+- **What it does not show.** Both runs use the same code, the same state, the same libraries and the same CPU vendor's cloud. This is a repeat, not an independent implementation. It rules out a one-off hardware fault and dependence on one trial space; it does not check the analysis or the code.
+
+Scores of the registered forecast: amendment 20 (eight of nine pass; the time forecast failed: 13.4 h against "at most 10 h").
+
 ## Where the margin went
 
 The test closes at 0.68, not at the 0.01–0.1 expected. The loss is in η, and it is rounding, not mathematics.

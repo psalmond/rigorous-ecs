@@ -236,3 +236,25 @@ Run after amendment 18 was committed (66a1d65). Log: `logs/cap_gate_S7_d1e-13.lo
 Also recorded (not predictions): `bash run.sh` end to end in a scratch copy under Python 3.12 with the shipped wheels and `CAP_BANDS="48,35,24"`. Self-tests pass; stage 1 of target A passes with the Arb residual in 28 s (δ ≤ 2.2556e-11, containment 4.50e-4); the band has 84,366 functions and stage 2 asks for about 82 GB, so the sandbox run stops there as it should. Logs: `logs/selftest_v0.6.3_py312.log`, `logs/run_sh_scratch_v0.6.3_stage1-2.log`.
 
 Open registrations: the second cloud run (R2-*, amendment 18).
+
+### Amendment 20 (2026-11-18, session 29): scores for the second cloud run (2026-11-17, v0.6.3, band (48,35,24))
+
+Records: `results/targetA_run_2026-11-17/`. Registered in amendment 18 (commit 66a1d65) before the run.
+
+| ID | Criterion | Result | Score |
+|---|---|---|---|
+| R2-stage1 | δ ≤ 2.2556e-11 on the server; enclosures intersect | δ ≤ 2.2556e-11; containment 4.50e-4 | **PASS** |
+| R2-repro | test value with the double-precision E < 1 (estimate 0.5 to 0.8) | 0.6400 | **PASS** |
+| R2-CL | 1.92e5 ≤ C_L ≤ 2.6e5 | 2.3266e5 | **PASS** |
+| R2-f | ‖I − RA‖₂ ≤ 5e-3 | 5.08e-4 | **PASS** |
+| R2-ε | relative column errors ≤ 1e-3 | 1.64e-4, 4.29e-4 | **PASS** |
+| R2-η | η with the Arb E ≤ 4e-8 (estimate 1.6e-8, range 1.1e-8 to 2.3e-8) | 5.72e-9 | **PASS** on the criterion; the result lies outside my stated range, on the good side |
+| R2-FP | test value ≤ 0.02 (estimate 0.008); r* ≤ 4.1e-8 | 2.68e-3; 5.73e-9 | **PASS** |
+| R2-dq | logged \|q − q̃\| part of η ≤ 1e-8 (estimate 3.7e-9) | 6.4e-11 | **PASS** |
+| R2-cost | ≤ 10 h, no out-of-memory stop (estimate 6 to 8 h); parent peak below 100 GB | 13.42 h; no stop; 92.3 GB | **FAIL** (time) |
+
+**Why the η estimate was off by a factor 2.8.** I kept ρ_E at its run-1 value 1.5e-12. Most of that was the radius of E too: with the Arb enclosure ρ_E = 4.9e-14. That removes both the ρ_E/c part of the shifted term (1.9e-9 → 6e-11) and the ρ_E·|ε′|₂ part of |q − q̃| (3.7e-9 → 6.4e-11). The part of μ‖XKq‖ that does not depend on dq is 1.2e-10; I had it as 5e-9 ± 5e-9 from a difference of rounded log values.
+
+**Why the time forecast failed.** I assumed certification throughput depended little on the number of cores, from run 1 (0.18 columns/s with 4 workers, 0.27 with 32, on 32 vCPU). On 16 vCPU with 16 workers it was 0.113 columns/s (141 s per column and worker). Across the three measurements throughput is roughly proportional to cores, not flat. Assembly also took 94 min against 41 min. The pilot line of the run itself said "about 10.1 h to certify the rest" at the two-hour mark, which was right to 12%.
+
+Open registrations: none.
