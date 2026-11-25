@@ -1,0 +1,25 @@
+{
+  "title": "rigorous-ecs: code and results for a computer-assisted proof of a nontrivial steady state of Waleffe flow at Re = 250",
+  "upload_type": "software",
+  "description": "Code, proof certificates, logs and registered predictions for the computer-assisted proof of a nontrivial steady state of Waleffe flow at Re = 250. Code is MIT-licensed; results/, logs/ and docs/ are CC BY 4.0.",
+  "creators": [
+    { "name": "Salmond, Pete", "orcid": "0009-0007-0031-4498" }
+  ],
+  "license": "MIT",
+  "keywords": [
+    "computer-assisted proof",
+    "Navier-Stokes",
+    "Waleffe flow",
+    "exact coherent structures",
+    "validated numerics",
+    "interval arithmetic"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.5281/zenodo.24333832",
+      "relation": "isSupplementTo",
+      "scheme": "doi",
+      "resource_type": "publication-preprint"
+    }
+  ]
+}
