@@ -24,7 +24,7 @@ pip install -r requirements.txt
 python scripts/run_gates.py      # solver gates G1–G5, logs to logs/
 ```
 
-Full proof run (fresh Ubuntu 24.04 VM, about 100 GB RAM, 8–14 h; we used a Scaleway MEMORY3-X32C-128G, 32 vCPU / 128 GB):
+Full proof run (fresh Ubuntu 24.04 VM, about 100 GB RAM, 8–14 h). We used Scaleway 128 GB instances: 32 vCPU (MEMORY3-X32C-128G) for the first run, 16 vCPU for the second, which was enough. The logs report these as "132 GB" because MemTotal is read in KiB and divided by 10⁶.
 
 ```bash
 bash run.sh          # set up, self-test, then run the proof; `bash run.sh status` to follow
