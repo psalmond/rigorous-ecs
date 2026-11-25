@@ -7,3 +7,11 @@ results/large/
 run/
 targetA_results_*.tar.gz
 vendor/wheels/*.whl
+
+# editor, OS and local tooling
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.claude/
+.clawness/

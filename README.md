@@ -29,7 +29,7 @@ A single proven nontrivial equilibrium at Reynolds number X gives:
 ```
 run.sh     one command: set up, self-test and run the target-A proof on a fresh Ubuntu 24.04 VM
 cap/       rigorous (interval) verifier: ball arithmetic, bounds, scalable drivers
-vendor/    pinned Python wheels (offline install)
+vendor/    pinned Python wheels for offline install (not in git; run.sh falls back to PyPI)
 docs/      rules, prior-art ledger, registered predictions, results ledgers
 src/ecs/   solver code (spectral Navier–Stokes, Newton–Krylov, continuation; later the CAP)
 tests/     gate tests (each gate has a registered pass criterion)
@@ -56,3 +56,11 @@ python scripts/run_gates.py          # solver gates G1–G5, logs to logs/
 ## Status of claims
 
 Everything here is **floating-point evidence** until a stage is marked as a proof. It is a proof only after the interval-arithmetic verification passes and a human has checked the analytic bounds.
+
+## Citation
+
+Paper: P. Salmond, *A computer-assisted proof of a nontrivial steady state of Waleffe flow at Re = 250* (preprint, 2026), [doi:10.5281/zenodo.24333832](https://doi.org/10.5281/zenodo.24333832). Citation metadata is in `CITATION.cff`.
+
+## Licence
+
+Code: MIT (see `LICENSE`). Results, logs and documents (`results/`, `logs/`, `docs/`): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
