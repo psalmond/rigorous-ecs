@@ -6,7 +6,6 @@ results/large/
 .venv/
 run/
 targetA_results_*.tar.gz
-vendor/wheels/*.whl
 
 # editor, OS and local tooling
 .vscode/

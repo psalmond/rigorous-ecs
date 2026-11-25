@@ -29,7 +29,7 @@ A single proven nontrivial equilibrium at Reynolds number X gives:
 ```
 run.sh     one command: set up, self-test and run the target-A proof on a fresh Ubuntu 24.04 VM
 cap/       rigorous (interval) verifier: ball arithmetic, bounds, scalable drivers
-vendor/    pinned Python wheels for offline install (not in git; run.sh falls back to PyPI)
+vendor/    the exact Python wheels the proof ran on, for offline install (checksums in vendor/wheels/SHA256SUMS)
 docs/      rules, prior-art ledger, registered predictions, results ledgers
 src/ecs/   solver code (spectral Navier–Stokes, Newton–Krylov, continuation; later the CAP)
 tests/     gate tests (each gate has a registered pass criterion)
