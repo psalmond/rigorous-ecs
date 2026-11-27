@@ -1,0 +1,770 @@
+% A computer-assisted proof of a nontrivial steady state of Waleffe flow at Re = 250
+% Build: pdflatex waleffe_re250_cap && pdflatex waleffe_re250_cap
+%
+% ---- Fill in before deposit ------------------------------------------------------------
+\newcommand{\paperauthor}{Pete Salmond}
+\newcommand{\paperaffil}{Independent Researcher}
+\newcommand{\paperemail}{p.salmond@hotmail.com}
+\newcommand{\paperdate}{18 November 2026}
+% Leave \depositdoi empty until Zenodo has reserved a DOI, then put it here (e.g. 10.5281/zenodo.1234567).
+\newcommand{\depositdoi}{10.5281/zenodo.24333833}
+% ------------------------------------------------------------------------------------------
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[round,authoryear]{natbib}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{ifthen}
+\usepackage{tocloft}
+\setlength{\cftbeforesecskip}{3pt}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+
+\hypersetup{pdftitle={A computer-assisted proof of a nontrivial steady state of Waleffe flow at Re = 250},
+            pdfauthor={\paperauthor}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem*{corollary}{Corollary}
+
+\newcommand{\Rey}{\mathit{Re}}
+\newcommand{\ReG}{\Rey_G}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\G}{\mathcal{G}}
+\newcommand{\ubar}{\bar u}
+\newcommand{\Ulam}{U_{\mathrm{lam}}}
+\newcommand{\Hs}{H^{*}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\e}[1]{\times 10^{#1}}
+\setlist{itemsep=2pt,topsep=4pt}
+
+\title{A computer-assisted proof of a nontrivial steady state\\ of Waleffe flow at $\Rey = 250$}
+\author{\paperauthor\\[2pt] {\small \paperaffil}\\ {\small \href{mailto:\paperemail}{\texttt{\paperemail}}}}
+\date{\paperdate\\[4pt] {\small Preprint, version 1. Not peer reviewed.}\\[2pt] {\small \href{https://doi.org/\depositdoi}{doi:\depositdoi}}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+We report a computer-assisted verification that Waleffe flow, the shear flow between free-slip walls driven by a
+sinusoidal body force, has a steady solution other than the laminar flow at Reynolds number 250 in the periodic box
+$4\pi\times2\times\pi$. The solution lies within $5.8\e{-9}$, in the energy norm, of an explicit numerical state
+whose distance from the laminar flow is at least 14.72. Hence the laminar flow is not globally attracting, and
+$\ReG\le250$ for this flow and box. To our knowledge this is the first existence proof for an exact coherent
+structure of a three-dimensional shear flow, and the first rigorous upper bound on a global-stability Reynolds
+number of such a flow.
+
+The proof is a Newton--Kantorovich argument in the energy space. The linearisation is strongly non-normal, with an
+inverse of norm about $2\e{5}$. We bound that inverse by a coercive shift, a finite-rank correction of dimension
+4,640, and Galerkin columns certified a posteriori, whose errors enter the bound only at second order through a
+duality argument.
+
+\smallskip\noindent
+\textbf{Status.} Every inequality was verified with rigorous error bounds in two computations, on different trial
+spaces and machines. The analysis and the code have not yet been checked by a human reviewer, and the result
+should be read as computer-verified, not as an established theorem.
+\end{abstract}
+
+\tableofcontents
+
+%==========================================================================================
+\section{Introduction and main result}\label{sec:intro}
+
+Transition to turbulence in linearly stable shear flows is organised by nontrivial invariant solutions of the
+Navier--Stokes equations: steady states, travelling waves and periodic orbits, known as exact coherent structures
+\citep{Nagata1990,Waleffe1997,Waleffe2003}. They exist only at finite amplitude, disconnected from the laminar
+flow, and all of them are known only numerically. Computer-assisted existence proofs for Navier--Stokes flows
+exist in neighbouring settings: steady states that bifurcate from the laminar state of two-dimensional Kolmogorov
+flow \citep{Watanabe2009}, stationary solutions in general three-dimensional domains \citep{LiuNakaoOishi2021}, and
+periodic orbits of forced flow on the three-dimensional torus \citep{vdBBLvV2021}. It has been remarked that simple
+invariant solutions of forced flow in a periodic box at low Reynolds number may be amenable to rigorous computation
+\citep{vanVeen2015}. To our knowledge no exact coherent structure of a shear flow has been proved to exist.
+
+A related gap concerns the global stability threshold $\ReG$, the largest Reynolds number below which the laminar
+flow attracts every initial condition. The energy method bounds $\ReG$ from below \citep{Joseph1976}. Polynomial
+Lyapunov functions improve on it for two-dimensional plane Couette flow
+\citep{FuentesGoluskinChernyshenko2022,DarrowCarlsonGoluskin2026}, and a computer-assisted verification of a bound
+of that kind was deposited recently \citep{Zhang2026}. Upper bounds
+come only from numerically computed solutions. One proved nontrivial steady state at a given $\Rey$ is a rigorous
+upper bound.
+
+The flow treated here is the simplest candidate. With free-slip walls, reflection across a wall turns the problem
+into Navier--Stokes on a torus with a body force and a symmetry constraint (Section~\ref{sec:setting}), that is,
+three-dimensional Kolmogorov flow restricted to a symmetry class. A steady state of the same kind, an edge state
+whose upper and lower branches meet in a saddle-node, was computed numerically for Kolmogorov flow in a periodic
+cube by \citet{vanVeenGoto2015}. The torus structure is what makes a Fourier method possible, and it is also the
+main limitation: no-slip walls are not covered.
+
+This paper reports a computer-assisted proof of one such state for Waleffe flow, the body-forced shear flow between
+free-slip walls \citep{Waleffe1997}.
+
+\begin{theorem}[computer-verified; not yet human-reviewed]\label{thm:main}
+Let $\Rey=250$ and consider Waleffe flow in the box $4\pi\times2\times\pi$, periodic in $x$ and $z$
+(Section~\ref{sec:setting}). Let $\ubar$ be the explicit trigonometric polynomial fixed in
+Section~\ref{sec:results}. Then there is a steady weak solution $u$, with the symmetries of
+Section~\ref{sec:setting}, such that
+\[
+  \norm{u-\ubar}_H\le r_*=5.73\e{-9},\qquad \norm{u-\Ulam}_H\ge14.72 .
+\]
+It is the only steady solution in that symmetry class with $\norm{u-\ubar}_H<8.544\e{-6}$.
+\end{theorem}
+
+\begin{corollary}
+The laminar flow $\Ulam$ is not globally attracting at $\Rey=250$ in this box. Hence $\ReG\le250$.
+\end{corollary}
+
+The method is a Newton--Kantorovich argument in the energy space, in the tradition of Plum and Nakao
+\citep{NakaoPlumWatanabe2019}. Three points make it close at this Reynolds number, where the linearisation is
+nearly singular ($\norm{L^{-1}}\approx2\e{5}$, close to a saddle-node at $\Rey\approx223$):
+\begin{itemize}
+\item The inverse of the linearised operator is bounded by a coercive shift on a low-wavenumber space plus an
+  exactly rank-$N$ correction, with $N=4{,}640$ (Section~\ref{sec:inverse}).
+\item The $N$ correction columns are computed only approximately. A duality argument shows their errors enter at
+  second order (Section~\ref{sec:columns}). A first-order bound would fail by several orders of magnitude.
+\item The fixed-point condition is stated in terms of $\eta=\norm{L^{-1}F(\ubar)}$ and not of
+  $\norm{L^{-1}}\cdot\norm{F(\ubar)}$ (Sections~\ref{sec:fp} and~\ref{sec:eta}). The latter evaluates to about 2.5
+  and would not close.
+\end{itemize}
+A fourth point is not needed for the proof but removes nearly all the remaining slack: the residual $F(\ubar)$ is
+evaluated in 256-bit arithmetic (Section~\ref{sec:computation}). The test value is then 0.0027; with the residual
+in double precision it is 0.64.
+
+\paragraph{Status.}
+Every inequality was verified with rigorous rounding control in two executions of the same code, on different
+trial spaces and machines (Section~\ref{sec:results}). The analytic estimates, the code and the rounding
+assumptions have not yet been checked by a human, and there is no independent implementation.
+Section~\ref{sec:unchecked} lists what a reviewer must check. Until then the statement is a computer-verified claim
+and not an established theorem.
+
+%==========================================================================================
+\section{Setting}\label{sec:setting}
+
+\paragraph{Equations.}
+The velocity $u=(u,v,w)$ solves the incompressible Navier--Stokes equations in
+$\Omega=[0,4\pi)\times(-1,1)\times[0,\pi)$, periodic in $x$ and $z$, with free-slip walls
+($v=\partial_yu=\partial_yw=0$ at $y=\pm1$) and the body force
+\[
+  f=\frac{\sqrt2\,\pi^2}{4\,\Rey}\,\sin\!\Big(\frac{\pi y}{2}\Big)\,e_x,
+  \qquad
+  \Ulam=\sqrt2\,\sin\!\Big(\frac{\pi y}{2}\Big)\,e_x .
+\]
+$\Ulam$ is the laminar solution; it has unit root-mean-square velocity, which fixes the definition of $\Rey$. The
+fundamental wavenumbers are $\alpha=0.5$ in $x$ and $\gamma=2$ in $z$.
+
+\paragraph{Torus.}
+Reflection across a wall, $(u,v,w)(x,y,z)\mapsto(u,-v,w)(x,-2-y,z)$, extends a free-slip field to one of period 4
+in $y$. Free-slip solutions on $\Omega$ are exactly the reflection-invariant solutions on the torus
+$\T=[0,4\pi)\times[0,4)\times[0,\pi)$, and the forcing extends consistently. All fields are therefore Fourier
+series with wavenumbers
+\[
+  k=\big(\tfrac12m,\ \tfrac{\pi}{2}n,\ 2l\big),\qquad(m,n,l)\in\mathbb{Z}^3 .
+\]
+
+\paragraph{Symmetry.}
+Let $\G$ be the group of order 8 generated by the wall reflection and by the two symmetries of the classical
+lower-branch states \citep{Waleffe2003}:
+\begin{align*}
+  s_1&:\ (u,v,w)(x,y,z)\mapsto(u,v,-w)(x+2\pi,\ y,\ -z),\\
+  s_2&:\ (u,v,w)(x,y,z)\mapsto(-u,-v,w)(2\pi-x,\ -y,\ z+\tfrac{\pi}{2}).
+\end{align*}
+The equations, $f$ and $\Ulam$ are $\G$-equivariant. A $\G$-invariant field has zero mean.
+
+\paragraph{Function space.}
+\[
+  H=\{\,w\in H^1(\T)^3:\ \nabla\!\cdot w=0,\ w\ \G\text{-invariant}\,\},
+  \qquad \norm{w}_H=\norm{\nabla w}_{L^2(\T)} .
+\]
+Norms are taken over $\T$, which is two copies of $\Omega$. $\Hs$ is the dual of $H$ and $\iota:L^2\to\Hs$ the
+embedding $\ip{\iota g}{v}=(g,v)$.
+
+\paragraph{Weak form.}
+For $u\in\Ulam+H$ define $F(u)\in\Hs$ by
+\[
+  \ip{F(u)}{v}=\big((u\cdot\nabla)u,\,v\big)+\frac1{\Rey}\big(\nabla u,\nabla v\big)-(f,v),\qquad v\in H .
+\]
+A zero of $F$ is a steady weak solution; the pressure is recovered in the usual way. By the symmetric-criticality
+argument, a zero of $F$ on the invariant space $H$ is a zero against all divergence-free test functions, because
+$F$ is $\G$-equivariant.
+
+\paragraph{Approximate solution.}
+$\ubar=\Ulam+\operatorname{curl}\bar\psi$, where $\bar\psi$ is a trigonometric polynomial with double-precision
+coefficients, symmetrised exactly so that $\operatorname{curl}\bar\psi$ is $\G$-invariant. Thus $\ubar-\Ulam\in H$
+exactly, with no divergence or symmetry defect to estimate. We write
+\[
+  E=F(\ubar),\qquad L=DF(\ubar),\qquad \ip{B(v,w)}{\varphi}=\big((v\cdot\nabla)w,\varphi\big),
+\]
+so that $F(\ubar+w)=E+Lw+B(w,w)$ for $w\in H$.
+
+%==========================================================================================
+\section{The fixed-point theorem}\label{sec:fp}
+
+\begin{proposition}\label{prop:fp}
+Suppose $L:H\to\Hs$ is invertible and
+\[
+  \norm{L^{-1}}_{\Hs\to H}\le C_L,\qquad \norm{B(v,w)}_{\Hs}\le C_B\norm{v}_H\norm{w}_H,\qquad
+  \norm{L^{-1}E}_H\le\eta .
+\]
+If $4C_LC_B\eta<1$, then $F(\ubar+w)=0$ has exactly one solution with $\norm{w}_H\le r_*$, and no other with
+$\norm{w}_H<r_+$, where
+\[
+  r_*=\frac{1-\sqrt{1-4C_LC_B\eta}}{2C_LC_B},\qquad r_+=\frac{1+\sqrt{1-4C_LC_B\eta}}{2C_LC_B}.
+\]
+\end{proposition}
+
+\begin{proof}
+Zeros of $F(\ubar+\cdot)$ are the fixed points of $T(w)=-L^{-1}(E+B(w,w))$. We have
+$\norm{T(w)}\le\eta+C_LC_B\norm{w}^2$ and
+$\norm{T(w_1)-T(w_2)}\le C_LC_B(\norm{w_1}+\norm{w_2})\norm{w_1-w_2}$. So $T$ maps the closed ball of radius $r$
+into itself when $\eta+C_LC_Br^2\le r$, that is for $r_*\le r\le r_+$, and contracts there when $2C_LC_Br<1$,
+which holds for every $r<(r_*+r_+)/2$. This gives existence and uniqueness in the ball of radius $r_*$. A fixed
+point with $r_*<\norm{w}<r_+$ is excluded because $\norm{w}=\norm{T(w)}\le\eta+C_LC_B\norm{w}^2<\norm{w}$ on that
+interval.
+\end{proof}
+
+The usual form of the test, $4C_L^2C_B\delta<1$ with $\delta\ge\norm{E}_{\Hs}$, is the special case
+$\eta\le C_L\delta$. It is too weak here: the residual $E$ has almost no component along the nearly singular
+direction of $L$, so $\norm{L^{-1}E}$ is far smaller than $\norm{L^{-1}}\cdot\norm{E}$.
+
+\begin{lemma}[the constant $C_B$]\label{lem:CB}
+For mean-zero $\varphi$ on $\T$,
+\[
+  \norm{\varphi}_{L^4(\T)}\le C_4\norm{\nabla\varphi}_{L^2(\T)},\qquad C_4=\abs{\T}^{-1/4}Z^{1/4},\qquad
+  Z=\sum_{k\ne0}\abs{k}^{-4},
+\]
+and hence $C_B=C_4^2$ is admissible.
+\end{lemma}
+
+\begin{proof}
+By the Hausdorff--Young inequality and then H\"older's inequality,
+\[
+  \norm{\varphi}_{L^4}\le\abs{\T}^{1/4}\Big(\sum_k\abs{\hat\varphi_k}^{4/3}\Big)^{3/4}
+  \le\abs{\T}^{1/4}Z^{1/4}\Big(\sum_k\abs{k}^2\abs{\hat\varphi_k}^2\Big)^{1/2}
+  =C_4\norm{\nabla\varphi}_{L^2}.
+\]
+For vector fields the same constant holds componentwise in the Euclidean norm, and
+\[
+  \big\lvert\big((v\cdot\nabla)w,\varphi\big)\big\rvert\le\norm{v}_{L^4}\,\norm{\nabla w}_{L^2}\,\norm{\varphi}_{L^4}
+  \le C_4^2\,\norm{v}_H\norm{w}_H\norm{\varphi}_H. \qedhere
+\]
+\end{proof}
+
+$Z$ is enclosed as a finite lattice sum in arbitrary-precision ball arithmetic plus an integral bound on the tail
+(Section~\ref{sec:computation}). This constant is not sharp, and need not be: it enters the test only linearly.
+
+%==========================================================================================
+\section{Bounding the inverse of the linearisation}\label{sec:inverse}
+
+$L$ is not coercive: the strain of $\ubar$ feeds energy into perturbations. But only low wavenumbers can gain
+energy, so a shift on a finite-dimensional space restores coercivity, and the shift can then be undone exactly by
+a finite-rank correction.
+
+\begin{lemma}[coercive shift]\label{lem:shift}
+Let $S(x)$ be the symmetric part of $\nabla\ubar$ and $s_-$ an upper bound for the largest value of
+$-\lambda_{\min}(S(x))$ over $\T$. Fix $K_N$ with $K_N^2>\Rey\cdot s_-$ and $\mu\ge s_-$, and let $\Pi_N$ be the
+$L^2$-orthogonal projection of $H$ onto
+\[
+  V_N=\{\,w\in H:\ \hat w_k=0\ \text{for}\ \abs{k}\ge K_N\,\},\qquad L_\mu=L+\mu\,\iota\,\Pi_N .
+\]
+Then for all $w\in H$
+\[
+  \ip{L_\mu w}{w}\ \ge\ c\,\norm{w}_H^2,\qquad c=\frac1{\Rey}-\frac{s_-}{K_N^2}>0 ,
+\]
+so $L_\mu$ and its adjoint are invertible with inverses bounded by $1/c$ (Lax--Milgram).
+\end{lemma}
+
+\begin{proof}
+Since $\ubar$ is divergence-free, $((\ubar\cdot\nabla)w,w)=0$, and
+$((w\cdot\nabla)\ubar,w)=(w,Sw)\ge-s_-\norm{w}^2_{L^2}$. Hence
+\[
+  \ip{L_\mu w}{w}\ge\Rey^{-1}\norm{w}_H^2-s_-\norm{w}^2_{L^2}+\mu\norm{\Pi_Nw}^2_{L^2}
+  \ge\Rey^{-1}\norm{w}_H^2-s_-\norm{(1-\Pi_N)w}^2_{L^2}.
+\]
+The remainder $(1-\Pi_N)w$ has only wavenumbers $\abs{k}\ge K_N$, so its $L^2$ norm is at most $\norm{w}_H/K_N$.
+\end{proof}
+
+The proof uses that $V_N$ contains every element of $H$ below the cutoff. The code checks this explicitly
+(Section~\ref{sec:computation}).
+
+\begin{lemma}[finite-rank identity]\label{lem:rank}
+Let $\varphi_1,\dots,\varphi_N$ be a basis of $V_N$ with $L^2$ Gram matrix $G$, and set
+\[
+  x_j=L_\mu^{-1}\iota\varphi_j,\qquad y_j=(L_\mu^{*})^{-1}\iota\varphi_j,\qquad C_{ij}=(\varphi_i,x_j).
+\]
+If $G-\mu C$ is invertible with inverse $K$, then $L$ is invertible and, for every $g\in\Hs$,
+\[
+  L^{-1}g=L_\mu^{-1}g+\mu\sum_{j}(K\,Y^{\!\top}g)_j\,x_j,\qquad (Y^{\!\top}g)_i=\ip{g}{y_i} .
+\]
+\end{lemma}
+
+\begin{proof}
+$Lw=g$ is equivalent to $L_\mu w=g+\mu\iota\Pi_Nw$. Writing $\Pi_Nw=\sum_jp_j\varphi_j$ gives
+$w=L_\mu^{-1}g+\mu\sum_jp_jx_j$. Taking the $L^2$ product with $\varphi_i$, and using
+$(\varphi_i,L_\mu^{-1}g)=\ip{g}{y_i}$, gives $Gp=Y^{\!\top}g+\mu Cp$. Conversely the formula defines a bounded
+inverse.
+\end{proof}
+
+\paragraph{Bound on $C_L$.}
+The columns are not known exactly. Let $\tilde x_j,\tilde y_j\in H$ be approximations with certified errors
+(Section~\ref{sec:columns})
+\[
+  \norm{x_j-\tilde x_j}_H\le\epsilon_j,\qquad \norm{y_j-\tilde y_j}_H\le\epsilon'_j ,
+\]
+and let $R_X,R_Y$ be Cholesky-type factors of their $H$-Gram matrices, so that
+$\norm{\sum_ja_j\tilde x_j}_H=\abs{R_Xa}_2$. Splitting each column into approximation plus error in
+Lemma~\ref{lem:rank} gives
+\begin{equation}\label{eq:CL}
+  \norm{L^{-1}}\ \le\ \frac1c+\mu\Big(\norm{R_XKR_Y^{\top}}_2+\norm{R_XK}_2\,\abs{\epsilon'}_2
+  +\abs{\epsilon}_2\big(\norm{KR_Y^{\top}}_2+\norm{K}_2\,\abs{\epsilon'}_2\big)\Big)=:C_L .
+\end{equation}
+Everything on the right is a norm of an $N\times N$ matrix. The first term carries the physics: it is large
+exactly when $L$ is nearly singular. The column errors appear multiplied by smaller norms and need only be
+moderately small.
+
+%==========================================================================================
+\section{Certified columns and the duality argument}\label{sec:columns}
+
+\paragraph{Approximate columns.}
+$\tilde x_j$ and $\tilde y_j$ are Galerkin solutions of the shifted problem and its adjoint in a larger trial
+space $W\supset V_N$ (79,613 functions in the first run, 84,366 in the second), obtained from one floating-point
+LU factorisation. Each trial function is the curl of an exactly symmetrised potential, so $\tilde x_j$ and
+$\tilde y_j$ are exact elements of $H$, whatever the rounding in the solve.
+
+\paragraph{A posteriori error.}
+With the residual functionals
+\[
+  \rho_j=\iota\varphi_j-L_\mu\tilde x_j,\qquad \sigma_j=\iota\varphi_j-L_\mu^{*}\tilde y_j ,
+\]
+Lemma~\ref{lem:shift} gives
+\[
+  \norm{x_j-\tilde x_j}_H\le\frac{\norm{\rho_j}_{\Hs}}{c}=:\epsilon_j,\qquad
+  \norm{y_j-\tilde y_j}_H\le\frac{\norm{\sigma_j}_{\Hs}}{c}=:\epsilon'_j .
+\]
+The residuals are trigonometric polynomials and their dual norms are bounded in ball arithmetic
+(Section~\ref{sec:computation}). No a priori approximation theory is used.
+
+\paragraph{The difficulty.}
+Lemma~\ref{lem:rank} needs the exact matrix $C$. The obvious estimate
+$\abs{(\varphi_i,x_j-\tilde x_j)}\le\norm{\iota\varphi_i}\cdot\epsilon_j$ is first order in the column error.
+Because $K$ has one very large direction, this would require relative column errors near $10^{-8}$, far beyond
+what a trial space of feasible size delivers (the certified relative errors are between $10^{-4}$ and $10^{-3}$).
+
+\begin{lemma}[duality]\label{lem:dual}
+\[
+  (\varphi_i,\,x_j-\tilde x_j)=\ip{\rho_j}{\tilde y_i}+\ip{\rho_j}{y_i-\tilde y_i},\qquad
+  \big\lvert\ip{\rho_j}{y_i-\tilde y_i}\big\rvert\le c\,\epsilon_j\,\epsilon'_i .
+\]
+\end{lemma}
+
+\begin{proof}
+$L_\mu(x_j-\tilde x_j)=\rho_j$ and $L_\mu^{*}y_i=\iota\varphi_i$, so
+$(\varphi_i,x_j-\tilde x_j)=\ip{L_\mu^{*}y_i}{x_j-\tilde x_j}=\ip{\rho_j}{y_i}$.
+\end{proof}
+
+The first term, $D_{ij}=\ip{\rho_j}{\tilde y_i}$, is computable. By Galerkin orthogonality it is at rounding
+level, and it is enclosed with rigorous radii. The second term is a product of two column errors.
+
+\begin{lemma}[rank-one remainder]\label{lem:rankone}
+If $\abs{D'_{ij}}\le u_iv_j$ with $u,v\ge0$, then for any matrix $R$
+\[
+  \norm{R\,D'}_2\le\big\lVert\,\abs{R}\,u\,\big\rVert_2\,\abs{v}_2 .
+\]
+\end{lemma}
+
+\begin{proof}
+Entrywise $\abs{RD'}\le(\abs{R}u)v^{\top}$, and entrywise domination by a nonnegative matrix dominates the
+2-norm.
+\end{proof}
+
+\paragraph{Verified inverse.}
+Let $A=G-\mu C$ and let $R$ be a floating-point inverse of its computed part. $A$ is enclosed as computed part,
+plus entrywise radii, plus the rank-one remainder of Lemmas~\ref{lem:dual} and~\ref{lem:rankone}
+($u=\epsilon'$, $v=c\,\epsilon$). If
+\[
+  \theta\ \ge\ \norm{I-RA}_2,\qquad\theta<1,
+\]
+then $A$ is invertible, $K=A^{-1}$ satisfies $\norm{K-R}_2\le\theta\norm{R}_2/(1-\theta)$, and the four matrix
+norms in~\eqref{eq:CL} follow from explicit products with $R$. In the second run $\theta\le5.08\e{-4}$, of which
+the column errors contribute $1.3\e{-6}$.
+
+%==========================================================================================
+\section{Bounding \texorpdfstring{$\eta=\norm{L^{-1}E}$}{eta = ||L\textasciicircum-1 E||}}\label{sec:eta}
+
+Applying Lemma~\ref{lem:rank} to $g=E$,
+\[
+  L^{-1}E=L_\mu^{-1}E+\mu\sum_jp_j\,x_j,\qquad p=Kq,\qquad q_i=\ip{E}{y_i} .
+\]
+
+\paragraph{Shifted part.}
+Let $\tilde z\in W$ be the Galerkin solution of $L_\mu z=E$ and $\rho_E\ge\norm{E-L_\mu\tilde z}_{\Hs}$. Then
+\[
+  \norm{L_\mu^{-1}E}_H\le\min\Big(\frac{\delta}{c},\ \norm{\tilde z}_H+\frac{\rho_E}{c}\Big),\qquad
+  \delta\ge\norm{E}_{\Hs}.
+\]
+
+\paragraph{The vector $q$.}
+The same duality as in Lemma~\ref{lem:dual} gives
+\[
+  q_i=\underbrace{\ip{E}{\tilde y_i}+\ip{\sigma_i}{\tilde z}}_{\tilde q_i}+\ip{\sigma_i}{L_\mu^{-1}E-\tilde z},
+  \qquad \big\lvert\ip{\sigma_i}{L_\mu^{-1}E-\tilde z}\big\rvert\le\epsilon'_i\,\rho_E .
+\]
+$\tilde q$ is computed with rigorous radii.
+
+\paragraph{Correction part.}
+With $\tilde p=R\tilde q$, split
+\[
+  XKq=\tilde X\tilde p+\tilde X(K-R)\tilde q+\tilde XK(q-\tilde q)+(X-\tilde X)Kq ,
+\]
+where $Xa=\sum_ja_jx_j$, and bound the four terms by
+\[
+  \abs{R_X\tilde p}_2+\norm{R_X}_2\,\norm{K-R}_2\,\abs{\tilde q}_2+\norm{R_XK}_2\,\abs{q-\tilde q}_2
+  +\abs{\epsilon}_2\,\abs{Kq}_2 .
+\]
+$\eta$ is the shifted part plus $\mu$ times this sum.
+
+\paragraph{Test on a case with a known answer.}
+For a laminar state perturbed by $d=10^{-4}$ at $\Rey=10$, the solution the theorem finds is the laminar flow
+itself, so $r_*\ge d$ is forced and the floating-point value of $\eta$ is $d$. The certified $\eta$ is $1.30\,d$.
+An earlier version of the bound, using only $\delta/c$ for the shifted part, gave $5.4\,d$ and failed the
+pre-registered tightness criterion; both runs are kept in the repository.
+
+%==========================================================================================
+\section{Rigorous computation}\label{sec:computation}
+
+\paragraph{Arithmetic.}
+Fourier coefficients are complex midpoint--radius balls stored as double-precision arrays. Every operation returns
+a ball containing all exact results, under stated assumptions: IEEE binary64, round to nearest, a per-operation
+error of one unit roundoff $u$ for real operations, the bound $\sqrt5\,u\abs{z}\abs{w}$ for complex products
+\citep{BrentPercivalZimmermann2007}, implemented with the looser constant $4u$, and an absolute term for
+underflow. Products of fields are formed by a ball FFT on a grid large enough that no aliasing occurs, so each
+product is an exact trigonometric polynomial with enclosed coefficients. Constants ($\pi$, $\abs{\T}$, $Z$, $c$,
+and the final test) are evaluated in arbitrary-precision ball arithmetic with Arb \citep{Johansson2017}.
+
+\paragraph{Residual in extended precision.}
+Before projection the residual contains the $O(1)$ pressure gradient, so in double precision every coefficient of
+$E$ carries a radius near $10^{-15}$, whatever its size. $E$ is therefore also evaluated in 256-bit ball
+arithmetic, with the convolutions done as exact polynomial products in Arb, and only then stored as
+double-precision balls. Their radii are then at the rounding level of their own midpoints. The code checks that
+the two enclosures of $E$ intersect on every coefficient, and bounds $\eta$ with both. On the test problem of
+Section~\ref{sec:eta} with $d=10^{-13}$, the certified $\eta$ is $1.31\,d$ with the extended-precision residual and
+$4.25\,d$ without.
+
+\paragraph{Dual norms.}
+A functional $v\mapsto(e,v)$ with $e$ a trigonometric polynomial satisfies
+\[
+  \norm{\iota e}_{\Hs}\le\abs{\T}^{1/2}\Big(\sum_{k\ne0}\abs{k}^{-2}\,\big\lvert(\mathbb{P}e)^{\wedge}_k\big\rvert^2\Big)^{1/2},
+\]
+with $\mathbb{P}$ the Leray projector. This bounds $\delta$, $\rho_E$ and all column residuals. It is an upper
+bound only (the symmetry constraint is dropped), which is all that is needed.
+
+\paragraph{Strain bound.}
+$s_-$ uses $-\lambda_{\min}(S)\le\sqrt{2/3}\,\norm{S}_F$ for traceless symmetric $3\times3$ matrices, and a
+branch-and-bound over $\T$ for the supremum of $\norm{S(x)}_F$, with Lipschitz and second-derivative remainders
+computed from the coefficients. The supremum was certified for the state before the final polish; the polished
+state is covered by adding the Frobenius norms of the strain coefficients of the difference.
+
+\paragraph{Linear algebra.}
+Matrix products are enclosed with standard floating-point error bounds for inner products \citep{Higham2002};
+$N\times N$ products run in BLAS, which is assumed to satisfy those bounds. Two-norms of enclosed matrices are
+bounded by the geometric mean of the 1-norm and the $\infty$-norm or by a verified spectral-radius bound
+\citep{Rump2010}.
+
+\paragraph{Completeness of $V_N$.}
+The code refuses to proceed unless every lattice point with $\abs{k}<K_N$ lies inside the solve band and no point
+is within rounding of the cutoff.
+
+\paragraph{Pipeline.}
+\begin{enumerate}
+\item \emph{State.} A Newton solution from a pseudospectral solver is converted to a potential, symmetrised
+  exactly, and polished by a few Galerkin--Newton steps in the proof basis. This reduced $\delta$ from
+  $4.75\e{-9}$ to $2.26\e{-11}$.
+\item \emph{Basis.} An explicit basis of $W$ is built orbit by orbit under $\G$, and its invariance and Gram
+  matrices are verified.
+\item \emph{Columns.} One dense LU of the Galerkin matrix of $L_\mu$ on $W$ gives all $\tilde x_j$, $\tilde y_j$
+  and $\tilde z$ (floating point, not trusted).
+\item \emph{Pilot.} A sample of columns is certified and the outcome of the full run forecast, so that a hopeless
+  run stops early.
+\item \emph{Certification.} Each column's residual norm, its row of $D$ and its pairing with $\tilde z$ are
+  enclosed ($2N$ independent tasks).
+\item \emph{Bounds.} The matrices are assembled, the inverse verified, and $C_L$, $\eta$ and the test evaluated.
+\end{enumerate}
+Only stages 5 and 6, and the enclosures of $E$, $s_-$ and $Z$, enter the proof. Everything else produces
+candidates whose quality is measured a posteriori.
+
+%==========================================================================================
+\section{Results}\label{sec:results}
+
+\paragraph{The state.}
+$\ubar$ has Fourier indices $\abs{m}\le13$, $\abs{n}\le28$, $\abs{l}\le18$. It is fixed by the file
+\code{psi1.npy} with SHA-256
+\begin{center}\small\code{b2381980039d055e8f5277ba4e5a7aaf7d22ebd60296029957fd48322b32ba91}.\end{center}
+It lies on a branch of steady states that, numerically, is born in a saddle-node near $\Rey=223$ and was reached
+by continuation from $\Rey=600$ (Section~\ref{sec:outlook}).
+
+\paragraph{Certified quantities.}
+Two runs (16 and 17 November 2026) with the same state, cutoff and shift, on different trial spaces and machines.
+The second also evaluates $E$ in 256-bit arithmetic (Section~\ref{sec:computation}). All entries are rigorous
+bounds in the stated direction. Table~\ref{tab:common} lists what is common to both runs and
+Table~\ref{tab:runs} the rest.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}ll@{}}
+\toprule
+Quantity & Bound\\
+\midrule
+Residual $\delta\ge\norm{F(\ubar)}_{\Hs}$, $E$ in double precision & $\le2.2606\e{-11}$\\
+Residual $\delta\ge\norm{F(\ubar)}_{\Hs}$, $E$ in 256-bit arithmetic & $\le2.2556\e{-11}$\\
+Strain bound $s_-$ & $\le1.164980$\\
+Cutoff $K_N$; dimension $N$ of $V_N$ & $19.0860$; $4{,}640$\\
+Coercivity constant $c$ & $\ge8.019\e{-4}$\\
+Shift $\mu$ & $1.16498137$\\
+$C_B$ & $\le0.50266$\\
+$\norm{\ubar-\Ulam}_H$ & $\in[14.72159221,\ 14.72159222]$\\
+\bottomrule
+\end{tabular}
+\caption{Quantities common to both runs.}\label{tab:common}
+\end{table}
+
+\begin{table}[ht]
+\centering\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Quantity & Run 1 & Run 2\\
+\midrule
+Trial space $W$: indices; dimension & $(48,33,24)$; $79{,}613$ & $(48,35,24)$; $84{,}366$\\
+Column errors, relative ($x$; $y$) & $\le4.5\e{-4}$; $\le7.8\e{-4}$ & $\le1.64\e{-4}$; $\le4.29\e{-4}$\\
+Column errors, $\abs{\epsilon}_2$; $\abs{\epsilon'}_2$ & $\le2.51$; $\le5.15$ & $\le1.217$; $\le2.807$\\
+$\theta\ge\norm{I-RA}_2$ & $\le5.15\e{-4}$ & $\le5.08\e{-4}$\\
+$\norm{R_XKR_Y^{\top}}_2$ & $\le1.9315\e{5}$ & $\le1.9278\e{5}$\\
+$\norm{R_XK}_2$; $\norm{KR_Y^{\top}}_2$; $\norm{K}_2$ & $\le396.1$; $3880$; $9.04$ & $\le395.9$; $3880$; $9.04$\\
+$C_L\ge\norm{L^{-1}}$ & $\le2.4013\e{5}$ & $\mathbf{\le2.3267\e{5}}$\\
+$\eta$, $E$ in double precision & $\le1.4083\e{-6}$ & $\le1.3682\e{-6}$\\
+$4C_LC_B\eta$, $E$ in double precision & $\le0.6800$ & $\le0.6401$\\
+$\eta$, $E$ in 256-bit arithmetic & not computed & $\mathbf{\le5.7225\e{-9}}$\\
+$4C_LC_B\eta$, $E$ in 256-bit arithmetic & not computed & $\mathbf{\le2.677\e{-3}}$\\
+$r_*$; $r_+$ & $\le1.799\e{-6}$; $\ge6.486\e{-6}$ & $\mathbf{\le5.727\e{-9}}$; $\mathbf{\ge8.544\e{-6}}$\\
+Wall time; cores & 8.1 h; 32 & 13.4 h; 16\\
+\bottomrule
+\end{tabular}
+\caption{The two runs. Theorem~\ref{thm:main} quotes the entries in bold.}\label{tab:runs}
+\end{table}
+
+Since $r_*$ is far smaller than $\norm{\ubar-\Ulam}_H$, the solution is not the laminar flow, which proves
+Theorem~\ref{thm:main} subject to the checks of Section~\ref{sec:unchecked}. The runs are consistent: the ball of
+the second lies inside that of the first, and both uniqueness radii exceed both balls, so the two runs enclose
+the same solution.
+
+\paragraph{Tightness.}
+With $E$ in 256-bit arithmetic both factors are close to their floating-point estimates. $C_L$ is 1.21 times the
+estimate $1.92\e{5}$, and $\eta$ is within 5\% of the norm of the computed correction $\tilde z$
+($5.47\e{-9}$). With $E$ in double precision the bound on $\eta$ is 240 times larger: the interval radius of $E$,
+a difference of $O(1)$ quantities, is amplified by $\norm{R_XK}$. Both runs show this, and it is why the first run
+closed only narrowly.
+
+\paragraph{Cost.}
+Rented x86-64 machines with 132 GB of memory (Ubuntu 24.04, Python 3.12.3, numpy 2.5.3, scipy 1.18.1,
+python-flint 0.9.0). Run 1: 8.1 hours on 32 cores, about 5 of them lost to a worker-count misconfiguration, since
+fixed. Run 2: 13.4 hours on 16 cores, peak memory 92 GB.
+
+\paragraph{Predictions.}
+Forecasts were registered before each run. Run 1: four of seven held ($C_L$ within twice the floating-point
+value, column errors, $\theta$, cost). Three failed: $\eta\le3000\,\delta$ (found $62{,}000\,\delta$), a test
+value of at most 0.1 (found 0.68), and an early forecast that $2\e{4}$ unknowns would suffice. Run 2: eight of
+nine held, including the test values of both routes; the run-time forecast failed (at most 10 hours forecast,
+13.4 taken). The record is in the repository.
+
+%==========================================================================================
+\section{What has not been checked}\label{sec:unchecked}
+
+The result should be treated as a claim awaiting review until the following are done.
+\begin{enumerate}
+\item \textbf{The analysis.} Proposition~\ref{prop:fp} and Lemmas~\ref{lem:CB}--\ref{lem:rankone}; the
+  symmetric-criticality step of Section~\ref{sec:setting}; the dual-norm bound and the strain-bound chain of
+  Section~\ref{sec:computation}. These are short, but no human has yet verified them line by line.
+\item \textbf{The code against the analysis.} About 2,200 lines of Python in nine modules: ball arithmetic and
+  FFT, the extended-precision residual, residual functionals, basis construction, column certificates, matrix
+  enclosures and the final test.
+\item \textbf{The rounding model.} The bounds use a priori error models, not directed rounding. They assume IEEE
+  binary64 round-to-nearest, numpy elementwise kernels within the per-operation bounds (the complex-product bound
+  must be re-derived if a kernel uses fused multiply-add), and BLAS products within the standard inner-product
+  bound. These were not verified on the machines that ran the proof.
+\item \textbf{Independent reproduction.} The two runs use the same code, the same state and the same library
+  versions; they differ in trial space and machine. They rule out a one-off hardware fault and dependence on one
+  trial space. They are not an independent implementation, and none exists yet.
+\item \textbf{Regularity.} The solution is obtained as a weak solution in $H$. That it is smooth is standard but
+  is not written out here.
+\item \textbf{Margin.} With the extended-precision residual the test value is 0.0027, which leaves a factor of
+  about 370 for any constant that review corrects. Without it the value is 0.64 to 0.68.
+\item \textbf{Prior work.} Our search (web and arXiv, last repeated 18 November 2026) found no earlier proof of a
+  three-dimensional shear-flow exact coherent structure and no rigorous upper bound on $\ReG$. It was a keyword
+  search, not an exhaustive one.
+\end{enumerate}
+
+\paragraph{Scope.}
+One state, one Reynolds number, one box, free-slip walls. Nothing is proved about its stability, about the
+saddle-node, or about no-slip flows. $\ReG\le250$ refers to this box.
+
+%==========================================================================================
+\section{Numerical context and outlook}\label{sec:outlook}
+
+\paragraph{Where the state comes from (floating point only).}
+A steady state at $\Rey=600$ was found by the self-sustaining-process homotopy of \citet{Waleffe1997,Waleffe2003}:
+rolls, streaks, a pitchfork to a wavy streak, then removal of the artificial forcing. Continuation in $\Rey$
+shows the branch turning in a saddle-node near $\Rey=223.15$. The proved state lies on this branch at
+$\Rey=250$. Box and symmetry class follow the lower-branch states of \citet{Beaume2015}.
+
+\paragraph{Next steps this method supports.}
+\begin{itemize}
+\item \emph{A two-sided bracket.} The energy method gives a rigorous lower bound $\Rey_E\le\ReG$ for the same box.
+  It has not been computed here.
+\item \emph{Lowering the upper bound.} Towards the saddle-node $\norm{L^{-1}}$ diverges, so the present argument
+  stops short of it. Proving the saddle-node itself needs a bordered system.
+\item \emph{Further states and spectra.} The second state of the saddle-node pair, and rigorous counts of
+  unstable eigenvalues, use the same operators.
+\item \emph{No-slip walls.} Plane Couette and channel flow lose the torus structure. The coercive shift, the
+  finite-rank identity and the duality argument do not depend on it; the basis and the dual-norm computation do.
+  Feasibility has not been estimated.
+\end{itemize}
+
+%==========================================================================================
+\section{Code, data and statement on the use of AI}\label{sec:code}
+
+\paragraph{Code and data.}
+Everything is in the bundle \code{rigorous-ecs} v0.6.4:
+\begin{center}\small
+\code{rigorous-ecs\_v0.6.4\_2026-11-18.zip}\\
+SHA-256 \code{378bbb798c41c27785aa35cbe92607b0987470ce0d7f0b605a86c0accee410b8}
+\end{center}
+It contains the state, the proof code, the gates with their logs, the registered predictions and their scores,
+and the output of both runs, in the directories \code{results/targetA\_run\_2026-11-16/} and
+\code{results/targetA\_run\_2026-11-17/}.
+The first run used v0.6.1 and the second v0.6.3. Between them the code changed in two places: a worker-count fix
+and the extended-precision residual. On an x86-64 machine with 128 GB of memory and Ubuntu 24.04, one command
+reproduces the second run:
+\begin{center}\small\code{CAP\_BANDS="48,35,24" bash run.sh}\end{center}
+\ifthenelse{\equal{\depositdoi}{}}%
+  {The bundle is deposited on Zenodo in the same record as this paper.}%
+  {The bundle is deposited on Zenodo together with this paper: \href{https://doi.org/\depositdoi}{doi:\depositdoi}.}
+
+\paragraph{How the work was done.}
+Predictions and pass criteria were written down before each run, and failed runs and wrong predictions are kept
+in the repository. The method was first tested on problems with known answers (the laminar flow at $\Rey=10$ and
+40, and a perturbed laminar state).
+
+\paragraph{Use of AI.}
+The numerical search, the proof strategy, the estimates of Sections~\ref{sec:fp} to~\ref{sec:eta}, the code and
+this paper were produced with an AI system (Claude, Anthropic), which wrote the code and drafted the analysis
+under the author's direction. The proof is built so that nothing depends on trusting that system: the claim is a
+finite list of inequalities, each either proved in a few lines above or verified by code that a reader can
+inspect and run. Equally, this means the unreviewed part is exactly the AI-written analysis and code.
+Section~\ref{sec:unchecked} is the list of what a human must still check.
+
+%==========================================================================================
+\begin{thebibliography}{99}
+
+\bibitem[Beaume et~al.(2015)]{Beaume2015}
+C.~Beaume, G.~P. Chini, K.~Julien and E.~Knobloch (2015).
+\newblock Reduced description of exact coherent states in parallel shear flows.
+\newblock \emph{Phys. Rev. E} 91, 043010. \href{https://doi.org/10.1103/PhysRevE.91.043010}{doi:10.1103/PhysRevE.91.043010}.
+
+\bibitem[van~den Berg et~al.(2021)]{vdBBLvV2021}
+J.~B. van~den Berg, M.~Breden, J.-P. Lessard and L.~van Veen (2021).
+\newblock Spontaneous periodic orbits in the Navier--Stokes flow.
+\newblock \emph{J. Nonlinear Sci.} 31, article 41. \href{https://doi.org/10.1007/s00332-021-09695-4}{doi:10.1007/s00332-021-09695-4}.
+
+\bibitem[Brent et~al.(2007)]{BrentPercivalZimmermann2007}
+R.~Brent, C.~Percival and P.~Zimmermann (2007).
+\newblock Error bounds on complex floating-point multiplication.
+\newblock \emph{Math. Comp.} 76, 1469--1481.
+
+\bibitem[Darrow et~al.(2026)]{DarrowCarlsonGoluskin2026}
+D.~Darrow, E.~Carlson and D.~Goluskin (2026).
+\newblock Quartic Lyapunov functions for global fluid stability.
+\newblock Preprint, \href{https://arxiv.org/abs/2606.18232}{arXiv:2606.18232}.
+
+\bibitem[Fuentes et~al.(2022)]{FuentesGoluskinChernyshenko2022}
+F.~Fuentes, D.~Goluskin and S.~Chernyshenko (2022).
+\newblock Global stability of fluid flows despite transient growth of energy.
+\newblock \emph{Phys. Rev. Lett.} 128, 204502. \href{https://doi.org/10.1103/PhysRevLett.128.204502}{doi:10.1103/PhysRevLett.128.204502}.
+
+\bibitem[Higham(2002)]{Higham2002}
+N.~J. Higham (2002).
+\newblock \emph{Accuracy and Stability of Numerical Algorithms}, 2nd ed. SIAM, Philadelphia.
+
+\bibitem[Johansson(2017)]{Johansson2017}
+F.~Johansson (2017).
+\newblock Arb: efficient arbitrary-precision midpoint-radius interval arithmetic.
+\newblock \emph{IEEE Trans. Comput.} 66, 1281--1292. \href{https://doi.org/10.1109/TC.2017.2690633}{doi:10.1109/TC.2017.2690633}.
+
+\bibitem[Joseph(1976)]{Joseph1976}
+D.~D. Joseph (1976).
+\newblock \emph{Stability of Fluid Motions I}. Springer Tracts in Natural Philosophy 27. Springer, Berlin.
+
+\bibitem[Liu et~al.(2021)]{LiuNakaoOishi2021}
+X.~Liu, M.~T. Nakao and S.~Oishi (2021).
+\newblock Computer-assisted proof for the stationary solution existence of the Navier--Stokes equation over 3D
+  domains.
+\newblock \emph{Commun. Nonlinear Sci. Numer. Simul.}, \href{https://doi.org/10.1016/j.cnsns.2021.106223}{doi:10.1016/j.cnsns.2021.106223}.
+  \href{https://arxiv.org/abs/2101.03727}{arXiv:2101.03727}.
+
+\bibitem[Nagata(1990)]{Nagata1990}
+M.~Nagata (1990).
+\newblock Three-dimensional finite-amplitude solutions in plane Couette flow: bifurcation from infinity.
+\newblock \emph{J. Fluid Mech.} 217, 519--527. \href{https://doi.org/10.1017/S0022112090000829}{doi:10.1017/S0022112090000829}.
+
+\bibitem[Nakao et~al.(2019)]{NakaoPlumWatanabe2019}
+M.~T. Nakao, M.~Plum and Y.~Watanabe (2019).
+\newblock \emph{Numerical Verification Methods and Computer-Assisted Proofs for Partial Differential Equations}.
+  Springer Series in Computational Mathematics 53. Springer, Singapore.
+
+\bibitem[Rump(2010)]{Rump2010}
+S.~M. Rump (2010).
+\newblock Verification methods: rigorous results using floating-point arithmetic.
+\newblock \emph{Acta Numerica} 19, 287--449. \href{https://doi.org/10.1017/S096249291000005X}{doi:10.1017/S096249291000005X}.
+
+\bibitem[van Veen(2015)]{vanVeen2015}
+L.~van Veen (2015).
+\newblock Equilibria and periodic orbits in 3D Navier--Stokes flow on a periodic domain (joint work with S.~Goto).
+\newblock Abstract, Canadian Mathematical Society Winter Meeting 2015.
+  \url{https://www2.cms.math.ca/Events/winter15/abs/pdf/ctm-lvv.pdf}.
+
+\bibitem[van Veen and Goto(2015)]{vanVeenGoto2015}
+L.~van Veen and S.~Goto (2015).
+\newblock Sub critical transition to turbulence in three-dimensional Kolmogorov flow.
+\newblock Preprint, \href{https://arxiv.org/abs/1512.02570}{arXiv:1512.02570}.
+
+\bibitem[Waleffe(1997)]{Waleffe1997}
+F.~Waleffe (1997).
+\newblock On a self-sustaining process in shear flows.
+\newblock \emph{Phys. Fluids} 9, 883--900.
+
+\bibitem[Waleffe(2003)]{Waleffe2003}
+F.~Waleffe (2003).
+\newblock Homotopy of exact coherent structures in plane shear flows.
+\newblock \emph{Phys. Fluids} 15, 1517--1534. \href{https://doi.org/10.1063/1.1566753}{doi:10.1063/1.1566753}.
+
+\bibitem[Watanabe(2009)]{Watanabe2009}
+Y.~Watanabe (2009).
+\newblock A computer-assisted proof for the Kolmogorov flows of incompressible viscous fluid.
+\newblock \emph{J. Comput. Appl. Math.}, \href{https://doi.org/10.1016/j.cam.2008.03.034}{doi:10.1016/j.cam.2008.03.034}.
+
+\bibitem[Zhang(2026)]{Zhang2026}
+A.~Zhang (2026).
+\newblock A computer-assisted proof of global stability of two-dimensional plane Couette flow beyond the energy
+  method.
+\newblock Zenodo, 7 November 2026. \href{https://doi.org/10.5281/zenodo.24031059}{doi:10.5281/zenodo.24031059}.
+
+\end{thebibliography}
+
+\end{document}

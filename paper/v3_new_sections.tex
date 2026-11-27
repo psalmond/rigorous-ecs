@@ -1,0 +1,219 @@
+%==========================================================================================
+% (new sections of version 3 start here)
+%==========================================================================================
+\section{A second state: \texorpdfstring{$\Rey=224$}{Re = 224}}\label{sec:second}
+
+The same argument and the same code were applied to a state on the same branch, nearer its saddle-node. This
+section gives the numbers behind Theorem~\ref{thm:second}. There has been one run.
+
+\paragraph{The state.}
+The state at $\Rey=250$ was continued in $\Rey$ by a floating-point Galerkin--Newton method in the proof basis,
+on the indices $\abs{m}\le8$, $\abs{n}\le20$, $\abs{l}\le10$, through $\Rey=240$, 230, 226, 225 and 224. A rule
+fixed before the continuation chose the lowest of these for which a forecast of the test value stayed below 0.05;
+it chose 224. That state was then polished on the indices $\abs{m}\le13$, $\abs{n}\le28$, $\abs{l}\le18$, as at
+$\Rey=250$. The resulting $\ubar$ is fixed by the file \code{results/cap\_targetRe224/psi1.npy} with SHA-256
+\begin{center}\small\code{f3b219fddf4edb4db16db3a45c739502c38dba4daf428f4ec82dc4742400b88e}.\end{center}
+Nothing in the proof depends on how $\ubar$ was found.
+
+\paragraph{Certified quantities.}
+One run, on 25 November 2026, with the trial space of the second run at $\Rey=250$. Table~\ref{tab:second} lists
+the bounds; all are rigorous in the stated direction.
+
+\begin{table}[ht]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Quantity & $\Rey=224$ & $\Rey=250$, run 2\\
+\midrule
+Residual $\delta$, $E$ in 256-bit arithmetic & $\le2.4483\e{-11}$ & $\le2.2556\e{-11}$\\
+Strain bound $s_-$; shift $\mu$ & $\le1.162534$; $1.16253483$ & $\le1.164980$; $1.16498137$\\
+Cutoff $K_N$; dimension $N$ of $V_N$ & $18.0473$; $3{,}905$ & $19.0860$; $4{,}640$\\
+Coercivity constant $c$ & $\ge8.949\e{-4}$ & $\ge8.019\e{-4}$\\
+$\norm{\ubar-\Ulam}_H$ & $\in[15.27865867,\ 15.27865869]$ & $\in[14.72159221,\ 14.72159222]$\\
+Trial space $W$: indices; dimension & $(48,35,24)$; $84{,}366$ & the same\\
+Column errors, relative ($x$; $y$) & $\le7.3\e{-5}$; $\le2.2\e{-4}$ & $\le1.64\e{-4}$; $\le4.29\e{-4}$\\
+Column errors, $\abs{\epsilon}_2$; $\abs{\epsilon'}_2$ & $\le0.438$; $\le1.110$ & $\le1.217$; $\le2.807$\\
+$\theta\ge\norm{I-RA}_2$ & $\le1.593\e{-3}$ & $\le5.08\e{-4}$\\
+$\norm{R_XKR_Y^{\top}}_2$ & $\le9.6159\e{5}$ & $\le1.9278\e{5}$\\
+$\norm{R_XK}_2$; $\norm{KR_Y^{\top}}_2$; $\norm{K}_2$ & $\le1783.6$; $14676$; $37.11$ & $\le395.9$; $3880$; $9.04$\\
+$C_L\ge\norm{L^{-1}}$ & $\mathbf{\le1.1288\e{6}}$ & $\le2.3267\e{5}$\\
+$\eta$, $E$ in 256-bit arithmetic & $\mathbf{\le5.4029\e{-8}}$ & $\le5.7225\e{-9}$\\
+$4C_LC_B\eta$, $E$ in 256-bit arithmetic & $\mathbf{\le0.12263}$ & $\le2.677\e{-3}$\\
+$r_*$; $r_+$ & $\mathbf{\le5.5795\e{-8}}$; $\mathbf{\ge1.7066\e{-6}}$ & $\le5.727\e{-9}$; $\ge8.544\e{-6}$\\
+$\eta$, $E$ in double precision & $\le6.3093\e{-6}$ & $\le1.3682\e{-6}$\\
+$4C_LC_B\eta$, $E$ in double precision & bound $14.32$: no conclusion & $\le0.6401$\\
+Wall time; cores; peak memory & 9.5 h; 16; 87 GB & 13.4 h; 16; 92 GB\\
+\bottomrule
+\end{tabular}
+\caption{The run at $\Rey=224$, beside the second run at $\Rey=250$. Theorem~\ref{thm:second} quotes the entries
+in bold. $C_B\le0.50266$ in both.}\label{tab:second}
+\end{table}
+
+With these numbers Proposition~\ref{prop:fp} applies, and $r_*$ is far smaller than $\norm{\ubar-\Ulam}_H$. This
+proves Theorem~\ref{thm:second}, subject to the checks of Section~\ref{sec:unchecked}.
+
+\paragraph{Tightness, and what changed towards the saddle-node.}
+$C_L$ is 1.50 times the floating-point estimate of $\norm{L^{-1}}$ ($7.54\e{5}$, on the continuation indices),
+against 1.21 at $\Rey=250$. The bound on $\eta$ is $2207\,\delta$, against $254\,\delta$. Its two parts behave
+differently. The shifted part, $\norm{L_\mu^{-1}E}_H\le5.18\e{-9}$, is as at $\Rey=250$ ($5.54\e{-9}$). The
+correction part, $\mu\norm{XKq}_H\le4.89\e{-8}$, was $1.87\e{-10}$ at $\Rey=250$: it has grown by a factor of
+about 260 while $\norm{L^{-1}}$ grew by a factor of 4. So the remark of Section~\ref{sec:fp}, that $E$ has almost
+no component along the nearly singular direction, holds less well at $\Rey=224$; the test still gains a factor of
+500 over the usual form, which evaluates to 63 here. With $E$ in double precision the bound on the test value is
+14.32 and nothing follows: at this Reynolds number the extended-precision residual is necessary.
+
+\paragraph{Predictions.}
+Eleven forecasts were registered before the run. Nine held: the stage-one numbers, $\theta$, the column errors,
+$C_L$ (forecast $1.28\e{6}$), the failure of the double-precision route (forecast 14), memory, run time, and the
+two forecasts for the sign of Section~\ref{sec:instability}. Two failed, for one reason: $\eta$ was forecast at
+$7.6\e{-9}$ with a pass criterion of $2\e{-8}$, and with it a test value of 0.02 with a criterion of 0.06. The
+forecast let the correction part of $\eta$ grow like the square of $\norm{L^{-1}}$, an exponent fitted to the
+single run at $\Rey=250$ and not measured at the target. The proof closes with a factor of 8 to spare where 50
+was forecast. A state nearer the saddle-node should not be attempted on the strength of the same formula.
+
+%==========================================================================================
+\section{Instability: a determinant criterion}\label{sec:instability}
+
+The finite-rank identity of Lemma~\ref{lem:rank} reduces the invertibility of the linearisation to that of an
+$N\times N$ matrix. The same reduction, applied to the linearisation shifted by a real number $\sigma$, turns the
+sign of one determinant into a proof of instability. That the parity of the number of real unstable eigenvalues
+of a steady state is the sign of a determinant is classical (it is the content of the Leray--Schauder index),
+and finite determinants have been used recently to locate unstable eigenvalues of a steady Euler flow
+\citep{CaoLaboraEtAl2026}. The usual route in computer-assisted proofs is different: control the spectrum of the
+linearisation itself \citep[for instance][in one space dimension]{BredenCadiotZurek2026}, or prove an unstable
+eigenpair by a second fixed-point argument. For the operator of this paper either would need bounds as costly
+as the existence proof. The criterion below needs only the sign of the determinant
+of a matrix that the existence proof has already formed. We give a self-contained proof.
+
+\paragraph{Setting.}
+Let $\ubar$, $L$, $c$, $\mu$, $V_N$, $G$, $C$ and $A=G-\mu C$ be as in Sections~\ref{sec:inverse}
+and~\ref{sec:columns}, and suppose the hypotheses of Proposition~\ref{prop:fp} hold with $4C_LC_B\eta<1$. Let
+$u=\ubar+w$ be the solution it gives, $\norm{w}_H\le r_*$. The linearisation at the solution is
+\[
+  DF(u)=L+P,\qquad Pv=B(w,v)+B(v,w).
+\]
+The Navier--Stokes equations linearised about $u$ read $\iota\,\partial_tv+DF(u)v=0$ in weak form, and
+$e^{\sigma t}v$ is a solution exactly when $DF(u)v+\sigma\,\iota v=0$.
+
+\begin{proposition}[determinant criterion]\label{prop:det}
+In this setting suppose $c>C_Br_*$ and $\det A<0$. Then there are $\sigma>0$ and $v\in H$, $v\ne0$, with
+\[
+  DF(u)v+\sigma\,\iota v=0 .
+\]
+Moreover $\sigma<s_-$.
+\end{proposition}
+
+\begin{proof}
+\emph{A family of coercive operators.} By Lemma~\ref{lem:CB}, $\norm{P}_{H\to\Hs}\le2C_Br_*$. Since $w$ is
+divergence-free, $((w\cdot\nabla)v,v)=0$, so $\ip{Pv}{v}=((v\cdot\nabla)w,v)\ge-C_Br_*\norm{v}_H^2$. For
+$\sigma\ge0$ and $t\in[0,1]$ put
+\[
+  M_{\sigma,t}=L_\mu+\sigma\,\iota+tP,\qquad\text{so that}\qquad L+tP+\sigma\,\iota=M_{\sigma,t}-\mu\,\iota\,\Pi_N .
+\]
+By Lemma~\ref{lem:shift},
+$\ip{M_{\sigma,t}v}{v}\ge c'\norm{v}_H^2+\sigma\norm{v}_{L^2}^2$ with $c'=c-C_Br_*>0$. So $M_{\sigma,t}$ is
+invertible with $\norm{M_{\sigma,t}^{-1}}_{\Hs\to H}\le1/c'$ (Lax--Milgram). Define the $N\times N$ matrices and the
+function
+\[
+  C(\sigma,t)_{ij}=\big(\varphi_i,\,M_{\sigma,t}^{-1}\iota\varphi_j\big),\qquad
+  A(\sigma,t)=G-\mu\,C(\sigma,t),\qquad d(\sigma,t)=\det A(\sigma,t).
+\]
+Then $A(0,0)=A$.
+
+\emph{A singular matrix gives a kernel.} Suppose $A(\sigma,t)p=0$ with $p\ne0$. Put
+$x_j=M_{\sigma,t}^{-1}\iota\varphi_j$ and $v=\mu\sum_jp_jx_j$. Then $(\varphi_i,v)=\mu(C(\sigma,t)p)_i=(Gp)_i$ for
+every $i$, so $\Pi_Nv=\sum_jp_j\varphi_j$, which is not zero because the $\varphi_j$ are a basis. Hence $v\ne0$,
+and $M_{\sigma,t}v=\mu\sum_jp_j\,\iota\varphi_j=\mu\,\iota\,\Pi_Nv$, that is
+\[
+  (L+tP+\sigma\,\iota)\,v=0 .
+\]
+
+\emph{Continuity.} For two parameter pairs $a$, $b$ we have $M_a^{-1}-M_b^{-1}=M_a^{-1}(M_b-M_a)M_b^{-1}$, the
+inverses are bounded by $1/c'$, and $M_b-M_a=(\sigma_b-\sigma_a)\iota+(t_b-t_a)P$ is small in the norm of
+operators from $H$ to $\Hs$ when $b$ is close to $a$. So $C(\sigma,t)$, and with it $d$, is continuous on
+$[0,\infty)\times[0,1]$.
+
+\emph{From $\ubar$ to $u$ at $\sigma=0$.} $L$ is invertible, and $L+tP=L(I+tL^{-1}P)$ with
+$\norm{L^{-1}P}_{H\to H}\le2C_LC_Br_*<1$, because $r_*<1/(2C_LC_B)$ when $4C_LC_B\eta<1$. So $L+tP$ is invertible
+for every $t\in[0,1]$. A singular $A(0,t)$ would give it a kernel, so $d(0,t)\ne0$ for those $t$. By continuity $d(0,1)$ has the
+sign of $d(0,0)=\det A$, which is negative.
+
+\emph{Large $\sigma$ at $t=1$.} Let $x=M_{\sigma,1}^{-1}\iota\varphi_j$. Testing its equation with $x$ gives
+$c'\norm{x}_H^2+\sigma\norm{x}_{L^2}^2\le(\varphi_j,x)\le\norm{\varphi_j}_{L^2}\norm{x}_{L^2}$, hence
+$\norm{x}_{L^2}\le\norm{\varphi_j}_{L^2}/\sigma$ and
+$\abs{C(\sigma,1)_{ij}}\le\norm{\varphi_i}_{L^2}\norm{\varphi_j}_{L^2}/\sigma$. So $d(\sigma,1)\to\det G>0$ as
+$\sigma\to\infty$.
+
+\emph{Conclusion.} The function $d(\cdot,1)$ is continuous on $[0,\infty)$, negative at $0$ and positive for
+large $\sigma$. It vanishes at some $\sigma>0$, and there $L+P+\sigma\,\iota=DF(u)+\sigma\,\iota$ has a nontrivial
+kernel. For the bound on $\sigma$, test the eigen-equation with $v$:
+\[
+  \sigma\norm{v}_{L^2}^2=-\frac1{\Rey}\norm{v}_H^2-\big((v\cdot\nabla)\ubar,v\big)-\big((v\cdot\nabla)w,v\big)
+  \le s_-\norm{v}_{L^2}^2-\Big(\frac1{\Rey}-C_Br_*\Big)\norm{v}_H^2<s_-\norm{v}_{L^2}^2,
+\]
+since $C_Br_*<c<1/\Rey$.
+\end{proof}
+
+Three remarks on what the proposition says. First, $v$ lies in $H$, and by the argument of
+Section~\ref{sec:setting} (the map $DF(u)+\sigma\iota$ is $\G$-equivariant because $u$ is $\G$-invariant) the
+equation then holds against all divergence-free test functions: $v$ is an eigenfunction of the full free-slip
+problem, not only of the problem restricted to the symmetry class. Second, the criterion is one-sided. If
+$\det A>0$ nothing follows; the base flow may still be unstable, as the last of the tests below shows. Third, it gives one real eigenvalue. It does not give the number of unstable eigenvalues,
+it gives no lower bound on $\sigma$, and nonlinear instability is not claimed here.
+
+\paragraph{The sign of $\det A$.}
+$A$ is not known exactly, but the existence proof holds a matrix $R$ of double-precision numbers with
+$\norm{I-RA}_2\le\theta<1$ (Section~\ref{sec:columns}). For $t\in[0,1]$ the matrix $I-t(I-RA)$ is invertible, so
+its determinant, which is continuous in $t$ and equals 1 at $t=0$, is positive at $t=1$: $\det(RA)>0$. Hence
+\[
+  \operatorname{sign}\det A=\operatorname{sign}\det R ,
+\]
+and $R$ is an explicit matrix. Its sign is verified as follows. Compute in floating point a factorisation with
+row interchanges, $\Pi R\approx\hat L\hat U$, and from it an exactly unit lower triangular $X_L\approx\hat L^{-1}$
+and an exactly upper triangular $X_U\approx\hat U^{-1}$ (the computed inverses with the entries on the wrong side
+of the diagonal set to zero). Enclose $E_\Pi=X_L(\Pi R)X_U-I$ with the rigorous matrix products of
+Section~\ref{sec:computation}. If $\norm{E_\Pi}_\infty<1$ then, by the same continuity argument,
+$\det X_L\cdot\det(\Pi R)\cdot\det X_U=\det(I+E_\Pi)>0$. Since $\det X_L=1$ and $\det X_U$ is the product of its
+diagonal,
+\[
+  \operatorname{sign}\det R=\operatorname{sign}(\Pi)\cdot\prod_i\operatorname{sign}\,(X_U)_{ii} .
+\]
+The parity of the permutation and the signs of the diagonal entries are exact. If $\norm{E_\Pi}_\infty<1$
+cannot be shown the routine reports that the sign is not verified. It does not enter the existence proof and
+cannot make it fail.
+
+\paragraph{Tests of the criterion.}
+Before it was applied to a proved state, the sign routine and the criterion were tested on cases with known
+answers; the forecasts were registered first.
+\begin{itemize}
+\item The sign routine against exact rational determinants on 360 random matrices, including permutations and
+  ill-conditioned cases: 354 signs verified, none wrong, 6 reported as not verified.
+\item The pipeline's self-test, a perturbed laminar flow at $\Rey=10$, which is stable: verified sign $+1$.
+\item A parallel flow with an inflectional profile, $\sqrt2\sin(3\pi y/2)\,e_x$, taken as base flow at $\Rey=30$,
+  with the full rigorous chain ($N=780$, $\theta\le4.8\e{-7}$): verified sign $-1$. In floating point its
+  linearisation in the symmetry class has seven unstable eigenvalues, one of them real. The steps of the proof
+  above with $t=0$ do not need the base flow to be a steady solution.
+\item The same flow at $\Rey=25$ ($N=586$): verified sign $+1$. In floating point it has two unstable
+  eigenvalues, a complex pair. The flow is unstable and the criterion is silent, as it must be.
+\end{itemize}
+A first attempt at the third test, on a smaller trial space, could not verify the inverse ($\theta$ bounded only
+by 1.1) and is kept in the repository as a failed run.
+
+\paragraph{Result at $\Rey=224$.}
+In the run of Section~\ref{sec:second},
+\begin{gather*}
+  \operatorname{sign}\det R=-1,\qquad \norm{E_\Pi}_\infty\le7.05\e{-6},\qquad \theta\le1.593\e{-3},\\
+  c\ge8.949\e{-4},\qquad C_Br_*\le2.81\e{-8}<c .
+\end{gather*}
+So Proposition~\ref{prop:det} applies to the solution of Theorem~\ref{thm:second}, which proves
+Theorem~\ref{thm:instab}, subject to the checks of Section~\ref{sec:unchecked}, with $0<\sigma<1.1626$. In
+floating point, on the continuation indices, the linearisation at this state has five unstable eigenvalues in
+the symmetry class: $0.0560\pm0.2704i$, $0.0247$ and $0.0185\pm0.9102i$. The one real eigenvalue agrees with the
+sign. The nearly singular direction of $L$ is a different eigenvalue: in floating point it is real and stable
+($-0.0065$), as expected for the eigenvalue that vanishes at the saddle-node.
+
+\paragraph{The state at $\Rey=250$.}
+The sign has not been evaluated for the solution of Theorem~\ref{thm:main}: the two runs at $\Rey=250$ were made
+before the criterion existed and did not keep $R$. In floating point that state has the same pattern of five
+unstable eigenvalues, one real ($0.0357$), and the determinant is negative. One further run would settle it.
+

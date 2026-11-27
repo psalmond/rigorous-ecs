@@ -1,0 +1,4 @@
+psi.npy sha256 matches polish.json: True
+   strain(Frobenius route): Sup0=5.361e+00 Lip1=3.002e+01 Lip2=2.427e+02  Hessian bound Hg=5.980e+02 (crude 4.404e+03); diag(H)=[  4.48298816 362.50755961 231.05405761]
+   strain(Frobenius route): sup ||S||_F^2 in [1.976469, 2.035761] -> s_minus <= sqrt(2/3 sup) = 1.164978  (329504 evaluations; converged)
+RERUN: s_up_frob = 1.1649780044929472 (329504 evaluations, 723s); stored in scalars.json: 1.1649780044929472; identical: True

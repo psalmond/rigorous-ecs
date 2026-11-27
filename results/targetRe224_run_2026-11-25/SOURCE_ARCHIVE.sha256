@@ -1,0 +1,2 @@
+b02928ac59e0c52348a08c63e8b2f6b64517806c97272dd992d407cb2a0a2f17  targetRe224_results_2026-11-25_1652.tar.gz  (archive returned from the cloud run; uploaded as b4e4fcf0-targetRe224_results_2026-11-25_1652.tar.gz)
+4d07ce0402705f4324cc678f38ca8585f6decf23710c250b7a6d49d49bd07e3e  rigorous-ecs_v0.6.8_2026-11-23.zip  (bundle that was run, according to the author; the results archive does not record a hash of the source. The log shows the sign step, which exists from v0.6.7; the code of v0.6.7 and v0.6.8 is identical)

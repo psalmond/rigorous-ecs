@@ -1,14 +1,14 @@
 cff-version: 1.2.0
 message: "If you use this code or its results, please cite the paper below."
 title: "rigorous-ecs"
-abstract: "Code and results for a computer-assisted proof of a nontrivial steady state of Waleffe flow at Re = 250."
+abstract: "Code and results for computer-assisted proofs of nontrivial steady states of Waleffe flow at Re = 250 and Re = 224."
 type: software
 authors:
   - family-names: Salmond
     given-names: Pete
     orcid: "https://orcid.org/0009-0007-0031-4498"
-version: "0.6.4"
-date-released: "2026-11-18"
+version: "0.6.10"
+date-released: "2026-11-27"
 license: MIT
 repository-code: "https://github.com/psalmond/rigorous-ecs"
 keywords:
@@ -20,11 +20,11 @@ keywords:
   - interval arithmetic
 preferred-citation:
   type: article
-  title: "A computer-assisted proof of a nontrivial steady state of Waleffe flow at Re = 250"
+  title: "Computer-assisted proofs of nontrivial steady states of Waleffe flow at Re = 250 and Re = 224"
   authors:
     - family-names: Salmond
       given-names: Pete
       orcid: "https://orcid.org/0009-0007-0031-4498"
   year: 2026
-  doi: "10.5281/zenodo.24333832"
+  doi: "10.5281/zenodo.24582046"
   status: preprint

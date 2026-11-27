@@ -19,3 +19,12 @@
 2026-11-17T04:10:51Z PREDICTIONS_STAGEIX.md (amendment 18: gate S7 and second cloud run, before either) sha256=1b1c4f46972fefd1404e56f0b24591450dd9a7bbd92ed8dc2c2840131cbba27b commit=66a1d65
 2026-11-17T04:20:36Z PREDICTIONS_STAGEIX.md (amendment 19, score of S7) sha256=ce2b7a1b20edefe7a50489671e5893e3e309445ca28995dc66f771537fd4f8d4 commit=dad3940
 2026-11-18T04:24:24Z PREDICTIONS_STAGEIX.md (amendment 20, scores of the second cloud run) sha256=3b96d1d76c3f74a3c42836f2c2a61098cb2de3647236d1933b728a60a46fe510 commit=cb32702
+2026-11-19T08:26:16Z PREDICTIONS_STAGEIX.md (amendment 21: A1 energy stability, before the computation; A0 skipped by the author) sha256=0acb64e626de56b10a66e65e17be7fec1de74681018f231ec7710ddc90bc26d4 commit=96b23cb
+2026-11-19T08:28:27Z PREDICTIONS_STAGEIX.md (amendment 22, scores of A1) sha256=7db49ccf9c1881aa4857fc03e1c056691c1a57c5e9bfa90e015537cc887439d5 commit=3df2701
+2026-11-19T08:34:59Z PREDICTIONS_STAGEIX.md (amendment 23: A2 sandbox part, before any A2 computation) sha256=f7b8ed48b7d831728842ee321f241342a88a05758ddc1ecc952a902f5c8515f5 commit=529dc6b
+2026-11-19T09:33:39Z PREDICTIONS_STAGEIX.md (amendment 24: scores of A2 sandbox part; forecast for the Re = 224 cloud run, before the run) sha256=3dce2aac02bcc4de58505c2fa0a977fbb3a6eec3040f69ae529c72850f88282a commit=75c77c3
+2026-11-20T08:33:19Z PREDICTIONS_STAGEIX.md (amendment 25: observables and instability criterion, before any computation) sha256=5865f36f5684ac5b560151e3fc8c83a9cc251cb5effddc5153afdf2e87660d31 commit=b2e39fd
+2026-11-20T09:17:39Z PREDICTIONS_STAGEIX.md (amendment 26: scores of amendment 25; predictions for cloud runs with the sign step, before any such run) sha256=633b1fb62276e47f2d4f2c4ef70c551083caeb93edd7cf6564d01cacf5391462 commit=0ee42a2
+2026-11-25T17:55:44Z PREDICTIONS_STAGEIX.md (amendment 27: scores of the Re = 224 cloud run of 2026-11-25) sha256=89c69b4b9c1d9623620636945340abff13296d7139d1cc279d9c11dc2a340607 commit=4831ba3
+2026-11-25T18:05:21Z PREDICTIONS_STAGEIX.md (amendment 28: observables of the Re = 224 state, before the computation) sha256=b1b0c433e0818eafae16394380627072128b99e9d35a731f45481f772a206ba2 commit=b5a2add
+2026-11-25T18:13:09Z PREDICTIONS_STAGEIX.md (amendment 29: scores of amendment 28) sha256=b87d598ded1b319d075b71de91568a26da824f6819dec0c920d72d5c8e17d3e6 commit=ad3da3e

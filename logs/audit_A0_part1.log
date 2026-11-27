@@ -1,0 +1,6 @@
+T1 PASS  complex multiply paths: contiguous: no FMA 2848/4001, FMA on the first product 4001/4001, FMA on the second product 2125/4001; strided: no FMA 2848/4001, FMA on the first product 4001/4001, FMA on the second product 2125/4001; scalar: no FMA 2000/2000, FMA on the first product 1363/2000, FMA on the second product 1410/2000; unaligned: no FMA 2848/4001, FMA on the first product 4001/4001, FMA on the second product 2125/4001.  Largest observed error: complex multiply 1.769 u|z||w| (code assumes 4), np.abs(complex) 2.161 u (slack needed < 4), np.exp(1j t), |t| <= 700: 0.979 u (code assumes 4)
+T4 PASS  1024 output coefficients (lengths 8 to 64, three axes, both directions): 0 not contained; largest (needed radius)/(returned radius) = 0.997
+T5 PASS  544 entries (dense and sparse, interval inputs, cancelling columns): 0 not contained; largest (needed radius)/(returned radius) = 1.000
+T6 PASS  80 pairings: largest |(e, v)| / (||e||_H* ||v||_H) = 0.0690 (must be <= 1); Leray and group projection change the pairing with H by 2.0e-14 (relative); on the Riesz representer the bound is attained to 9.3e-13
+T7 PASS  Kronecker-packed Arb convolution against a brute-force convolution: relative difference 2.2e-16
+AUDIT TESTS: all attacks failed to break anything

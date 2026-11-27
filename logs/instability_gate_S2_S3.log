@@ -1,0 +1,12 @@
+[08:39:31 +   0.0m] STAGE 1 state: PASS  Re = 10, state band (2, 3, 2), delta <= 2.3632e-05, s_minus <= 1.149270, C_B <= 0.5027, ||ubar - U_lam||_H >= 0.0001
+[08:39:32 +   0.0m] STAGE 2 basis: PASS  1398 functions, N = dim V_N = 77, K_N = 4.7957, 1/c = 20.0; exact invariance verified; needs about 4 GB RAM, 8 GB available  (1s)
+[08:39:36 +   0.1m] STAGE 3 columns: PASS  1398 x 1398 float system, 154 columns  (0.1 min)
+[08:39:45 +   0.2m] STAGE 4 pilot: PASS  37 sample columns: max eps = 1.66e-07 (relative 2.03e-09), predicted ||I - RA|| ~ 3.29e-11 (column errors 9.3e-18 + rounding 3.3e-11; need < 0.5), float ||K|| ~ 3.843e-02; 0.5 s and 0.1 GB per column, 2 workers -> about 0.0 h to certify the rest
+[08:39:54 +   0.4m] STAGE 5 certify: PASS  154 certified columns: max eps = 1.66e-07, max eta = 3.30e-07, |eps|_2 = 1.94e-07, |eta|_2 = 4.25e-07  (0.00 h)
+[08:39:54 +   0.4m]    sign det(G - mu C) = +1  (verified: ||X_L Pi R X_U - I||_inf <= 1.52e-13; ||R_X|| <= 1.1711e+02, ||R_Y|| <= 1.1711e+02)
+[08:39:55 +   0.4m] STAGE 6 bounds: PASS  C_L <= 4.507892e+01, eta <= 1.2976e-04 (5 x delta), 4 C_L C_B eta <= 1.176e-02 < 1, r* <= 1.301e-04; laminar flow at distance d = 0.0001: r*/d = 1.30 (must be in [1, 3])
+[08:39:55 +   0.4m]    instability criterion: det(G - mu C) > 0 verified; the criterion is silent (an even number of real positive eigenvalues, possibly none)
+[08:39:55 +   0.4m] RESULT: SELFTEST PASSED: the pipeline proves the (laminar) solution near the perturbed state
+[08:40:37 +   0.7m] STAGE 1 state: PASS  Re = 250, state band (13, 28, 18), delta <= 2.2556e-11, s_minus <= 1.164980, C_B <= 0.5027, ||ubar - U_lam||_H >= 14.7216
+[08:41:35 +   1.7m] STAGE 2 basis: FAIL  84366 functions, N = dim V_N = 4640, K_N = 19.0860, 1/c = 1247.0; exact invariance verified; needs about 82 GB RAM, 7 GB available  (58s)
+[08:41:35 +   1.7m] RESULT: NOT PROVED (band (48, 35, 24) needs about 82 GB but only 7 GB is available)

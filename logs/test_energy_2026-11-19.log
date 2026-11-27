@@ -1,0 +1,14 @@
+T1 block ( 0.5, 2.0): form +0.381618651944 / +0.381618651944  L2 31.0558201460 / 31.0558201460  grad 1071.685550354 / 1071.685550354  div 2.7e-15  wall 1.5e-14
+T1 block ( 1.5,-2.0): form -0.894294616885 / -0.894294616885  L2 24.4326537197 / 24.4326537197  grad 1156.020764844 / 1156.020764844  div 2.8e-15  wall 1.8e-14
+T1 block (-1.0, 4.0): form +0.430344087095 / +0.430344087095  L2 30.3401547335 / 30.3401547335  grad 1573.478230282 / 1573.478230282  div 6.0e-15  wall 6.7e-15
+T1 block ( 2.0, 0.0): form +4.083236942323 / +4.083236942323  L2 19.3618510046 / 19.3618510046  grad 728.771950402 / 728.771950402  div 2.0e-15  wall 1.1e-14
+T1 block ( 0.0, 2.0): form -2.980269515659 / -2.980269515659  L2 29.6985354578 / 29.6985354578  grad 1327.756079607 / 1327.756079607  div 3.7e-15  wall 1.1e-14
+T1 block ( 0.5, 0.5): form +0.879631709602 / +0.879631709602  L2 21.4303344265 / 21.4303344265  grad 922.422889999 / 922.422889999  div 1.3e-15  wall 1.3e-14
+T1 PASS   worst discrepancy 5.81e-14
+T2 quadrature Rayleigh quotient 0.129963974192085; certified enclosure [0.129963974192086, 0.129963974192216]; 1/lambda = 7.694439987823; div 0.0e+00; wall 5.2e-17
+T2 PASS   relative difference 1.37e-14
+T3 certificate at lambda_f(1+1e-10): True   at lambda_f(1-1e-10): False
+T3 random symmetric matrix with one eigenvalue +1e-09: certified = True
+T3 random symmetric matrix with one eigenvalue -1e-09: certified = False
+T3 PASS
+ALL PASS

@@ -1,0 +1,2 @@
+det_sign: 354 correct, 0 WRONG, 6 not verified, 0 exactly singular; largest condition number among the verified: 3.8e+24
+TEST det_sign: PASS

@@ -1,0 +1,8 @@
+=== targetRe224 polished state: band (13, 28, 18)
+   delta = ||F(ubar)||_H* <= 2.4568e-11;  ||ubar - U_lam||_H in [15.278659, 15.278659];  ||ubar1 - ubar0||_H <= 1.262e-04;  s_minus <= 1.162303 + 2.302e-04 = 1.162534
+STATE: delta 6.067e-07 -> 2.457e-11; s_minus <= 1.162534  (13s)
+[09:27:32 +   0.2m]    delta = ||F(ubar)||_H* <= 2.4568e-11;  ||ubar - U_lam||_H in [15.278659, 15.278659];  ||ubar1 - ubar0||_H <= 1.262e-04;  s_minus <= 1.162303 + 2.302e-04 = 1.162534
+[09:27:57 +   0.6m]    residual E in 256-bit Arb: delta <= 2.4483e-11 (double-precision route 2.4568e-11); H* norm of the interval radii 1.04e-12 -> 1.73e-26; the two enclosures intersect on every coefficient (worst |difference|/(sum of radii) = 5.64e-04)  (26s)
+[09:27:58 +   0.6m] STAGE 1 state: PASS  Re = 224, state band (13, 28, 18), delta <= 2.4483e-11, s_minus <= 1.162534, C_B <= 0.5027, ||ubar - U_lam||_H >= 15.2787
+[09:28:58 +   1.6m] STAGE 2 basis: FAIL  84366 functions, N = dim V_N = 3905, K_N = 18.0473, 1/c = 1117.3; exact invariance verified; needs about 78 GB RAM, 7 GB available  (60s)
+[09:28:58 +   1.6m] RESULT: NOT PROVED (band (48, 35, 24) needs about 78 GB but only 7 GB is available)

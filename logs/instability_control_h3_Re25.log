@@ -1,0 +1,13 @@
+[   0.0m] === control: U = sqrt2 sin(3 pi y/2) e_x, Re = 25, solve band (20, 26, 5); s_minus <= 3.332162, K_N = 9.5822, mu = 3.332166
+[   0.1m]    basis: 5976 functions on the solve band (20, 26, 5)  (4.1s)
+[   0.1m]    N = dim V_N = 586
+[   0.9m]    Galerkin matrix 5976 x 5976 assembled with 2 workers (52.1s)
+[   1.0m]    LU done (2.0s)
+[   1.0m]    1172 numerical columns solved (1.3s)
+[   6.0m]    certified 586 columns with 2 workers: max eps = 3.37e-02, max eta = 5.76e-02; 1.0 s and 0.13 GB per column-pair worker  (299.5s)
+[   6.0m]    rigorous N x N matrices assembled (1.4s)
+[   6.0m]    [fast 2-norm route] ||I-RA|| <= 2.18e-08 (computed part 4.26e-09, column-error part 1.76e-08); ||R_X K R_Y^T|| <= 2.8730e+02, ||R_X K|| <= 3.862e+00, ||K R_Y^T|| <= 4.996e+00, ||K|| <= 1.654e-01;  C_L <= 1.229505e+03
+[   6.0m]    sign det(G - mu C) = +1  (verified: ||X_L Pi R X_U - I||_inf <= 1.65e-11; ||R_X|| <= 2.1197e+02, ||R_Y|| <= 2.1927e+02)
+[   6.0m] RIGOROUS: N = 586, nb = 5976, ||I - RA|| <= 2.18e-08, C_L <= 1.2295e+03, verified sign det(G - mu C) = +1
+[   8.2m] FLOAT:    2 eigenvalues with positive real part, 0 real: +0.0693+1.3324i, +0.0693-1.3324i
+[   8.2m] CONTROL PASS: verified sign +1, (-1)^(real positive eigenvalues) = +1

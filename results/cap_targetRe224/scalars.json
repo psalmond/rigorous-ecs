@@ -1,0 +1,17 @@
+{
+ "Re": 224.0,
+ "band": [
+  8,
+  20,
+  10
+ ],
+ "delta": 6.066527408361797e-07,
+ "ubar_minus_lam_H": 15.278658495342272,
+ "s_samp_frob": 1.1444240561728471,
+ "psi0_sha256": "c513289120b6e43ce904c72eedd8f37b24cd21e6173d33fa2bd057c5acdd076f",
+ "s_up_frob": 1.1623034555552119,
+ "s_up": 1.1623034555552119,
+ "strain_evals": 322144,
+ "CL_float": 753913.7,
+ "CL_float_source": "scripts/cont_proof.py, band (8,20,10), logs/A2_cont_proof_8_20_10.log"
+}

@@ -1,0 +1,8 @@
+target targetA: Re = 250, state indices (13,28,18), r* = 5.726250e-09
+  ||grad ubar||^2 / ||grad U_lam||^2 = 0.4437755368722531      (U_lam, ubar)/|T| = 0.4437755368722530     difference 4.114e-17
+  D/D_lam of the solution, gradient form:  [0.4437755364857507, 0.4437755372587555]   width 7.73e-10
+  D/D_lam of the solution, forcing form:   [0.4437755365821578, 0.4437755371623482]   width 5.80e-10
+  the two enclosures intersect: True
+  intersection: D/D_lam in [0.443775536582, 0.443775537162]
+  E/E_lam of the solution:                 [0.3162841942247793, 0.3162841962749459]   width 2.05e-09
+  (float) energy fraction in streamwise-varying modes of ubar: 0.011577

@@ -1,0 +1,23 @@
+[   0.0m] === continuation in the proof basis: band (8, 20, 10), start results/cap_targetA/psi1.npy (Re = 250, band (13, 28, 18)), visiting [250.0, 245.0, 240.0, 236.0, 233.0, 230.0, 228.0, 227.0, 226.0, 225.5, 225.0, 224.5, 224.0]
+[   0.0m]    basis: 3659 functions on the solve band (8, 20, 10)  (2.5s)
+[   0.0m]    3659 functions; start state cut to the band, reconstruction error 5.2e-18, ||u - U_lam||_H = 14.721592
+[   0.7m] Re =  250.000: Newton converged: residual 7.19e-08 -> 4.60e-15 in 1 steps, 1 matrices
+[   1.2m]       Lambda = ||L^-1|| ~ 1.919295e+05  (power its 4; assembly + LU 35s); state saved
+[   1.8m] Re =  245.000: Newton converged: residual 4.89e-05 -> 4.38e-14 in 4 steps, 1 matrices; predictor error ||a - a_pred||_H = 8.55e-03, step ||da||_H = 1.362e-01
+[   2.4m] Re =  240.000: Newton converged: residual 5.92e-05 -> 4.06e-13 in 4 steps, 1 matrices; predictor error ||a - a_pred||_H = 1.30e-02, step ||da||_H = 1.552e-01
+[   3.0m]       Lambda = ||L^-1|| ~ 2.111988e+05  (power its 4; assembly + LU 38s); state saved
+[   3.7m] Re =  236.000: Newton converged: residual 4.35e-05 -> 2.39e-13 in 4 steps, 1 matrices; predictor error ||a - a_pred||_H = 1.09e-02, step ||da||_H = 1.439e-01
+[   4.2m] Re =  233.000: Newton converged: residual 3.21e-05 -> 2.42e-13 in 4 steps, 1 matrices; predictor error ||a - a_pred||_H = 1.06e-02, step ||da||_H = 1.249e-01
+[   4.8m] Re =  230.000: Newton converged: residual 3.83e-05 -> 5.62e-14 in 5 steps, 1 matrices; predictor error ||a - a_pred||_H = 1.57e-02, step ||da||_H = 1.475e-01
+[   5.4m]       Lambda = ||L^-1|| ~ 2.880120e+05  (power its 4; assembly + LU 33s); state saved
+[   6.0m] Re =  228.000: Newton converged: residual 2.07e-05 -> 5.10e-13 in 4 steps, 1 matrices; predictor error ||a - a_pred||_H = 1.03e-02, step ||da||_H = 1.186e-01
+[   6.5m] Re =  227.000: Newton converged: residual 8.01e-06 -> 2.20e-14 in 4 steps, 1 matrices; predictor error ||a - a_pred||_H = 5.23e-03, step ||da||_H = 6.906e-02
+[   7.1m] Re =  226.000: Newton converged: residual 8.75e-06 -> 1.07e-13 in 4 steps, 1 matrices; predictor error ||a - a_pred||_H = 6.60e-03, step ||da||_H = 7.916e-02
+[   7.7m]       Lambda = ||L^-1|| ~ 4.225133e+05  (power its 4; assembly + LU 34s); state saved
+[   8.2m] Re =  225.500: Newton converged: residual 2.57e-06 -> 1.13e-13 in 3 steps, 1 matrices; predictor error ||a - a_pred||_H = 2.17e-03, step ||da||_H = 4.503e-02
+[   8.8m] Re =  225.000: Newton converged: residual 3.20e-06 -> 6.52e-13 in 3 steps, 1 matrices; predictor error ||a - a_pred||_H = 3.20e-03, step ||da||_H = 5.028e-02
+[   9.4m]       Lambda = ||L^-1|| ~ 5.174787e+05  (power its 4; assembly + LU 35s); state saved
+[  10.0m] Re =  224.500: Newton converged: residual 3.69e-06 -> 3.81e-14 in 4 steps, 1 matrices; predictor error ||a - a_pred||_H = 4.36e-03, step ||da||_H = 5.786e-02
+[  10.6m] Re =  224.000: Newton converged: residual 5.31e-06 -> 5.07e-14 in 5 steps, 1 matrices; predictor error ||a - a_pred||_H = 8.30e-03, step ||da||_H = 7.028e-02
+[  11.1m]       Lambda = ||L^-1|| ~ 7.539137e+05  (power its 4; assembly + LU 34s); state saved
+[  11.1m] === done: 13 points; /home/claude/bundle/rigorous-ecs/scripts/../results/contProof_8_20_10/branch.json

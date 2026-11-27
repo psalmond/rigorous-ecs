@@ -1,0 +1,13 @@
+[08:35:20 +   0.0m] STAGE 1 state: PASS  Re = 10, state band (2, 3, 2), delta <= 2.3632e-05, s_minus <= 1.149270, C_B <= 0.5027, ||ubar - U_lam||_H >= 0.0001
+[08:35:22 +   0.0m] STAGE 2 basis: PASS  1398 functions, N = dim V_N = 77, K_N = 4.7957, 1/c = 20.0; exact invariance verified; needs about 4 GB RAM, 8 GB available  (1s)
+[08:35:25 +   0.1m] STAGE 3 columns: PASS  1398 x 1398 float system, 154 columns  (0.1 min)
+[08:35:33 +   0.2m] STAGE 4 pilot: PASS  37 sample columns: max eps = 1.66e-07 (relative 2.03e-09), predicted ||I - RA|| ~ 3.29e-11 (column errors 9.3e-18 + rounding 3.3e-11; need < 0.5), float ||K|| ~ 3.843e-02; 0.4 s and 0.1 GB per column, 2 workers -> about 0.0 h to certify the rest
+[08:35:41 +   0.4m] STAGE 5 certify: PASS  154 certified columns: max eps = 1.66e-07, max eta = 3.30e-07, |eps|_2 = 1.94e-07, |eta|_2 = 4.25e-07  (0.00 h)
+[08:35:41 +   0.4m] STAGE 6 bounds: PASS  C_L <= 4.507892e+01, eta <= 1.2976e-04 (5 x delta), 4 C_L C_B eta <= 1.176e-02 < 1, r* <= 1.301e-04; laminar flow at distance d = 0.0001: r*/d = 1.30 (must be in [1, 3])
+[08:35:41 +   0.4m] RESULT DATA: {"name": "selftest", "started": "2026-11-19T08:35:19Z", "host": "vm", "cores": 2, "workers": 2, "mem_total_gb": 8.216648, "python": "3.13.18", "numpy": "2.5.3", "scipy": "1.18.1", "flint": "0.9.0", "margin": 2.0, "mu": 1.149271167438595, "C_B": 0.5026578639237833, "band": [11, 13, 4], "nb": 1398, "N": 77, "KN": 4.7957474570994245, "c": 0.050029986505397986, "checkpoint_dir": "/tmp/run
+[08:35:41 +   0.4m] RESULT: SELFTEST PASSED: the pipeline proves the (laminar) solution near the perturbed state
+[08:35:51 +   0.2m]    delta = ||F(ubar)||_H* <= 2.2606e-11;  ||ubar - U_lam||_H in [14.721592, 14.721592];  ||ubar1 - ubar0||_H <= 1.129e-06;  s_minus <= 1.164978 + 2.197e-06 = 1.164980
+[08:36:18 +   0.6m]    residual E in 256-bit Arb: delta <= 2.2556e-11 (double-precision route 2.2606e-11); H* norm of the interval radii 9.03e-13 -> 1.60e-26; the two enclosures intersect on every coefficient (worst |difference|/(sum of radii) = 4.50e-04)  (26s)
+[08:36:18 +   0.6m] STAGE 1 state: PASS  Re = 250, state band (13, 28, 18), delta <= 2.2556e-11, s_minus <= 1.164980, C_B <= 0.5027, ||ubar - U_lam||_H >= 14.7216
+[08:37:12 +   1.5m] STAGE 2 basis: FAIL  84366 functions, N = dim V_N = 4640, K_N = 19.0860, 1/c = 1247.0; exact invariance verified; needs about 82 GB RAM, 7 GB available  (54s)
+[08:37:12 +   1.5m] RESULT: NOT PROVED (band (48, 35, 24) needs about 82 GB but only 7 GB is available)

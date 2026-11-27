@@ -1,9 +1,12 @@
 {
-  "title": "rigorous-ecs: code and results for a computer-assisted proof of a nontrivial steady state of Waleffe flow at Re = 250",
+  "title": "rigorous-ecs: code and results for computer-assisted proofs of nontrivial steady states of Waleffe flow at Re = 250 and Re = 224",
   "upload_type": "software",
-  "description": "Code, proof certificates, logs and registered predictions for the computer-assisted proof of a nontrivial steady state of Waleffe flow at Re = 250. Code is MIT-licensed; results/, logs/ and docs/ are CC BY 4.0.",
+  "description": "Code, proof certificates, logs and registered predictions for computer-assisted proofs of nontrivial steady states of Waleffe flow at Re = 250 and Re = 224 (Re_G <= 224), the instability of the Re = 224 state, and the energy-stability threshold of the box. Code is MIT-licensed; results/, logs/, docs/ and paper/ are CC BY 4.0.",
   "creators": [
-    { "name": "Salmond, Pete", "orcid": "0009-0007-0031-4498" }
+    {
+      "name": "Salmond, Pete",
+      "orcid": "0009-0007-0031-4498"
+    }
   ],
   "license": "MIT",
   "keywords": [
@@ -16,7 +19,13 @@
   ],
   "related_identifiers": [
     {
-      "identifier": "10.5281/zenodo.24333832",
+      "identifier": "10.5281/zenodo.24582046",
+      "relation": "isSupplementTo",
+      "scheme": "doi",
+      "resource_type": "publication-preprint"
+    },
+    {
+      "identifier": "10.5281/zenodo.24333833",
       "relation": "isSupplementTo",
       "scheme": "doi",
       "resource_type": "publication-preprint"

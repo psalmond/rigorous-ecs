@@ -258,3 +258,251 @@ Records: `results/targetA_run_2026-11-17/`. Registered in amendment 18 (commit 6
 **Why the time forecast failed.** I assumed certification throughput depended little on the number of cores, from run 1 (0.18 columns/s with 4 workers, 0.27 with 32, on 32 vCPU). On 16 vCPU with 16 workers it was 0.113 columns/s (141 s per column and worker). Across the three measurements throughput is roughly proportional to cores, not flat. Assembly also took 94 min against 41 min. The pilot line of the run itself said "about 10.1 h to certify the rest" at the two-hour mark, which was right to 12%.
 
 Open registrations: none.
+
+### Amendment 21 (2026-11-19, session 31): step A1, energy-stability threshold of the box; registered before any eigenvalue computation
+
+**Author's decision recorded.** Step A0 of handoff v10 (cold audit of the proof) is **skipped** at the author's instruction ("we are assuming we have something and carrying on to save time"). Nothing in this session checks Theorem 1. Everything that uses it stays labelled "conditional on Theorem 1".
+
+**Prior art:** ledger part G. Known: Re_E ≈ 6.88 (full-gap units) for the box with both periods 2π d, i.e. 3.44 in our units for α = γ = 0.5. Nothing found for our box.
+
+**Definition.** λ_max = sup of −(w, S_lam w)/‖∇w‖² over all divergence-free, free-slip fields w periodic in the box (no symmetry restriction), with S_lam the strain of U_lam; Re_E = 1/λ_max. For Re < Re_E every zero-mean perturbation decays monotonically in energy, so Re_E ≤ Re_G. The plan and the estimates are in `docs/ENERGY_STABILITY_A1.md`, written before the computation.
+
+**What the prediction rests on (hand calculation only, no code run).** For a streamwise-invariant mode with spanwise wavenumber b, the two-term trial field (a streak uniform in y, and one roll sin(π(y+1)/2)) has Rayleigh quotient (π/4)/(b² + π²/4). Because any trial field bounds λ_max from below, this gives **Re_E ≤ 4b²/π + π** for every admissible b: 16/π + π = 8.2347 for our box (b = 2), and 1/π + π = 3.4599 for α = γ = 0.5, against the literature's 3.44 (0.6% lower). A two-term estimate of the spanwise-invariant family (best near streamwise wavenumber 1.5) gives about 14.6, well above.
+
+| ID | Prediction / criterion |
+|---|---|
+| E1 | The critical block is (m, l) = (0, ±1): streamwise-invariant, spanwise wavenumber 2. Every block with m ≠ 0 has a strictly smaller maximum |
+| E2 | 8.00 ≤ Re_E ≤ 8.2347 for the box 4π × 2 × π. (Upper end: the trial-field bound above. Lower end: my guess that higher wall-normal modes lower the two-term value by at most 3%.) |
+| E3 | Validation gate: the same code with α = γ = 0.5 gives 2·Re_E that rounds to 6.88 (in [6.875, 6.885]). If it does not, the code or my reading of the units is wrong: stop and find out which before quoting any number |
+| E4 | Certified enclosure of Re_E for our box with relative width ≤ 1e-8; all blocks and the tail certified; run time under 10 minutes in the sandbox |
+| E5 | Independent float check: the critical trial field evaluated on a grid (quadrature of −∫U′uv and of ∫|∇w|², divergence and wall conditions tested) reproduces the Rayleigh quotient to 1e-8 relative |
+
+Terms of the bound, listed before the run (handoff, mistake 1): (i) finite block per (m, l), wall-normal index n ≤ M, exact entries in Arb; (ii) coupling of layer M to layer M+1, bounded by (τ_M/2)(g_M² + g_{M+1}²) with τ_M = s/(κ_M κ_{M+1}), s = √2π/4; (iii) tail n > M, needs λ* ≥ τ_M; (iv) blocks with λ* k_h² ≥ s need no computation since |(w, S w)| ≤ s‖w‖² and ‖∇w‖² ≥ k_h²‖w‖²; (v) the block (0,0) has v = 0 and a zero form. No rounding model: all rigorous arithmetic is Arb ball arithmetic, none of it shared with `cap/`.
+
+### Amendment 22 (2026-11-19, session 31): scores for A1
+
+Records: `logs/energy_stability_2026-11-19.log`, `logs/test_energy_2026-11-19.log`, `results/energy_stability/`. Registered in amendment 21 (commit 96b23cb) before the computation.
+
+| ID | Criterion | Result | Score |
+|---|---|---|---|
+| E1 | critical block (0, ±1); every m ≠ 0 block strictly smaller | critical (0, ±1); next is (1, 1) at 1/λ = 8.156 | **PASS** |
+| E2 | 8.00 ≤ Re_E ≤ 8.2347 | Re_E = 7.69444 | **FAIL** (below my lower end) |
+| E3 | α = γ = 0.5: 2·Re_E in [6.875, 6.885] | 6.87745 | **PASS** |
+| E4 | relative width ≤ 1e-8; all blocks and tail certified; under 10 minutes | 1.0e-12; 28 blocks; 0.2 s | **PASS** |
+| E5 | quadrature reproduces the Rayleigh quotient to 1e-8 | 1.4e-14; forms of random fields to 6e-14 | **PASS** |
+
+**Why E2 failed.** I took the 0.6% by which higher wall-normal modes lower the two-term value in the wide box (b = 0.5) and allowed five times that. At b = 2 the lowering is 6.6%: the roll's coupling to the n = 1, 2 streak modes is relatively stronger when the y-uniform streak is damped harder by b². The upper end (the trial-field bound) held, as it had to.
+
+Open registrations: none.
+
+### Amendment 23 (2026-11-19, session 31): step A2 (lower the upper bound toward the fold), sandbox part; registered before any A2 computation
+
+**Conditional on Theorem 1** in the sense that the pipeline is the one of Theorem 1, unchanged and unaudited (A0 skipped, amendment 21). No new analysis.
+
+**What was read before writing this (no computation):** `cap/verify.py` (`CL_fast2`, `eta_bound`) and the log and `result.json` of run 2. Two findings change the forecast formula of handoff v10, section A2:
+
+1. *η does not scale with ‖L⁻¹‖.* In run 2, η ≤ 5.72e-9 is made of ‖L_μ⁻¹E‖ ≤ 5.54e-9 and μ‖XKq‖ ≤ 1.87e-10 (of which 6.4e-11 from |q − q̃|). The fold direction contributes 3%. The rest is the shifted, coercive operator acting on a residual that lies outside the state band, where L_μ ≈ −Δ/Re: ‖L_μ⁻¹E‖ ≈ Re·δ (250 × 2.2556e-11 = 5.64e-9). The handoff's "η ≈ 242 δ grows like ‖L⁻¹‖" is wrong, on the favourable side.
+2. *C_L/float is not a constant 1.21.* The logged norms fit K = σ a bᵀ with σ = 9.03 (‖R_XK‖·‖KR_Yᵀ‖/‖K‖ = 395.9 × 3880/9.03 = 1.70e5 against ‖R_XKR_Yᵀ‖ ≤ 1.93e5), so ‖R‖ grows with ‖L⁻¹‖. The bound on ‖R_XKR_Yᵀ‖ contains ‖R_X‖·‖K − R‖·‖R_Y‖ with ‖K − R‖ ≤ f‖R‖/(1 − f) and f = ‖I − RA‖ itself proportional to ‖R‖ (rounding part 5.07e-4 of 5.08e-4). At Re = 250 this term is 1.9278e5 − 1.92e5/μ = 2.80e4 (the same inference from run 1 gives 2.84e4 with f larger by 1.4%: consistent). It grows like g², g = ‖L⁻¹‖(Re)/‖L⁻¹‖(250). The handoff's constant is wrong, on the unfavourable side.
+
+**Forecast formula F(Re) (every term, and where its number comes from).** Λ = float ‖L⁻¹‖ at Re (to be measured), g = Λ/1.92e5, μ = s₋(1 + 1e-6), c = 1/Re − s₋/K_N², K_N² = 1.25·Re·s₋·(bump ≤ 1.0029)², C_B = 0.50266.
+
+    C_L^fc = 1/c + Λ + μ·2.80e4·g² + 6830·g
+    η^fc   = Re·δ + 1.23e-10·g² + 6.4e-11·g
+    F      = 4·C_B·C_L^fc·η^fc
+
+| Term | Source | Assumption that could be wrong |
+|---|---|---|
+| 1/c | definition | none |
+| Λ | float, this session | float estimate on a smaller band than the solve band; gate G2 |
+| μ·2.80e4·g² | run 2: m1 − 1.92e5/μ; scaling f ∝ ‖R‖, ‖K − R‖ ∝ f‖R‖ | ‖R_X‖‖R_Y‖ unchanged (c rises 10% at Re 226, so this should be conservative); rounding radii of C and D unchanged |
+| 6830·g | run 2: μ(m2·\|ε′\| + \|ε\|·(m3 + ‖K‖\|ε′\|)) = 1.165 × (1111 + 4721 + 31) | column errors \|ε\|₂, \|ε′\|₂ as in run 2 on the same solve band (48,35,24) |
+| Re·δ | finding 1; δ of the polished state at the new Re, rigorous, this session | residual outside the band stays high-wavenumber after the polish (it did at 250) |
+| 1.23e-10·g² | run 2: (1.868e-10 − 6.38e-11); worst case that all of it is the g² part ‖R_X‖·‖K − R‖·\|q̃\| | upper estimate; the √quad part scales only like g |
+| 6.4e-11·g | run 2, \|q − q̃\| part | ρ_E and the radii of q as in run 2 |
+| C_B | constant of the box | none |
+
+Check of the formula at Re = 250 (g = 1): C_L^fc = 2.327e5 (run 2: 2.3266e5), η^fc = 5.83e-9 (5.72e-9), F = 2.73e-3 (2.68e-3).
+
+**Decision rule (from the handoff, registered now).** Candidates 240, 230, 226, 225, 224. Choose the lowest Re with F(Re) ≤ 0.05 for which (i) Newton in the proof basis converges, (ii) the polished state on band (13,28,18) has δ ≤ 1e-10, (iii) N = dim V_N ≤ 4,640, so that the solve band (48,35,24) of run 2 fits the same 128 GB machine with no more memory than run 2 (92 GB peak). A candidate closer to the fold than the chosen one is not run even if F < 1.
+
+**Gates and predictions for the sandbox work**
+
+| ID | Criterion |
+|---|---|
+| G1 | Refactor gate: with `CAP_TARGET` unset, `scripts/targetA_state.py` and stage 1 of `scripts/run_targetA.py` give δ ≤ 2.2606e-11 (double), δ ≤ 2.2556e-11 (Arb), s₋ ≤ 1.164980, state hash b2381980…, all digits as logged in run 2; `run_targetA.py --selftest` passes |
+| G2 | Continuation code (`scripts/cont_proof.py`, new) at Re = 250 on its own band: after convergence, float ‖L⁻¹‖ within 3% of 1.92e5 |
+| C1 | Galerkin–Newton in the proof basis converges (in-band residual < 1e-12 in H*) at 240, 230, 226, 225, 224 |
+| C2 | Λ(Re) within 15% of 1.92e5·√(26.85/(Re − 223.15)): 2.42e5, 3.80e5, 5.89e5, 7.31e5, 1.08e6 |
+| C3 | δ of the polished states within a factor 2.5 of 2.26e-11 (the y-tail of the branch grows by 1.55 between Re 248 and 225.5 in `results/contRe_targetA/branch.json`) |
+| C4 | sampled √(2/3)·max‖S‖_F in [1.10, 1.30] at every candidate; N in [3,800, 4,700] |
+| C5 | With C2 exact and δ = 3.5e-11, s₋ = 1.165: F(226) ≈ 0.017, F(225) ≈ 0.028, F(224) ≈ 0.053. So I expect the rule to choose **225 or 226**, and 224 to miss narrowly |
+
+Not registered here: the forecast for the cloud run itself. That is written after these measurements and before the run (next amendment). Run time: use the pilot line of the run (handoff, mistake 2).
+
+### Amendment 24 (2026-11-19, session 31): scores for the sandbox part of A2; target Re = 224 chosen; forecast for its cloud run, registered before the run
+
+**Order of events, for the record.** After amendment 23 the author asked for the cold audit (A0) after all. It was done before this amendment and found no error that affects an inequality (`docs/AUDIT_A0_2026-11-19.md`). An AI audit finds errors; it does not certify. Status of Theorem 1 unchanged: computer-verified, not human-reviewed. The Re = 224 run uses the same pipeline; the only change to a trusted module since v0.6.4 is a corrected comment in `cap/ball.py`.
+
+Records: `logs/A2_*.log`, `results/contProof_8_20_10/`, `results/cap_targetRe224/`. Registered in amendment 23 (commit 529dc6b).
+
+| ID | Criterion | Result | Score |
+|---|---|---|---|
+| G1 | refactor reproduces the Re = 250 stage-1 numbers; self-test passes | δ ≤ 2.2606e-11 / 2.2556e-11, s₋ ≤ 1.164980, N = 4640, K_N = 19.0860, same hash; `state1.json` unchanged bit for bit; self-test C_L ≤ 4.507892e+01, η ≤ 1.2976e-04 as in the cloud logs | **PASS** |
+| G2 | continuation code at Re = 250: Λ within 3% of 1.92e5 | 1.9193e5 on band (8,20,10) | **PASS** |
+| C1 | Newton converges below 1e-12 at 240, 230, 226, 225, 224 | 4.1e-13, 5.6e-14, 1.1e-13, 6.5e-13, 5.1e-14 (13 points, one matrix each) | **PASS** |
+| C2 | Λ within 15% of the square-root law | 240: 2.112e5 (−13%); 230: 2.880e5 (−24%); 226: 4.225e5 (−28%); 225: 5.175e5 (−29%); 224: 7.539e5 (−30%) | **FAIL** at four of five, on the favourable side |
+| C3 | δ of the polished states within a factor 2.5 of 2.26e-11 | 224: 2.4483e-11 (Arb), 2.4568e-11 (double). Others not polished (not needed by the rule) | **PASS** at 224; not measured elsewhere |
+| C4 | sampled √(2/3) max‖S‖_F in [1.10, 1.30]; N in [3,800, 4,700] | 224: 1.1444 (certified s₋ ≤ 1.162534); N = 3,905. Others not measured | **PASS** at 224 |
+| C5 | the rule chooses 225 or 226; 224 misses narrowly | F = 0.0032, 0.0045, 0.0075, 0.0102, **0.0197** at 240, 230, 226, 225, 224 (δ and s₋ of the 224 state used throughout). The rule chooses **224** | **FAIL** (my forecast of the outcome; the rule itself was applied as registered) |
+
+**Why C2 and C5 failed.** The square-root law was anchored at Re = 250, which is 27 above the fold and outside the square-root regime. Near the fold the measured values do follow it: (Λ(226)/Λ(225))² = 0.667 puts the fold at 223.0, against 223.15 from the pseudo-spectral continuation. But the prefactor is 0.70 of the one extrapolated from 250.
+
+**Decision.** Target **Re = 224**: Newton converged; δ ≤ 2.4483e-11 ≤ 1e-10; N = 3,905 ≤ 4,640; F = 0.0197 ≤ 0.05. Target files: `results/cap_targetRe224/` (ψ̄ sha256 f3b219fd…b88e, state band (13,28,18)). No candidate below 224 was registered, so none is run.
+
+**Forecast for the cloud run** `CAP_TARGET=targetRe224 CAP_BANDS="48,35,24" bash run.sh` (same machine class as run 2: x86-64, 128 GB, Ubuntu 24.04).
+
+Inputs: Λ = 7.539e5 (float, band (8,20,10)), g = 3.927, μ = 1.162535, 1/c = 1117.3, δ = 2.4483e-11, formula of amendment 23.
+
+| ID | Criterion (pass) | Estimate | Where the estimate comes from |
+|---|---|---|---|
+| R3-stage1 | on the server: δ ≤ 2.4483e-11 (Arb), s₋ ≤ 1.162534, N = 3,905, K_N = 18.0473, state hash f3b219fd… | same | sandbox stage 1 and 2, `logs/A2_stage1_targetRe224.log` |
+| R3-f | ‖I − RA‖₂ ≤ 6e-3 | 2.0e-3 | 5.08e-4 × g |
+| R3-ε | relative column errors ≤ 1e-3 (both) | 1.6e-4, 4.3e-4 | run 2, same solve band |
+| R3-CL | 7.5e5 ≤ C_L ≤ 2.0e6 | 1.28e6 (1.70 × float) | 1117 + 7.539e5 + μ·2.80e4·g² (5.02e5) + 6830·g (2.7e4) |
+| R3-η | η with the Arb residual ≤ 2e-8 | 7.6e-9 (6.2e-9 if the fold part scales like g) | Re·δ (5.48e-9) + 1.23e-10·g² (1.90e-9) + 6.4e-11·g (2.5e-10) |
+| R3-FP | 4·C_L·C_B·η ≤ 0.06; r* ≤ 2.1e-8 | 0.020; r* ≈ 7.8e-9; no other solution within about 1.5e-6 | F above |
+| R3-double | *The double-precision route does not close*: its test value is > 1 | about 14 (η about 5.4e-6) | run 2's 1.37e-6 is 96% the \|q − q̃\| term, which scales like g; times C_L |
+| R3-mem | parent peak ≤ 92 GB, no out-of-memory stop | below run 2 | N is 3,905 instead of 4,640, same solve band |
+| R3-time | within 25% of what the run's own pilot line says | not forecast by me | handoff v10, mistake 2. For planning only: run 2 took 141 s per column and worker, so about 9.6 h of certification on 16 vCPU and half that on 32 |
+
+**What can go wrong that the formula does not see.** (i) Column errors on the same solve band could be larger near the fold (the columns contain the near-singular direction); they enter C_L only through 6830·g and through the column part of ‖I − RA‖ (1.3e-6 at 250), so a factor 10 is harmless and a factor 100 is not. The pilot stage measures this after about two hours and stops a hopeless run. (ii) The rounding part of ‖I − RA‖ could grow faster than g. (iii) Λ on band (8,20,10) could be off; at Re = 250 it agrees with the solve-band value to 0.04%.
+
+**If it closes**, the statement is Re_G ≤ 224 for the box, with the same status as Theorem 1. It says nothing about states below the fold of this branch.
+
+Open registrations: the cloud run above (R3-*).
+
+### Amendment 25 (2026-11-20, session 32): observables of the proved state, and the instability criterion; registered before any computation
+
+Author's request (2026-11-20): paper version 2 (audit corrections, the bracket, the free corollaries) and the instability proof. Prior art for the second: ledger part H. Plan and proof, written before any code: `docs/INSTABILITY_PLAN.md`.
+
+**A. Observables of the proved solution** (conditional on Theorem 1; for paper v2). Dissipation relative to laminar, D/D_lam = ‖∇u‖²/‖∇U_lam‖², enclosed two ways: from ‖∇ū‖ ± r*, and from the energy balance (1/Re)‖∇u‖² = (f, u), which holds for the exact solution, as (U_lam, ū)/|T| ± 2r*/(π|T|^{1/2}). Kinetic energy relative to laminar from ‖ū‖_{L²} ± 2r*. All in Arb from `psi1.npy` directly, not through `cap/ball.py`.
+
+| ID | Prediction / criterion |
+|---|---|
+| O1 | D/D_lam in [0.4426, 0.4446] (linear interpolation of the pseudo-spectral branch, 0.44234 at Re 248.2 and 0.45030 at 259.4, gives 0.4436) |
+| O2 | The two enclosures of D/D_lam intersect. If they do not, one of the formulas or the state file is wrong |
+| O3 | Each enclosure has width at most 1e-8 |
+
+**B. Instability: float evidence** (band (8,20,10), states from `results/contProof_8_20_10/`).
+
+| ID | Prediction / criterion |
+|---|---|
+| I1 | At Re = 250 the Galerkin operator has 5 eigenvalues with positive real part in the symmetric subspace (the number in handoff v10, from the pseudo-spectral solver), an odd number of them real |
+| I2 | The Galerkin matrix of L has negative determinant at Re = 250 (sign from an LU factorisation), and the float emulation of det(G − μC) on the band has the same sign |
+| I3 | At Re = 224 the same count and the same sign as at 250 (no eigenvalue crosses zero between 250 and 224 on this side of the fold) |
+
+**C. Instability: rigorous step and its tests**
+
+| ID | Criterion |
+|---|---|
+| S1 | `det_sign` agrees with the exact rational determinant on at least 300 random matrices (sizes up to 60, with permutations, condition numbers up to 1e10). A wrong sign is a failure; "not verified" is allowed and counted |
+| S2 | Self-test of the pipeline: det R > 0 verified (the laminar flow at Re = 10 is stable), and the self-test's existing numbers (C_L ≤ 4.507892e+01, η ≤ 1.2976e-04) unchanged |
+| S3 | Stage 1 and 2 at Re = 250 unchanged (δ, s₋, N, K_N as before) |
+| S4 | Negative control, if a sandbox-size base flow with an odd number of real positive Galerkin eigenvalues is found: the verified sign is −1. For every control tried, the verified sign must equal (−1) to the number of real positive eigenvalues of the float Galerkin operator on the same band. A mismatch stops the work |
+
+**D. What I expect of a cloud run with the sign step** (to be registered properly once S1 to S4 are scored): det R < 0 at Re = 250 and at Re = 224, if I1 to I3 hold.
+
+### Amendment 26 (2026-11-20, session 32): scores for amendment 25; predictions for cloud runs with the sign step, registered before any such run
+
+Records: `logs/observables_targetA.log`, `logs/instability_float_8_20_10.log`, `logs/test_det_sign.log`, `logs/instability_gate_S2_S3.log`, `logs/instability_control_*.log`. Registered in amendment 25 before the computations.
+
+| ID | Criterion | Result | Score |
+|---|---|---|---|
+| O1 | D/D_lam in [0.4426, 0.4446] | [0.44377553658, 0.44377553717] | **PASS** |
+| O2 | the two enclosures intersect | yes; the midpoints agree to 4e-17 (the Galerkin state satisfies the energy balance on its own band) | **PASS** |
+| O3 | widths at most 1e-8 | 7.7e-10 and 5.8e-10 | **PASS** |
+| I1 | Re = 250: 5 unstable eigenvalues, an odd number real | 5; one real (+0.0357), two complex pairs | **PASS** |
+| I2 | det of the Galerkin matrix negative; float emulation of det(G − μC) the same | −1 and −1 (and det of the shifted matrix +1) | **PASS** |
+| I3 | Re = 224: same count and sign | 5; one real (+0.0247); −1 | **PASS** |
+| S1 | `det_sign` against exact determinants, ≥ 300 cases, no wrong sign | 354 correct, 0 wrong, 6 not verified | **PASS** |
+| S2 | self-test: det R > 0 verified; existing numbers unchanged | +1; C_L ≤ 4.507892e+01, η ≤ 1.2976e-04 as before | **PASS** |
+| S3 | stage 1 and 2 at Re = 250 unchanged | δ ≤ 2.2556e-11, s₋ ≤ 1.164980, N = 4,640, K_N = 19.0860 | **PASS** |
+| S4 | controls: verified sign equals (−1)^(number of real positive float eigenvalues) | see below | see below |
+
+**Controls (S4).** Parallel flows U = √2 sin(3πy/2) e_x, which lie in the symmetry class; full rigorous chain on the solve band, float spectrum on the same band.
+
+| Flow | Solve band; N | ‖I − RA‖ | Verified sign | Float spectrum | Score |
+|---|---|---|---|---|---|
+| Re = 30, band (21,16,5) | 3,903 functions; 780 | 1.109 (column errors) | not reached: inverse not verified | not computed | **attempt failed** (kept) |
+| Re = 30, band (21,26,5) | 6,268 functions; 780 | ≤ 4.8e-7 | **−1** | 7 unstable, 1 real (+0.0550) | **PASS** |
+| Re = 25, band (20,26,5) | 5,976 functions; 586 | ≤ 2.2e-8 | **+1** | 2 unstable, a complex pair (+0.0693 ± 1.3324i), none real | **PASS**: the flow is unstable and the criterion is silent, as it must be |
+
+By-product: the Re = 30 control is itself a computer-verified statement (not human-reviewed): the linearisation of the Navier–Stokes equations about U = √2 sin(3πy/2) e_x between free-slip walls, at Re = 30 in the box 4π × 2 × π, has a real positive eigenvalue with eigenfunction in the symmetry class.
+
+**Predictions for cloud runs with v0.6.7** (the sign step is new; everything else in these runs is covered by amendment 24 or by run 2).
+
+| ID | Criterion |
+|---|---|
+| R3-sign | Re = 224 run: the sign of det(G − μC) is verified and is −1; the run prints INSTABILITY. (Float: one real unstable eigenvalue, +0.0247.) |
+| R4-repeat | Re = 250 run with v0.6.7, band (48,35,24): C_L, η, r* agree with run 2 to the digits printed in the paper (2.3267e5, 5.7225e-9, 5.727e-9); small differences in the last digit of matrix norms are possible because BLAS threading differs between machines |
+| R4-sign | Re = 250 run: the sign is verified and is −1; the run prints INSTABILITY. (Float: one real unstable eigenvalue, +0.0357.) |
+| R-verif | In either run the sign step verifies (‖X_L Π R X_U − I‖_∞ < 1). Risk: R is ill-conditioned (‖K‖ ≈ 9 to 35 against small singular values of order 1/‖A‖). If it does not verify, the run still proves existence and says "not evaluated"; the sign then needs higher-precision arithmetic for one N × N factorisation |
+
+Open registrations: the Re = 224 run (R3-*, R3-sign) and, if the author chooses it, the Re = 250 re-run (R4-*).
+
+### Amendment 27 (2026-11-26, session 34): scores for the Re = 224 cloud run of 2026-11-25
+
+Run: `CAP_TARGET=targetRe224 CAP_BANDS="48,35,24" bash run.sh`, bundle v0.6.8 according to the author (code identical to v0.6.7; the archive records no source hash), 16 cores, 132 GB. Files: `results/targetRe224_run_2026-11-25/`. Registered in amendment 24 (commit 75c77c3) and amendment 26 (commit 0ee42a2), before the run.
+
+| ID | Criterion | Result | Score |
+|---|---|---|---|
+| R3-stage1 | δ ≤ 2.4483e-11 (Arb), s₋ ≤ 1.162534, N = 3,905, K_N = 18.0473, state hash f3b219fd… | 2.4483e-11; 1.162534; 3,905; 18.0473; same hash | **PASS** |
+| R3-f | ‖I − RA‖₂ ≤ 6e-3 (estimate 2.0e-3) | 1.59e-3 | **PASS** |
+| R3-ε | relative column errors ≤ 1e-3, both (estimates 1.6e-4, 4.3e-4) | 7.3e-5, 2.2e-4 | **PASS** |
+| R3-CL | 7.5e5 ≤ C_L ≤ 2.0e6 (estimate 1.28e6, 1.70 × float) | 1.128786e6, 1.50 × float | **PASS** |
+| R3-η | η with the Arb residual ≤ 2e-8 (estimate 7.6e-9) | **5.4028e-8** | **FAIL**: 2.7 times the criterion, 7 times the estimate |
+| R3-FP | 4·C_L·C_B·η ≤ 0.06; r* ≤ 2.1e-8 (estimates 0.020; 7.8e-9; no other solution within about 1.5e-6) | **0.1226; 5.58e-8**; none within 1.7066e-6 | **FAIL** on both numbers. The test value is below 1, so the proof closes |
+| R3-double | the double-precision route does not close (estimate: test value about 14, η about 5.4e-6) | 14.32; 6.31e-6 | **PASS** |
+| R3-mem | parent peak ≤ 92 GB, no out-of-memory stop | 86.7 GB | **PASS** |
+| R3-time | within 25% of the run's own pilot line | pilot line: 7.1 h to certify the rest; taken: 7.92 h (+12%) | **PASS** |
+| R3-sign | sign of det(G − μC) verified and −1; the run prints INSTABILITY | −1; printed | **PASS** |
+| R-verif | the sign step verifies (‖X_L Π R X_U − I‖_∞ < 1) | 7.04e-6 | **PASS** |
+
+Nine of eleven pass. The two failures are one error of mine.
+
+**Why R3-η and R3-FP failed.** The formula of amendment 23 has three terms for η: Re·δ, a fold term 1.23e-10·g², and 6.4e-11·g. The first came out as forecast (‖L_μ⁻¹E‖ ≤ 5.18e-9). The third came out below forecast (5.5e-11 against 2.5e-10). The fold term, μ‖XKq‖, is 4.885e-8 against a forecast of 1.9e-9: it grew by a factor 261 from Re = 250, not by g² = 15. Its coefficient and its exponent were fitted to a single point, the run at Re = 250, where the term was 3% of η. I registered the forecast with that stated ("6.2e-9 if the fold part scales like g") but did not test the scaling, although the term can be measured in floating point in the sandbox. Handoff rule for forecasts, added: a term that is small at the calibration point and has a guessed exponent must be measured at the target before the forecast is registered.
+
+The finding in `docs/A2_TARGET_Re224.md` that η hardly grows toward the fold is withdrawn for Re = 224.
+
+**Statements.** `docs/RESULTS_A2_targetRe224.md`: Theorem 3 (existence at Re = 224, Re_G ≤ 224) and Theorem 4 (a real positive eigenvalue). Computer-verified in one run, not human-reviewed, no independent implementation. Theorem 4 rests on the criterion of `docs/INSTABILITY_PLAN.md`, which has had no audit.
+
+**Found while checking: F10.** The double `c` in `cap/scale.py` is rounded to nearest and lies above the true coercivity constant by 1.9e-17 relative (2.2e-17 in run 2). Covered by existing slack in every use, by first-order accounting; details and the correction in `docs/RESULTS_A2_targetRe224.md` and the addendum to `docs/AUDIT_A0_2026-11-19.md`.
+
+Open registrations: R4-* (a Re = 250 re-run), only if the author chooses to run it. Nothing else is registered.
+
+### Amendment 28 (2026-11-26, session 35): observables of the state proved at Re = 224; registered before the computation
+
+For paper version 3 (the author's decision of 2026-11-26: version 2 was not deposited; version 3 is written around the Re = 224 run). Conditional on Theorem 3. Command: `python scripts/observables.py targetRe224 5.5794788938309015e-08` (r* of the run; the script is the one used for the Re = 250 state, unchanged).
+
+| ID | Criterion |
+|---|---|
+| O1' | the two enclosures of D/D_lam (gradient norm; energy balance) intersect |
+| O2' | widths at most 2e-8 for D/D_lam (both routes) and for E/E_lam. Estimate 7.5e-9 and 5.7e-9: the widths at Re = 250 times the ratio of the radii, 9.74 |
+| O3' | D/D_lam in [0.38, 0.4438] and E/E_lam in [0.26, 0.3163]: both below the Re = 250 values, because the state is farther from the laminar flow (15.28 against 14.72). The lower ends are guesses; no float value was computed beforehand |
+
+Not registered because nothing is computed: the propositions on regularity and larger boxes apply to the Re = 224 solution with the same proofs.
+
+### Amendment 29 (2026-11-26, session 35): scores for amendment 28
+
+`logs/observables_targetRe224.log`, `results/cap_targetRe224/observables.json`. Registered in amendment 28 (commit before the computation; hash in `logs/REGISTRATION.log`).
+
+| ID | Criterion | Result | Score |
+|---|---|---|---|
+| O1' | the two enclosures of D/D_lam intersect | yes; the midpoints agree to 6e-17 | **PASS** |
+| O2' | widths at most 2e-8 (estimates 7.5e-9 and 5.7e-9 for D) | D: 7.16e-9 and 5.65e-9; E: 1.86e-8 | **PASS** (E with little to spare; I gave no separate estimate for it) |
+| O3' | D/D_lam in [0.38, 0.4438], E/E_lam in [0.26, 0.3163] | D/D_lam in [0.400883917335, 0.400883922989]; E/E_lam in [0.27388340793, 0.27388342653] | **PASS** |
+
+Conditional on Theorem 3. Used in paper version 3, Proposition on dissipation and energy, rounded outward.
+
+Open registrations: R4-* (a Re = 250 re-run), only if the author chooses to run it.
+

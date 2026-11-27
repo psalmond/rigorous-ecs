@@ -251,3 +251,67 @@ PID 5145
 - Scores (amendment 20): eight of nine pass. FAIL: time (13.4 h against "at most 10 h"; my estimate was 6 to 8 h). My advice that fewer cores would cost little time was wrong: throughput is roughly proportional to cores.
 - My eta estimate (1.6e-8) was pessimistic by 2.8x because I kept rho_E fixed; most of rho_E was the radius of E.
 - Wording to keep: this is a repeat with the same code on a different trial space and machine, not an independent implementation. Status unchanged: computer-verified, subject to human review.
+
+## Session 30 (2026-11-18/19): paper to LaTeX, reference and arXiv checks, deposit preparation, handoff v10
+
+- Paper built as LaTeX/PDF (12 pages), author Pete Salmond, DOI 10.5281/zenodo.24333833 on the title page. Sources in paper/.
+- Reference check at source found a miscitation of mine (van Veen 2015) and one citation I could not locate at all (Waleffe 2006, removed). arXiv search found no competing proof; it did find the nearest numerical analogue, van Veen & Goto 2015 (3D Kolmogorov flow, edge state, saddle-node), which the paper had not cited. Ledger part F.
+- The introduction now says outright that the torus problem is 3D Kolmogorov flow in a symmetry class.
+- One-page summary drafted.
+- Not checkable from the session: whether the DOI resolves (the record may still be a draft).
+- v0.6.4 is the deposited bundle and is frozen. v0.6.5 adds HANDOFF_v10.md, paper/, ledger part F and these notes; no code change.
+- Handoff v10 orders the next work so that an error in the unreviewed proof does least damage: A0 cold audit, A1 energy-stability lower bound (independent of the proof), A2 lower the bound toward the fold (same pipeline), then new analysis.
+
+## Session 31 (2026-11-19): A1 bracket, A0 audit, A2 target at Re = 224 (v0.6.6)
+
+- Author's answer at the start: Zenodo record published.
+- The author first asked to skip the audit ("we are assuming we have something and carrying on to save time"); recorded in amendment 21. Later in the session the author asked for it after all; it was done before the A2 forecast was registered (amendment 24).
+- A1 (independent of Theorem 1): verified Re_E in [7.694439987815, 7.694439987824] for the box; critical mode streamwise-invariant, spanwise wavenumber 2; validation against arXiv:2503.04005 (6.8775 against "≈ 6.88" for their box). Own Arb code (`energy/`), LDL^T pivots for positive definiteness, Gershgorin-type tail. 0.2 s. Prediction E2 FAILED (I guessed >= 8.00). Ledger part G, amendments 21, 22.
+- A0: analysis re-derived line by line, trusted modules read, nine numerical attacks. No finding that breaks an inequality. Findings: numpy complex multiply DOES use FMA (docstring and paper wrong; bound re-derived, 2.42u < 4u); np.abs(complex) is good to 2.2u, not 1u (assumption unstated; every use has slack); the s_minus branch-and-bound is not part of run.sh (re-run today: bit-identical); smaller items held by slack; two defects in first-generation code that the runs do not use. `docs/AUDIT_A0_2026-11-19.md`. Only change to a trusted module: the comment in cap/ball.py.
+- A2: target name as a parameter (gate: Re = 250 stage 1 and the self-test reproduce exactly); continuation in the proof basis from 250 to 224 (`scripts/cont_proof.py`); Lambda = 2.11e5, 2.88e5, 4.23e5, 5.17e5, 7.54e5 at 240, 230, 226, 225, 224 (30% below the square-root law of the handoff: C2 FAILED, favourably); target Re = 224 polished (delta <= 2.4483e-11), s_minus <= 1.162534, N = 3905; forecast test value 0.020; registered (amendment 24). Not run: needs the cloud machine.
+- Reading the run-2 log before registering showed two errors in handoff v10's A2 formula: eta is about Re*delta (fold direction 3%), and the C_L slack grows like ||L^-1||^2.
+- Prior art re-checked (two extended searches): nothing overlapping. New neighbour: Jaquette (NJIT), steady-state CAPs for axisymmetric NS with swirl in a no-slip cylinder.
+- Working practice note: two long waits were interrupted by the author; background jobs plus short status messages work better than foreground sleeps.
+- Not done: the Re = 224 cloud run; paper v2; the free corollaries (larger boxes, rigorous dissipation) listed in HANDOFF_v11.md section 2.
+
+## Session 32 (2026-11-20): paper version 2; instability criterion (v0.6.7)
+
+- Author's request: (1) a second version of the paper with the audit corrections, the bracket and the free corollaries; (2) the instability proof.
+- Observables (new, rigorous, conditional on Theorem 1): D(u)/D(U_lam) in [0.44377553658, 0.44377553717], E(u)/E(U_lam) in [0.3162841942, 0.3162841963]; two independent enclosures of D (gradient norm; energy balance) intersect. Arb only, from the state file. `scripts/observables.py`.
+- Paper version 2: `paper/waleffe_re250_cap_v2.tex/.pdf`, 16 pages, generated from version 1 by `paper/make_v2.py` (asserted substitutions) plus `paper/v2_new_sections.tex`. Version 1 files untouched. Not deposited; DOI and bundle hash are macros to fill. One citation added (Rajkotia-Zaheer & Goluskin), checked at the arXiv page.
+- Instability. Prior art: ledger part H (nothing for shear-flow coherent structures; standard routes are eigenvalue counts and validated eigenpairs). Chosen route: the sign of det(G - mu C). Theorem 2 of `docs/INSTABILITY_PLAN.md`, written before any code: det R < 0 (R the verified approximate inverse) implies a real positive eigenvalue of the linearisation at the exact solution. The passage from ubar to the exact solution costs nothing: it uses r* < 1/(2 C_L C_B), which the fixed-point test already gives.
+- Float evidence (band (8,20,10)): at Re = 250 five unstable eigenvalues, 0.0573 +- 0.3014i, 0.0357, 0.0157 +- 0.9925i; at Re = 224 five, 0.0560 +- 0.2704i, 0.0247, 0.0185 +- 0.9102i. One real in each case; determinant negative in three float evaluations. The near-singular (fold) eigenvalue is stable: -0.0127 at 250, -0.0065 at 224.
+- Rigorous sign routine `cap/verify.py: det_sign` (verified LU of an exact float matrix); 354 of 360 random cases verified, none wrong. Called in `scale.bounds`, reported by `scripts/run_targetA.py`. Self-test: +1, existing numbers unchanged. Stage 1 and 2 at Re = 250 unchanged.
+- LIMIT: the cloud runs did not keep R or A. The sign for the state of Theorem 1 needs one more run.
+- Controls through the full rigorous chain (`scripts/instability_control.py`): parallel flow sqrt2 sin(3 pi y/2) e_x at Re = 30: verified sign -1; float spectrum on the same band: 7 unstable, 1 real. First attempt on band (21,16,5) FAILED to verify the inverse (column-error part of ||I - RA|| was 1.109; log kept as `logs/instability_control_h3_Re30_band21_16_5_FAILED.log`); band (21,26,5) gave 4.8e-7.
+- Second control, the same flow at Re = 25 (unstable through one complex pair only): verified sign +1, float 2 unstable, none real. The criterion is silent there, as it must be.
+- Mistakes: reported a background job as running when it had crashed at once; first paper build failed on an anchor copied across a line break.
+
+## Session 33 (2026-11-24): preparing the deposit of paper version 2 (v0.6.8)
+
+- Author: deposit version 2 first; the cloud run later.
+- The one unconfirmed citation detail was checked at the publisher's page: J. Fluid Mech. 1026, A8; the label changes from (2025) to (2026).
+- Abstract wording tightened ("no error that affects an inequality"). Paper date 24 November. No code change.
+- Bundle v0.6.8 built for the deposit; the deposit copy of the paper source fills the bundle hash (and the new DOI once Zenodo has reserved it). `docs/DEPOSIT_v2.md`.
+
+## Session 34 (2026-11-26): the Re = 224 run came back and closed
+
+- Author returned `targetRe224_results_2026-11-25_1652.tar.gz` (sha256 b02928ac…2f17). Run of 2026-11-25, 16 cores, 9.49 h.
+- Fixed-point test closed: 4·C_L·C_B·η ≤ 0.1226, r* ≤ 5.58e-8, so Re_G ≤ 224. Sign of det(G − μC) verified −1: a real positive eigenvalue. Statements in `docs/RESULTS_A2_targetRe224.md`. One run, not human-reviewed.
+- Scores (amendment 27): nine of eleven pass. R3-η and R3-FP failed: η is 5.40e-8, forecast 7.6e-9, criterion 2e-8. The fold term of η was fitted to one point with a guessed exponent. Kept verbatim. The "η hardly grows toward the fold" finding is withdrawn.
+- Mistake of the audit, found now (F10): the double `c` is rounded to nearest, above the true value by 2e-17 relative in both runs. Covered by slack in every use (first-order accounting). Corrected in a separate commit after the filing.
+- The results archive records no source hash. To add to `run.sh pack`.
+
+## Session 35 (2026-11-26): paper version 3
+
+- Author: version 2 was not deposited; write version 3 around the Re = 224 run. GitHub still holds the v0.6.4 state plus six commits of the author's (README, CITATION.cff, .zenodo.json, wheels); the results are not there yet.
+- Prior art re-checked today (ledger part I): nothing overlapping; two papers to cite beside the criterion (Cao-Labora et al., arXiv:2601.23040, read at the abstract page; Breden–Cadiot–Zurek, arXiv:2603.27198, confirmed at the abstract page).
+- Observables of the Re = 224 state: registered (amendment 28), computed, scored (amendment 29): D/D_lam in [0.4008839173, 0.4008839230].
+- The proof of the criterion was re-derived step by step while it was written into the paper. Same author, same session: not an audit. One simplification: only the direction "singular matrix gives a kernel" of the finite-rank identity is used, so the paper proves only that direction. One addition: the bound σ < s₋.
+- Paper: new title; Theorems 3 and 4 in the introduction; new Sections 9 and 10; consequences for both states; F10 and the failed forecast stated; statuses per theorem. 21 pages, no LaTeX warnings. Every number in the new table and theorems checked by script against `result.json` for the direction of rounding.
+
+## Session 36 (2026-11-27): paper version 3 revised for form; DOI reserved
+
+- Author: Zenodo reserved 10.5281/zenodo.24582046 for version 3 (the DOI does not resolve yet: draft). Requests: contents list off the abstract page; anything else out of shape; the abstract to hint at usefulness; clearer conclusions.
+- Done: contents on its own page; abstract shortened (about 340 words with the status paragraph) with one conditional sentence on use; keywords and MSC 2020 codes; outline paragraph at the end of the introduction; "Conclusions and outlook" with a summary, "what the results are for, if they hold", and a "Checking" item; version history moved to the end of the last section; tables float after their definition (flafter) and the energy table stays in its section; one command per line in the code section. No theorem, proof or number changed.
+- Bundle v0.6.10 supersedes v0.6.9 (never deposited): same code, revised paper source with the DOI.

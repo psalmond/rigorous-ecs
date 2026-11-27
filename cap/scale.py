@@ -431,7 +431,11 @@ def select_VN(B: Basis, KN):
 
 def coercivity(prob, s_up):
     c_arb = 1 / arb(prob.Re) - arb(s_up) / arb(prob.KN) ** 2
-    c = float(c_arb.lower())
+    # float() of an Arb number rounds to nearest (the working precision is above 53 bits), so the result can lie
+    # above the lower endpoint.  One step toward zero makes it a true lower bound for any rounding of the
+    # conversion with error below one ulp (finding F10, 2026-11-26; the cloud runs up to 2026-11-25 used the
+    # unstepped value, see docs/RESULTS_A2_targetRe224.md).
+    c = float(np.nextafter(float(c_arb.lower()), 0.0))
     if not c > 0:
         raise ValueError(f"no coercivity: c = {c_arb}")
     if prob.mu < s_up:
@@ -510,6 +514,15 @@ def bounds(prob, B, idxN, Xi, Eta, Zeta, ce: Certificates, c_arb, c, Pe=None, S2
     # remainder of C: |<rho_j, y_i - y~_i>| <= eta_i * ||rho_j||_{H*},  ||rho_j||_{H*} <= c * eps_j
     CL, pc = V.CL_fast2(GP, C, GX, GY, prob.mu, ce.eps, ce.etas, ce.etas, ce.eps * c * (1 + 4 * U), c_arb, vol, log=log)
     pc["GXdiag"] = np.diag(GX[0]).copy(); pc["GYdiag"] = np.diag(GY[0]).copy()
+    # sign of det(G_Phi - mu C) = sign of det R, because ||I - R A|| < 1 (instability criterion; not used by the
+    # existence proof, and a failure here does not affect it)
+    try:
+        pc["det_sign"], pc["det_sign_e"] = V.det_sign(pc["Rm"])
+        log(f"   sign det(G - mu C) = {pc['det_sign']:+d}  (verified: ||X_L Pi R X_U - I||_inf <= {pc['det_sign_e']:.2e}; "
+            f"||R_X|| <= {pc['nRX']:.4e}, ||R_Y|| <= {pc['nRY']:.4e})")
+    except ValueError as ex:
+        pc["det_sign"], pc["det_sign_e"] = 0, None
+        log(f"   sign det(G - mu C): NOT VERIFIED ({ex})")
     eta = None
     if Pe is not None:
         if ebm is None:
@@ -542,6 +555,7 @@ def verified_CL(prob: Problem, s_up: float, Pe: Ball = None, S2: Space = None, d
     ce, cinfo = certify_columns(prob, B, idxN, Xi, Eta, Zeta, c, workers=workers, checkpoint=checkpoint, log=log)
     CL, eta, pc = bounds(prob, B, idxN, Xi, Eta, Zeta, ce, c_arb, c, Pe=Pe, S2=S2, delta=delta, ebm=ebm, ebr=ebr, log=log)
     info = dict(c=c, N=N, nb=B.nb, eps_max=float(ce.eps.max()), eta_max=float(ce.etas.max()), f=pc["f"], route="fast2",
+                det_sign=pc.get("det_sign", 0),
                 eps_l2=float(np.sqrt((ce.eps ** 2).sum())), etas_l2=float(np.sqrt((ce.etas ** 2).sum())), **cinfo,
                 seconds=time.time() - t0)
     return CL, eta, info

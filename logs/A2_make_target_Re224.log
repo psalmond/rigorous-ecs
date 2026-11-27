@@ -1,0 +1,3 @@
+=== target targetRe224: Re = 224, band (8, 20, 10); symmetrisation changed the potential by 0.0e+00
+delta = ||E||_H* <= 6.0665e-07;  ||ubar - U_lam||_H ~ 15.278658;  sampled sqrt(2/3) max||S||_F = 1.144424 (one-pass bound 1.4158, 147456 points)  (144s)
+wrote results/cap_targetRe224/scalars.json   (no s_up_frob yet: rerun with --certify before targetA_state.py)

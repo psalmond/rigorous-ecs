@@ -1,0 +1,2 @@
+targetRe224 polished state, band (13, 28, 18): delta <= 2.4483e-11 (Arb), 2.4568e-11 (double); enclosures intersect: True (worst ratio 5.64e-04); ||ubar - U_lam||_H >= 15.278659; polish history [6.066526906867611e-07, 2.516931117487118e-13, 1.6116319046037916e-16], dH 1.2624e-04; Re*delta = 5.4842e-09  (56s)
+   outer-shell max |u_k|: m: 1.87e-11  n: 3.28e-12  l: 4.69e-12

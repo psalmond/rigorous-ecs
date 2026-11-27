@@ -53,6 +53,7 @@ def verified_CL(prob: Problem, s_up: float, log=print):
     # ---- coercivity constant (rigorous lower bound)
     c_arb = 1 / arb(prob.Re) - arb(s_up) / arb(prob.KN) ** 2
     c = float(c_arb.lower()) if hasattr(c_arb, "lower") else float(c_arb.mid()) - float(c_arb.rad())
+    c = float(np.nextafter(c, 0.0))                 # conversion rounds to nearest: step toward zero (F10)
     if not c > 0:
         raise ValueError(f"no coercivity: c = {c_arb}")
     if prob.mu < s_up:
@@ -193,7 +194,7 @@ def verified_CL_scalable(prob: Problem, s_up: float, log=print, save=None, arb_m
     Eta = np.linalg.solve(A.T, Rhs)
     log(f"   Galerkin: cond(A) ~ {np.linalg.cond(A):.2e}  ({time.time()-t0:.1f}s)")
     c_arb = 1 / arb(prob.Re) - arb(s_up) / arb(prob.KN) ** 2
-    c = float(c_arb.lower())
+    c = float(np.nextafter(float(c_arb.lower()), 0.0))   # conversion rounds to nearest: step toward zero (F10)
     if not c > 0:
         raise ValueError(f"no coercivity: c = {c_arb}")
     if prob.mu < s_up:
@@ -451,3 +452,43 @@ def fixed_point_test(CL: arb, CB: arb, eta: float, log=print):
         return True, r, float(rplus.lower())
     log(f"   FIXED POINT FAILS: 4 C_L C_B eta = {disc}")
     return False, None, None
+
+
+# ====================================================================================================================
+# Sign of a determinant (2026-11-20; docs/INSTABILITY_PLAN.md, section 4).  Not used by the existence proof.
+#   M: exact matrix of doubles.  Float LU with partial pivoting, Pi M ~ L U;  X_L ~ L^{-1} made exactly unit lower
+#   triangular, X_U ~ U^{-1} made exactly upper triangular;  E = X_L (Pi M) X_U - I enclosed with rig_matmul.
+#   ||E||_inf < 1  =>  det(X_L) det(Pi M) det(X_U) = det(I + E) > 0,  det X_L = 1,  det X_U = prod diag(X_U)
+#   =>  sign det M = sign(Pi) * prod sign diag(X_U).   Permutation parity and diagonal signs are exact.
+# With ||I - R A||_2 < 1 (CL_fast2), det(R A) > 0, so sign det A = sign det R for the true A = G - mu C.
+# ====================================================================================================================
+def det_sign(M):
+    """Verified sign (+1 or -1) of det M for an exact float matrix M.  Returns (sign, bound on ||E||_inf).
+    Raises ValueError if the sign cannot be verified; never returns an unverified sign."""
+    from scipy.linalg import lu_factor, solve_triangular
+    M = np.ascontiguousarray(M, dtype=float)
+    n = M.shape[0]
+    if M.shape != (n, n) or not np.isfinite(M).all():
+        raise ValueError("det_sign: need a finite square matrix")
+    lu, piv = lu_factor(M)
+    Mp = M.copy()
+    swaps = 0
+    for i in range(n):                                  # the row interchanges of LAPACK, applied exactly
+        j = int(piv[i])
+        if j != i:
+            Mp[[i, j]] = Mp[[j, i]]
+            swaps += 1
+    if np.any(np.diag(lu) == 0):
+        raise ValueError("det_sign: zero pivot in the floating-point factorisation")
+    eye = np.eye(n)
+    XL = np.tril(solve_triangular(lu, eye, lower=True, unit_diagonal=True))
+    np.fill_diagonal(XL, 1.0)
+    XU = np.triu(solve_triangular(lu, eye, lower=False))
+    Em, Er = rig_matmul(*rig_matmul(XL, None, Mp, None), XU, None)
+    Em, Er = _sub_identity(Em, Er)
+    e = _inf_norm_upper(Em, Er)
+    d = np.diag(XU)
+    if not e < 1 or np.any(d == 0) or not np.isfinite(d).all():
+        raise ValueError(f"det_sign: factorisation not verified (||X_L Pi M X_U - I||_inf <= {e:.3e})")
+    neg = int((d < 0).sum())
+    return (-1 if (swaps + neg) % 2 else 1), float(e)

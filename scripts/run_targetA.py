@@ -1,4 +1,5 @@
-"""Target A (Waleffe flow, EQ1 branch, Re = 250): the whole proof run as one command.
+"""Target A (Waleffe flow, EQ1 branch, Re = 250), or another target on the same branch: the whole proof run as
+one command.
 
     python scripts/run_targetA.py                 # full run; finished stages are skipped on restart
     python scripts/run_targetA.py --selftest      # same code path on a tiny perturbed-laminar problem (about 1 min)
@@ -14,6 +15,7 @@ Stages (one PASS/FAIL line each):
               eta is bounded with both enclosures of E; both are rigorous, the smaller one is used
 
 Options: --bands "48,33,24;48,35,24"  --margin 1.25  --workers N  --work DIR (or CAP_WORK)  --pilot-only
+         --target NAME (or CAP_TARGET; default targetA): state files in results/cap_NAME/, Re from its scalars.json
          --residual arb|double   (double: skip the extended-precision enclosure of E)
 Disk: the computation is all in RAM.  Disk is used only for restart checkpoints (about 6.3 GB at target A).  With too
 little free disk they go to the RAM disk /dev/shm; with neither, the run continues without checkpoints.
@@ -32,6 +34,7 @@ from cap.sobolev import C4
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--selftest", action="store_true")
+ap.add_argument("--target", default=os.environ.get("CAP_TARGET", "targetA"))
 ap.add_argument("--bands", default="48,33,24;48,35,24")
 ap.add_argument("--margin", type=float, default=1.25)
 ap.add_argument("--workers", type=int, default=0)
@@ -66,7 +69,7 @@ def stop(reason, code=2):
     sys.exit(code)
 
 
-NAME = "selftest" if args.selftest else "targetA"
+NAME = "selftest" if args.selftest else args.target
 WORK = args.work or os.environ.get("CAP_WORK") or os.path.join(ROOT, "run", NAME)
 os.makedirs(WORK, exist_ok=True)
 SHM = os.path.join("/dev/shm", "rigorous-ecs", NAME)      # RAM disk: survives a crash of the run, not a reboot
@@ -145,7 +148,7 @@ if args.selftest:
     CL_float = None
 else:
     from cap.target import polished_state, sha256
-    R = os.path.join(ROOT, "results", "cap_targetA")
+    R = os.path.join(ROOT, "results", f"cap_{NAME}")
     d0 = json.load(open(os.path.join(R, "scalars.json"))); pj = json.load(open(os.path.join(R, "polish.json")))
     if sha256(os.path.join(R, "psi1.npy")) != pj["psi1_sha256"] or sha256(os.path.join(R, "psi.npy")) != pj["psi0_sha256"]:
         stop("state files do not match the hashes recorded in polish.json")
@@ -157,7 +160,7 @@ else:
     sinfo.update(psi1_sha256=pj["psi1_sha256"])
     delta, s_up = sinfo["delta"], sinfo["s_up"]
     bands = [tuple(int(a) for a in b.split(",")) for b in args.bands.split(";")]
-    CL_float = 1.92e5
+    CL_float = d0.get("CL_float", 1.92e5 if NAME == "targetA" else None)
 # Two enclosures of the same functional E = F(ubar).  (Pe_d, delta_d): double-precision balls, the route of the
 # run of 2026-11-16.  (Pe, delta): 256-bit Arb, converted to balls (cap/hires.py).  Both contain the exact Pi e, so
 # they must intersect on every coefficient; if they do not, one of the two codes is wrong and the run stops.
@@ -362,6 +365,17 @@ for ib, band in enumerate(bands):
               f"{'>' if nontrivial else 'is NOT >'} r*  ({(time.time()-t)/60:.1f} min)")
         if not nontrivial:
             stop("the proved solution is not separated from the laminar flow")
+    # instability criterion (docs/INSTABILITY_PLAN.md, Theorem 2): det(G - mu C) < 0 and c > C_B r*
+    ds = pc.get("det_sign", 0)
+    cond = bool(arb(c) > CB * r)
+    OUT.update(det_sign=ds, det_sign_e=pc.get("det_sign_e"), nRX=pc["nRX"], nRY=pc["nRY"], unstable_proved=bool(ds < 0 and cond))
+    if ds < 0 and cond:
+        P("   INSTABILITY: det(G - mu C) < 0 verified and c > C_B r*: DF(u) + sigma*iota is singular for some sigma > 0, "
+          "so the proved steady solution has a real positive eigenvalue (Theorem 2 of docs/INSTABILITY_PLAN.md; not human-reviewed)")
+    elif ds > 0:
+        P("   instability criterion: det(G - mu C) > 0 verified; the criterion is silent (an even number of real positive eigenvalues, possibly none)")
+    else:
+        P("   instability criterion: not evaluated (sign of det(G - mu C) not verified" + ("" if cond else "; c > C_B r* fails") + ")")
     proved = True
     break
 

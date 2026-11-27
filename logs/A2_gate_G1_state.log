@@ -1,0 +1,4 @@
+=== targetA polished state: band (13, 28, 18)
+   delta = ||F(ubar)||_H* <= 2.2606e-11;  ||ubar - U_lam||_H in [14.721592, 14.721592];  ||ubar1 - ubar0||_H <= 1.129e-06;  s_minus <= 1.164978 + 2.197e-06 = 1.164980
+STATE: delta 4.752e-09 -> 2.261e-11; s_minus <= 1.164980  (13s)
+?? logs/A2_gate_G1_state.log

@@ -1,0 +1,170 @@
+%==========================================================================================
+\section{A lower bound: the energy-stability threshold}\label{sec:energy}
+
+This section does not use Theorem~\ref{thm:main}, and its code shares nothing with the code of the existence
+proof.
+
+\paragraph{The threshold.}
+Let $w$ be a perturbation of $\Ulam$: divergence-free, free-slip, periodic in the box, with no symmetry assumed.
+The means of its $x$ and $z$ components over $\Omega$ are conserved (the walls exert no stress), so we take them
+to be zero. The wall terms vanish for free-slip fields and
+\begin{gather*}
+  \frac{d}{dt}\,\tfrac12\norm{w}^2_{L^2(\Omega)}=-(w,S_{\mathrm{lam}}w)-\frac1{\Rey}\norm{\nabla w}^2_{L^2(\Omega)},\\
+  (w,S_{\mathrm{lam}}w)=\int_\Omega U'(y)\,u\,v\,dx,\qquad U'(y)=\frac{\sqrt2\,\pi}{2}\cos\frac{\pi y}{2}.
+\end{gather*}
+Put
+\[
+  \lambda_{\max}=\sup_w\frac{-(w,S_{\mathrm{lam}}w)}{\norm{\nabla w}^2},\qquad \ReE=\frac1{\lambda_{\max}} .
+\]
+For $\Rey<\ReE$ every perturbation satisfies
+$\frac{d}{dt}\norm{w}^2\le-2(\Rey^{-1}-\lambda_{\max})\,k_0^2\,\norm{w}^2$, with $k_0$ the smallest wavenumber of the
+box, so the laminar flow attracts every initial condition and $\ReE\le\ReG$. Weak solutions satisfy the energy
+inequality, which suffices. For $\Rey>\ReE$ there is a perturbation whose energy grows initially.
+
+\paragraph{Coordinates.}
+With $\theta=\pi(y+1)/2\in(0,\pi)$, free-slip fields are exactly the sums over $a=\tfrac12m$, $b=2l$ of
+\[
+  u=\sum_{n\ge0}u_n\cos n\theta\;e^{i(ax+bz)},\qquad
+  w=\sum_{n\ge0}w_n\cos n\theta\;e^{i(ax+bz)},\qquad
+  v=\sum_{n\ge1}v_n\sin n\theta\;e^{i(ax+bz)} .
+\]
+Complex fields are admitted; both forms are Hermitian with real kernels, so the supremum is unchanged. Blocks
+with different $(m,l)$ are orthogonal in both forms because $U'$ depends on $y$ only. Per unit horizontal area,
+with $U_0=\sqrt2\,u_0$, $W_0=\sqrt2\,w_0$, $k_h^2=a^2+b^2$, $\kappa_n^2=k_h^2+(n\pi/2)^2$,
+$\abs{\mathbf w_n}^2=\abs{u_n}^2+\abs{v_n}^2+\abs{w_n}^2$ and $s=\sqrt2\,\pi/4$,
+\begin{align*}
+  \norm{\nabla w}^2&=k_h^2\big(\abs{U_0}^2+\abs{W_0}^2\big)+\sum_{n\ge1}\kappa_n^2\abs{\mathbf w_n}^2,\\
+  (w,S_{\mathrm{lam}}w)&=s\,\operatorname{Re}\Big[\sqrt2\,U_0\bar v_1+\sum_{n\ge1}\big(u_n\bar v_{n+1}-u_{n+1}\bar v_n\big)\Big].
+\end{align*}
+The second line uses $U'=(\sqrt2\pi/2)\sin\theta$ and the integrals of $\sin\theta\,\sin p\theta\,\cos n\theta$ over
+$(0,\pi)$, which vanish unless $p=n\pm1$. The form couples the wall-normal index $n$ only to $n\pm1$ and has no
+diagonal. Incompressibility reads $aU_0+bW_0=0$ and $iau_n+ibw_n+\tfrac{n\pi}{2}v_n=0$.
+
+\begin{lemma}[blocks and tails]\label{lem:tail}
+Let $\lambda_*>0$ and $Q(w)=\lambda_*\norm{\nabla w}^2+(w,S_{\mathrm{lam}}w)$.
+\begin{enumerate}[label=(\alph*)]
+\item In a block with $\lambda_*k_h^2\ge s$, and in the block $m=l=0$, $Q\ge0$.
+\item In any other block let $M\ge1$, $g_n=\kappa_n\abs{\mathbf w_n}$ and $\tau_M=s/(\kappa_M\kappa_{M+1})$. If
+  $\lambda_*\ge\tau_M$, then
+  \[
+    Q(w)\ \ge\ Q_M(w_{\le M})-\tfrac12\tau_M\,g_M^2 ,
+  \]
+  where $Q_M$ is $Q$ restricted to the components with $n\le M$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) $S_{\mathrm{lam}}$ has eigenvalues $\pm U'/2$ and $0$, so $\abs{(w,S_{\mathrm{lam}}w)}\le s\norm{w}^2$, and in a
+block $\norm{\nabla w}^2\ge k_h^2\norm{w}^2$. For $m=l=0$ incompressibility gives $v=0$ and the form vanishes.
+(b) For $n\ge1$, $\abs{u_n\bar v_{n+1}-u_{n+1}\bar v_n}\le\abs{\mathbf w_n}\abs{\mathbf w_{n+1}}
+=g_ng_{n+1}/(\kappa_n\kappa_{n+1})$, so each pair $(n,n+1)$ contributes at least
+$-\tfrac12\tau_n(g_n^2+g_{n+1}^2)$, and $\tau_n$ decreases in $n$. Summing the pairs with $n\ge M$ against
+$\lambda_*\sum_{n>M}g_n^2$ leaves $\sum_{n>M}(\lambda_*-\tau_M)g_n^2\ge0$ and the term $-\tfrac12\tau_Mg_M^2$.
+\end{proof}
+
+\paragraph{Verification.}
+By the lemma, $\lambda_{\max}\le\lambda_*$ follows from the positive definiteness of finitely many Hermitian
+matrices of size $2M+1$: for each block with $\lambda_*k_h^2<s$, the matrix of $Q_M-\tfrac12\tau_Mg_M^2$ in
+coordinates that are orthonormal for $\norm{\nabla\cdot}$ on the divergence-free fields with $n\le M$. Their entries
+are enclosed in 256-bit ball arithmetic, and positive definiteness is shown by an $LDL^{\top}$ elimination without
+pivoting in which every pivot is certainly positive (Sylvester's criterion). The bound
+$\lambda_{\max}\ge\lambda_{\mathrm{lo}}$ is the Rayleigh quotient of an explicit trial vector, also evaluated in
+ball arithmetic. We take $M=24$ and $\lambda_*=\lambda_{\mathrm{lo}}(1+10^{-12})$.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Box (periods in $x$, $z$) & Blocks checked & Critical block $(m,l)$ & Enclosure of $\ReE$\\
+\midrule
+$4\pi$, $\pi$ (this paper) & 28 & $(0,\pm1)$ & $[7.694439987815,\ 7.694439987824]$\\
+$4\pi$, $4\pi$ (validation) & 44 & $(0,\pm1)$ & $[3.438725929172,\ 3.438725929177]$\\
+\bottomrule
+\end{tabular}
+\caption{Verified energy-stability thresholds. The second box is that of \citet{RajkotiaZaheerGoluskin2025}, whose
+Reynolds number is twice ours; they report $\ReE\approx6.88$, and twice our value is $6.8775$.}\label{tab:energy}
+\end{table}
+
+This proves Theorem~\ref{thm:energy}, subject to review. In the box of this paper the next blocks are oblique:
+$1/\lambda$ is $8.156$ for $(m,l)=(1,1)$ and $9.539$ for $(2,1)$ (floating point). Three further checks were made:
+the quadratic forms of random divergence-free free-slip fields, in oblique blocks too, agree with Gauss--Legendre
+quadrature to $10^{-13}$; the Rayleigh quotient of the critical field by quadrature agrees with the certified
+value to $10^{-13}$; and the positivity test fails, as it must, when $\lambda_*$ is lowered below
+$\lambda_{\mathrm{lo}}$.
+
+The bracket is wide. The energy method stops at a streamwise-invariant mode, and streamwise-invariant flows cannot
+sustain themselves; methods that go beyond the energy
+\citep{FuentesGoluskinChernyshenko2022,DarrowCarlsonGoluskin2026} are the natural way to raise the lower end.
+
+%==========================================================================================
+\section{Consequences of Theorem~\ref{thm:main}}\label{sec:consequences}
+
+Throughout, $u$ is the solution of Theorem~\ref{thm:main} and everything is conditional on that theorem.
+
+\begin{proposition}[regularity]\label{prop:reg}
+$u$ is infinitely differentiable.
+\end{proposition}
+
+\begin{proof}[Proof (standard; sketched)]
+By Section~\ref{sec:setting}, $u\in H^1(\T)$ solves $-\Rey^{-1}\Delta u=f-\mathbb{P}\,\nabla\!\cdot(u\otimes u)$ in the
+sense of distributions, where the Leray projector $\mathbb{P}$ is bounded on every $H^s(\T)$. In three dimensions
+$H^{s_1}\cdot H^{s_2}\subset H^{s_1+s_2-3/2}$ for $0<s_1,s_2<3/2$, and $H^s$ is an algebra for $s>3/2$. So
+$u\in H^1$ gives $u\otimes u\in H^{1/2}$ and $u\in H^{3/2}$; then $u\otimes u\in H^{3/2-2\varepsilon}$ and
+$u\in H^{5/2-2\varepsilon}$; from there each step gains one derivative. The force is a trigonometric polynomial.
+\end{proof}
+
+\begin{proposition}[larger boxes]\label{prop:boxes}
+Let $p,q$ be positive integers. Extended periodically, $u$ is a steady solution of Waleffe flow at $\Rey=250$ in
+the box $4\pi p\times2\times\pi q$, different from the laminar flow. Hence $\ReG\le250$ for every such box.
+\end{proposition}
+
+\begin{proof}
+A field with periods $4\pi$ and $\pi$ has periods $4\pi p$ and $\pi q$; the equations, the walls and the force
+are the same.
+\end{proof}
+
+The case $p=1$, $q=4$ is the domain used for dissipation bounds by \citet{RajkotiaZaheerGoluskin2025}. With
+Table~\ref{tab:energy}, $3.4387\le\ReG\le250$ there (in their units, $6.8774\le\ReG\le500$). Uniqueness does not
+carry over: it holds in the symmetry class of the small box.
+
+\begin{remark}[a two-parameter family]
+The equations are invariant under translations in $x$ and $z$, so $u(x+a,y,z+b)$ is a steady solution for all
+$a,b$. The solution depends on both variables (in floating point the part of $\ubar$ that depends on $x$ has $L^2$
+norm about $0.76$, against $\norm{u-\ubar}_{L^2}\le2r_*$), so these translates form a two-parameter family. In the
+space of all fields the linearisation at $u$ therefore has a kernel containing $\partial_xu$ and $\partial_zu$.
+Neither lies in the symmetry class $H$, in which the linearisation was shown to be invertible.
+\end{remark}
+
+\begin{proposition}[dissipation and energy]\label{prop:obs}
+Let $D(u)=\Rey^{-1}\abs{\T}^{-1}\norm{\nabla u}^2$ be the dissipation rate and
+$E(u)=\tfrac12\abs{\T}^{-1}\norm{u}^2$ the kinetic energy, per unit volume. Then
+\[
+  \frac{D(u)}{D(\Ulam)}\in[\,0.44377553658,\ 0.44377553717\,],\qquad
+  \frac{E(u)}{E(\Ulam)}\in[\,0.3162841942,\ 0.3162841963\,] .
+\]
+\end{proposition}
+
+\begin{proof}
+$\big\lvert\norm{\nabla u}-\norm{\nabla\ubar}\big\rvert\le r_*$, and since the smallest wavenumber of $H$ is
+$\tfrac12$, $\big\lvert\norm{u}-\norm{\ubar}\big\rvert\le2r_*$. The norms of $\ubar$ are finite sums over its
+coefficients, evaluated in ball arithmetic directly from the state file. This gives
+$D(u)/D(\Ulam)\in[0.4437755364857,\ 0.4437755372588]$ and the stated interval for $E$. A second enclosure of the
+dissipation uses the energy balance: $\Ulam\in H$, so $u\in H$ is an admissible test function, and since
+$((u\cdot\nabla)u,u)=0$,
+\[
+  \frac1{\Rey}\norm{\nabla u}^2=(f,u)=\frac{\pi^2}{4\,\Rey}\,(\Ulam,u),
+  \qquad\text{hence}\qquad \frac{D(u)}{D(\Ulam)}=\frac{(\Ulam,u)}{\abs{\T}} .
+\]
+$\Ulam$ has wavenumber $\pi/2$, so
+\[
+  \frac{\abs{(\Ulam,u-\ubar)}}{\abs{\T}}\le\frac{2r_*}{\pi\abs{\T}^{1/2}},
+  \quad\text{so}\quad \frac{D(u)}{D(\Ulam)}\in[\,0.4437755365821,\ 0.4437755371624\,] .
+\]
+The two enclosures intersect, as they must, and the stated interval is their intersection.
+\end{proof}
+
+The forced flow dissipates less than the laminar flow because the force does less work on it. These are, to our
+knowledge, the first rigorous values of such quantities for a non-laminar solution of a shear flow. By
+Proposition~\ref{prop:boxes} they hold per unit volume in every box of that proposition; any valid lower bound on
+the time-averaged dissipation of Waleffe flow at $\Rey=250$ in such a box is therefore at most
+$0.44377553717\,D(\Ulam)$.

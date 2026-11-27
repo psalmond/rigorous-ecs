@@ -1,0 +1,18 @@
+Re = 250, band (8, 20, 10), 3659 functions, N_band = 1536 with |k| < 19.08598385238932  (64s)
+  eigenvalues with positive real part: 5, of which real: 1
+     sigma = +0.057285 -0.301350i
+     sigma = +0.057285 +0.301350i
+     sigma = +0.035709 +0.000000i
+     sigma = +0.015690 -0.992473i
+     sigma = +0.015690 +0.992473i
+  eigenvalues nearest zero: -0.01270+0.00000i, -0.02185+0.00000i, +0.03571+0.00000i
+  sign det A (Galerkin L) = -1    sign det A_mu = +1    sign det(G - mu C) emulated = -1    (-1)^(number of real positive eigenvalues) = -1
+Re = 224, band (8, 20, 10), 3659 functions, N_band = 1358 with |k| < 18.0473  (57s)
+  eigenvalues with positive real part: 5, of which real: 1
+     sigma = +0.056049 -0.270443i
+     sigma = +0.056049 +0.270443i
+     sigma = +0.024717 +0.000000i
+     sigma = +0.018500 -0.910218i
+     sigma = +0.018500 +0.910218i
+  eigenvalues nearest zero: -0.00653+0.00000i, -0.01595+0.00000i, +0.02472+0.00000i
+  sign det A (Galerkin L) = -1    sign det A_mu = +1    sign det(G - mu C) emulated = -1    (-1)^(number of real positive eigenvalues) = -1

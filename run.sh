@@ -8,21 +8,28 @@
 #   bash run.sh stop      stop the run (finished stages are kept; `bash run.sh` resumes)
 #   bash run.sh pilot     as the default, but stop after the pilot stage (about 1.5 h; sizes the full run)
 #
+# Target: CAP_TARGET=name (default targetA) selects results/cap_<name>/ (state files; Re from its scalars.json).
 # Environment: CAP_WORKERS=n (default: all cores), CAP_BANDS="48,33,24;48,35,24", CAP_MARGIN=1.25,
 #              CAP_RESIDUAL=arb|double (default arb: the residual E is also enclosed in 256-bit Arb, see cap/hires.py)
 set -euo pipefail
 cd "$(dirname "$0")"
-LOG=logs/targetA_run.log
-PIDF=run/targetA.pid
+T=${CAP_TARGET:-targetA}
+LOG=logs/${T}_run.log
+PIDF=run/${T}.pid
 PY=.venv/bin/python
 mkdir -p logs run
 
 running() { [ -f "$PIDF" ] && kill -0 "$(cat "$PIDF")" 2>/dev/null; }
 
 pack() {
-  out="targetA_results_$(date -u +%F_%H%M).tar.gz"
-  files=$(ls $LOG logs/selftest.log logs/setup.log run/targetA/result.json run/targetA/certificates_*.npz \
-             run/targetA/columns_*.json results/cap_targetA/*.json 2>/dev/null || true)
+  out="${T}_results_$(date -u +%F_%H%M).tar.gz"
+  # which source was run (added 2026-11-26: the archive of the Re = 224 run carried no such record)
+  mkdir -p run/$T
+  { echo "git HEAD: $(git rev-parse HEAD 2>/dev/null || echo unavailable)"
+    sha256sum run.sh requirements-lock.txt cap/*.py scripts/run_targetA.py scripts/targetA_polish.py scripts/targetA_state.py
+  } > run/$T/SOURCE.txt 2>/dev/null || true
+  files=$(ls $LOG logs/selftest.log logs/setup.log run/$T/result.json run/$T/certificates_*.npz \
+             run/$T/columns_*.json run/$T/SOURCE.txt results/cap_$T/*.json 2>/dev/null || true)
   tar czf "$out" $files
   echo "packed: $(pwd)/$out  ($(du -h "$out" | cut -f1));  sha256 $(sha256sum "$out" | cut -d' ' -f1)"
 }
@@ -92,8 +99,8 @@ grep -q "TEST scale_basis: PASS" logs/selftest.log && grep -q "TEST hires: PASS"
 
 # ---------------------------------------------------------------------------------------------- 3. the run
 EXTRA=""; [ "${1:-run}" = pilot ] && EXTRA="--pilot-only"
-echo "== $(date -u +%FT%TZ) starting target A (detached)" | tee -a "$LOG"
-nohup setsid bash -c "echo \$\$ > $PIDF; $PY -u scripts/run_targetA.py --bands '${CAP_BANDS:-48,33,24;48,35,24}' --margin ${CAP_MARGIN:-1.25} --residual ${CAP_RESIDUAL:-arb} $EXTRA; bash run.sh pack" >> "$LOG" 2>&1 < /dev/null &
+echo "== $(date -u +%FT%TZ) starting $T (detached)" | tee -a "$LOG"
+nohup setsid bash -c "echo \$\$ > $PIDF; $PY -u scripts/run_targetA.py --target $T --bands '${CAP_BANDS:-48,33,24;48,35,24}' --margin ${CAP_MARGIN:-1.25} --residual ${CAP_RESIDUAL:-arb} $EXTRA; bash run.sh pack" >> "$LOG" 2>&1 < /dev/null &
 sleep 2
 echo "Run started (pid $(cat "$PIDF")). Log: $LOG.  Safe to disconnect; check later with:  bash run.sh status"
 exec tail -n 5 -f "$LOG"

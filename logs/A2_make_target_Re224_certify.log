@@ -1,0 +1,6 @@
+=== target targetRe224: Re = 224, band (8, 20, 10); symmetrisation changed the potential by 0.0e+00
+delta = ||E||_H* <= 6.0665e-07;  ||ubar - U_lam||_H ~ 15.278658;  sampled sqrt(2/3) max||S||_F = 1.144424 (one-pass bound 1.4158, 147456 points)  (172s)
+   strain(Frobenius route): Sup0=5.599e+00 Lip1=3.156e+01 Lip2=2.520e+02  Hessian bound Hg=6.135e+02 (crude 4.814e+03); diag(H)=[  5.56486825 347.11503101 260.77211696]
+   strain(Frobenius route): sup ||S||_F^2 in [1.967412, 2.026424] -> s_minus <= sqrt(2/3 sup) = 1.162303  (322144 evaluations; converged)
+s_minus <= 1.162303 (Frobenius route, branch and bound; sampled 1.145255)  (314s)
+wrote results/cap_targetRe224/scalars.json

@@ -1,0 +1,92 @@
+== 2026-11-25T07:23:22Z starting targetRe224 (detached)
+[07:23:23 +   0.0m] === targetRe224: 16 cores, 132 GB RAM, 16 workers; numpy 2.5.3, scipy 1.18.1, python-flint 0.9.0
+[07:23:27 +   0.1m]    delta = ||F(ubar)||_H* <= 2.4568e-11;  ||ubar - U_lam||_H in [15.278659, 15.278659];  ||ubar1 - ubar0||_H <= 1.262e-04;  s_minus <= 1.162303 + 2.302e-04 = 1.162534
+[07:23:48 +   0.4m]    residual E in 256-bit Arb: delta <= 2.4483e-11 (double-precision route 2.4568e-11); H* norm of the interval radii 1.04e-12 -> 1.73e-26; the two enclosures intersect on every coefficient (worst |difference|/(sum of radii) = 5.64e-04)  (21s)
+[07:23:48 +   0.4m] STAGE 1 state: PASS  Re = 224, state band (13, 28, 18), delta <= 2.4483e-11, s_minus <= 1.162534, C_B <= 0.5027, ||ubar - U_lam||_H >= 15.2787
+[07:23:48 +   0.4m] --- solve band (48, 35, 24)
+[07:24:28 +   1.1m]    basis: 84366 functions on the solve band (48, 35, 24)  (39.7s)
+[07:24:28 +   1.1m] STAGE 2 basis: PASS  84366 functions, N = dim V_N = 3905, K_N = 18.0473, 1/c = 1117.3; exact invariance verified; needs about 78 GB RAM, 129 GB available  (40s)
+[07:24:28 +   1.1m]    checkpoints (5.8 GB): /root/rigorous-ecs/scripts/../run/targetRe224  [20 GB free on disk]
+[07:30:03 +   6.7m]       assembly 5136/84366 columns (335s)
+[07:35:36 +  12.2m]       assembly 11280/84366 columns (668s)
+[07:41:09 +  17.8m]       assembly 17424/84366 columns (1001s)
+[07:46:12 +  22.8m]       assembly 23504/84366 columns (1303s)
+[07:51:22 +  28.0m]       assembly 28688/84366 columns (1614s)
+[07:56:27 +  33.1m]       assembly 34576/84366 columns (1919s)
+[08:01:36 +  38.2m]       assembly 39952/84366 columns (2227s)
+[08:06:37 +  43.2m]       assembly 45648/84366 columns (2529s)
+[08:11:38 +  48.3m]       assembly 51024/84366 columns (2830s)
+[08:16:39 +  53.3m]       assembly 56400/84366 columns (3130s)
+[08:21:48 +  58.4m]       assembly 62096/84366 columns (3440s)
+[08:26:54 +  63.5m]       assembly 67536/84366 columns (3745s)
+[08:31:57 +  68.6m]       assembly 73296/84366 columns (4048s)
+[08:36:57 +  73.6m]       assembly 78544/84366 columns (4349s)
+[08:41:50 +  78.5m]    Galerkin matrix 84366 x 84366 assembled with 16 workers (4641.8s)
+[08:48:56 +  85.6m]    LU done (425.6s)
+[08:51:01 +  87.6m]    7810 numerical columns solved (124.6s)
+[08:51:02 +  87.7m] STAGE 3 columns: PASS  84366 x 84366 float system, 7810 columns  (86.6 min)
+[08:55:56 +  92.6m]    certified 39 columns with 16 workers: max eps = 3.15e-02, max eta = 1.57e-01; 105.9 s and 2.38 GB per column-pair worker  (293.8s)
+[08:56:02 +  92.7m] STAGE 4 pilot: PASS  39 sample columns: max eps = 3.15e-02 (relative 3.79e-05), predicted ||I - RA|| ~ 2.06e-03 (column errors 5.6e-04 + rounding 1.5e-03; need < 0.5), float ||K|| ~ 3.704e+01; 105.9 s and 2.4 GB per column, 16 workers -> about 7.1 h to certify the rest
+[08:56:02 +  92.7m]    resuming certification: 39/3905 columns already done
+[09:07:44 + 104.3m]       certified 81/3866 columns; about 9.1 h left
+[09:17:44 + 114.4m]       certified 171/3866 columns; about 7.8 h left
+[09:27:47 + 124.4m]       certified 256/3866 columns; about 7.5 h left
+[09:38:57 + 135.6m]       certified 337/3866 columns; about 7.5 h left
+[09:49:01 + 145.6m]       certified 420/3866 columns; about 7.2 h left
+[09:59:05 + 155.7m]       certified 510/3866 columns; about 6.9 h left
+[10:09:22 + 166.0m]       certified 592/3866 columns; about 6.8 h left
+[10:20:12 + 176.8m]       certified 673/3866 columns; about 6.7 h left
+[10:30:15 + 186.9m]       certified 756/3866 columns; about 6.5 h left
+[10:40:20 + 197.0m]       certified 844/3866 columns; about 6.2 h left
+[10:50:22 + 207.0m]       certified 926/3866 columns; about 6.0 h left
+[11:00:26 + 217.1m]       certified 1008/3866 columns; about 5.9 h left
+[11:11:07 + 227.7m]       certified 1089/3866 columns; about 5.7 h left
+[11:21:11 + 237.8m]       certified 1171/3866 columns; about 5.6 h left
+[11:31:22 + 248.0m]       certified 1257/3866 columns; about 5.4 h left
+[11:41:27 + 258.1m]       certified 1340/3866 columns; about 5.2 h left
+[11:51:55 + 268.5m]       certified 1423/3866 columns; about 5.0 h left
+[12:01:55 + 278.5m]       certified 1503/3866 columns; about 4.9 h left
+[12:12:05 + 288.7m]       certified 1587/3866 columns; about 4.7 h left
+[12:22:07 + 298.7m]       certified 1669/3866 columns; about 4.5 h left
+[12:32:14 + 308.9m]       certified 1752/3866 columns; about 4.3 h left
+[12:42:19 + 318.9m]       certified 1836/3866 columns; about 4.2 h left
+[12:52:19 + 328.9m]       certified 1917/3866 columns; about 4.0 h left
+[13:02:20 + 339.0m]       certified 1997/3866 columns; about 3.8 h left
+[13:12:23 + 349.0m]       certified 2078/3866 columns; about 3.7 h left
+[13:22:27 + 359.1m]       certified 2159/3866 columns; about 3.5 h left
+[13:32:31 + 369.1m]       certified 2240/3866 columns; about 3.3 h left
+[13:42:31 + 379.1m]       certified 2324/3866 columns; about 3.2 h left
+[13:52:32 + 389.2m]       certified 2405/3866 columns; about 3.0 h left
+[14:02:40 + 399.3m]       certified 2489/3866 columns; about 2.8 h left
+[14:12:44 + 409.4m]       certified 2570/3866 columns; about 2.7 h left
+[14:23:06 + 419.7m]       certified 2652/3866 columns; about 2.5 h left
+[14:33:16 + 429.9m]       certified 2734/3866 columns; about 2.3 h left
+[14:43:18 + 439.9m]       certified 2816/3866 columns; about 2.2 h left
+[14:53:26 + 450.1m]       certified 2902/3866 columns; about 2.0 h left
+[15:03:39 + 460.3m]       certified 2984/3866 columns; about 1.8 h left
+[15:13:54 + 470.5m]       certified 3066/3866 columns; about 1.6 h left
+[15:24:02 + 480.7m]       certified 3148/3866 columns; about 1.5 h left
+[15:34:11 + 490.8m]       certified 3230/3866 columns; about 1.3 h left
+[15:44:12 + 500.8m]       certified 3314/3866 columns; about 1.1 h left
+[15:54:13 + 510.8m]       certified 3398/3866 columns; about 1.0 h left
+[16:04:31 + 521.1m]       certified 3479/3866 columns; about 0.8 h left
+[16:14:42 + 531.3m]       certified 3560/3866 columns; about 0.6 h left
+[16:24:43 + 541.3m]       certified 3642/3866 columns; about 0.5 h left
+[16:34:55 + 551.5m]       certified 3723/3866 columns; about 0.3 h left
+[16:45:03 + 561.7m]       certified 3806/3866 columns; about 0.1 h left
+[16:51:19 + 567.9m]    certified 3866 columns with 16 workers: max eps = 4.47e-02, max eta = 1.57e-01; 117.9 s and 2.42 GB per column-pair worker  (28517.2s)
+[16:51:19 + 567.9m] STAGE 5 certify: PASS  7810 certified columns: max eps = 4.47e-02, max eta = 1.57e-01, |eps|_2 = 4.38e-01, |eta|_2 = 1.11e+00  (7.92 h)
+[16:51:47 + 568.4m]    rigorous N x N matrices assembled (27.9s)
+[16:52:13 + 568.8m]    [fast 2-norm route] ||I-RA|| <= 1.59e-03 (computed part 1.59e-03, column-error part 1.19e-06); ||R_X K R_Y^T|| <= 9.6159e+05, ||R_X K|| <= 1.784e+03, ||K R_Y^T|| <= 1.468e+04, ||K|| <= 3.710e+01;  C_L <= 1.128786e+06
+[16:52:15 + 568.9m]    sign det(G - mu C) = -1  (verified: ||X_L Pi R X_U - I||_inf <= 7.04e-06; ||R_X|| <= 2.1942e+03, ||R_Y|| <= 2.4132e+03)
+[16:52:24 + 569.0m]    ||L_mu^-1 E||_H <= ||z~||_H + rho_E/c = 5.1496e-09 + 2.6737e-11   (rho_E = 2.393e-14)
+[16:52:25 + 569.0m]    eta = ||L^-1 E||_H <= 5.4028e-08   [||L_mu^-1 E|| <= 5.176e-09 (delta/c = 2.736e-08); mu*||X K q|| <= 4.885e-08, of which from |q - q~| 5.51e-11; delta = 2.448e-11]
+[16:52:34 + 569.2m]    ||L_mu^-1 E||_H <= ||z~||_H + rho_E/c = 5.1496e-09 + 1.9534e-09   (rho_E = 1.748e-12)
+[16:52:34 + 569.2m]    eta = ||L^-1 E||_H <= 6.3092e-06   [||L_mu^-1 E|| <= 7.103e-09 (delta/c = 2.745e-08); mu*||X K q|| <= 6.302e-06, of which from |q - q~| 6.20e-06; delta = 2.457e-11]
+[16:52:34 + 569.2m]    4 C_L C_B eta:  1.2262e-01 with the Arb enclosure of E,  1.4319e+01 with the double-precision enclosure (2026-11-16 route); both are rigorous, the smaller eta is used
+[16:52:34 + 569.2m]    FIXED POINT: 4 C_L C_B eta <= 1.2262e-01 < 1  ->  unique solution within r* <= 5.5795e-08 (no other within 1.7067e-06)
+[16:52:34 + 569.2m] STAGE 6 bounds: PASS  C_L <= 1.128786e+06 (1.50 x float), eta <= 5.4028e-08 (2207 x delta), 4 C_L C_B eta <= 1.226e-01 < 1, r* <= 5.579e-08; ||ubar - U_lam||_H >= 15.28 > r*  (1.3 min)
+[16:52:34 + 569.2m]    INSTABILITY: det(G - mu C) < 0 verified and c > C_B r*: DF(u) + sigma*iota is singular for some sigma > 0, so the proved steady solution has a real positive eigenvalue (Theorem 2 of docs/INSTABILITY_PLAN.md; not human-reviewed)
+[16:52:34 + 569.2m] RESULT DATA: {"name": "targetRe224", "started": "2026-11-25T07:23:23Z", "host": "scw-eager-jennings", "cores": 16, "workers": 16, "mem_total_gb": 131.897372, "python": "3.12.3", "numpy": "2.5.3", "scipy": "1.18.1", "flint": "0.9.0", "margin": 1.25, "mu": 1.1625348312725745, "C_B": 0.5026578639237833, "band": [48, 35, 24], "nb": 84366, "N": 3905, "KN": 18.04729237861154, "c": 0.0008949990360998553, "checkpoint_dir": "/root/rigorous-ecs/scripts/../run/targetRe224", "eta_arb": 5.4028460209186155e-08, "eta_double": 6.309233792019551e-06, "test_double": 14.319269622579514, "test_arb": 0.12262155984879186, "C_L": 1128786.413011028, "eta": 5.4028460209186155e-08, "eta_over_delta": 2206.781268522744, "f": 0.001592302211503584, "f0": 0.0015911094778933406, "f1": 1.1927336102418355e-06, "m1": 961589.6325133704, "m2": 1783.559649964528, "m3": 14675.710234909651, "nK": 37.1029785622972, "eps_max": 0.044707074601570904, "etas_max": 0.15715920083649546, "eps_l2": 0.4376256343744062, "etas_l2": 1.1094399189077315, "eps_rel_max": 7.282665212460976e-05, "etas_rel_max": 0.00021513742440240318, "test_new": 0.12262155984879186, "test_old": 62.72191660942961, "C_L_over_float": 1.4972355761820326, "r_star": 5.5794788938309015e-08, "r_plus": 1.7066509106861351e-06, "nontrivial": true, "det_sign": -1, "det_sign_e": 7.041167195150755e-06, "nRX": 2194.245768765639, "nRY": 2413.2463026102178, "unstable_proved": true, "proved": true, "wall_hours": 9.486633535756004, "mem_peak_parent_gb": 86.713448}
+[16:52:34 + 569.2m] RESULT: PROVED (subject to human review of the analytic estimates): Waleffe flow at Re = 224 in the box 4pi x 2 x pi has a steady solution u with ||u - ubar||_H <= 5.579e-08, at H-distance >= 15.28 from the laminar flow; hence Re_G <= 224 for this flow and box
+[16:52:34 + 569.2m] total wall time 9.49 h

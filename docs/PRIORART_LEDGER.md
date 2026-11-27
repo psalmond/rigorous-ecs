@@ -53,3 +53,77 @@ Web search only (no arXiv full-text search). Nothing found that proves a shear-f
 Re-check again before any write-up.
 
 **2026-11-17 re-check (web search, after the run):** nothing new found on computer-assisted proofs of shear-flow exact coherent structures or rigorous upper bounds on Re_G. Note for framing: Waleffe flow is described in the bounds literature as a wall-bounded Kolmogorov flow (arXiv:2503.04005).
+
+## Part F: reference check and arXiv search before the deposit (2026-11-18)
+
+**Question.** Has anyone proved the existence of an exact coherent structure of a three-dimensional shear flow, or a rigorous upper bound on a global-stability Reynolds number? **Nothing found.** Keyword searches on the web and restricted to arxiv.org (nine queries; the arXiv API was not reachable from the session). Not exhaustive; does not cover work that is not on arXiv; the AI-lab bulk releases of 2026 were not checked item by item.
+
+| Item | What it does | Relation |
+|---|---|---|
+| van Veen & Goto, arXiv:1512.02570 | 3D Kolmogorov flow in a periodic cube; laminar flow linearly stable; edge-state equilibrium found **numerically**, upper and lower branches meeting in a saddle-node near Re ≈ 142.5 (their units), one unstable eigenvalue | Nearest numerical analogue. With free-slip walls our problem is 3D Kolmogorov flow (one forcing wavelength per period) in a symmetry class, box 4π × 4 × π. Cited; said in the introduction |
+| Watanabe, J. Comput. Appl. Math. 2009 (doi:10.1016/j.cam.2008.03.034), 2016 (302, 157–170) | Computer-assisted proofs of nontrivial steady states of **2D** Kolmogorov flow on branches that bifurcate from the laminar state | 2D, supercritical. Cited |
+| Liu, Nakao & Oishi, arXiv:2101.03727 | Computer-assisted existence proof for stationary Navier–Stokes in general 3D domains (finite elements) | Different setting and method. Cited |
+| Darrow, Carlson & Goluskin, arXiv:2606.18232 | Global stability of 2D plane Couette and Poiseuille flow above the energy threshold; by their own account not yet rigorous to the standard of a computer-assisted proof | Lower-bound side. Cited |
+| Zhang, Zenodo 10.5281/zenodo.24031059 (2026-11-07) | Computer-assisted proof of the 2D plane Couette bound | Lower-bound side. Cited |
+| Lima de Jesus Silva, arXiv:2609.16157 | Computer-assisted global regularity for families of 3D periodic Navier–Stokes flows | No steady states. Not cited |
+
+**Corrections to our own citations (same day).**
+- van Veen 2015 (CMS Winter Meeting abstract, with S. Goto) speaks of equilibria and periodic orbits of body-forced flow in a periodic box at low Reynolds number, not of shear-flow coherent structures. The paper had cited it for the latter; fixed.
+- "Waleffe 2006" (a remark that a rigorous existence proof for lower-branch states might be achievable) could not be located at a citable source. Removed from the paper. Part B of this ledger still quotes it; treat that quote as unverified.
+- Brent–Percival–Zimmermann's constant for complex products is √5·u; the code uses the looser 4u. The paper now says so.
+- Not verified at source: the journal reference of van Veen & Goto (believed Fluid Dyn. Res. 48, 2016); volume and pages of Watanabe 2009 and of Liu–Nakao–Oishi. Cited by arXiv number or DOI.
+
+Re-check again before any further write-up or before starting A1 to A6 of `HANDOFF_v10.md`.
+
+## Part G: energy-stability threshold of Waleffe flow (2026-11-19; rule R1, before step A1)
+
+**Question.** Is the energy-stability Reynolds number Re_E of Waleffe flow known, for our box (4π × 2 × π, α = 0.5, γ = 2) or in general, and is a verified computation of it worth doing?
+
+| Item | Finding (checked at the source named) | Effect |
+|---|---|---|
+| Rajkotia-Zaheer & Goluskin, "Bounds on dissipation in three-dimensional planar shear flows: reduction to two-dimensional problems", arXiv:2503.04005v3 (J. Fluid Mech., doi 10.1017/jfm.2025.10958). Read: arXiv HTML v3, section 4 | Waleffe flow scaled with the **full** gap d and the rms laminar velocity (walls at ±1/2, U = √2 sin(πz), stress-free). In the domain with streamwise and spanwise periods 2π (units of d) "the laminar flow is globally stable if Re ≤ Re_E ≈ 6.88", stated as consistent with an approximate value in Rollin, Dubief & Doering (J. Fluid Mech. 670, 2011) | **Known for a different box.** Our Re uses the half gap, so their value is 3.44 in our units, for the box 4π × 2 × 4π (α = γ = 0.5). Three digits, numerical, not verified. Used as a validation gate (E3 below) |
+| Same paper, criterion after Busse (1972) | For models with the 180° rotation symmetry, a sufficient criterion under which the energy-stability minimiser is streamwise-invariant. As used there it needs all horizontal wavenumbers admissible (large-domain limit) | Does not settle a small box. In our box the 3D blocks must be checked directly; this is cheap |
+| Rollin, Dubief & Doering 2011 | Not read at source (publisher page only). Quoted second-hand from the item above | Do not cite for a number |
+| Our box, α = 0.5, γ = 2 | No value found (two web searches, 2026-11-19) | **Open but elementary.** A verified enclosure is a few minutes of compute and gives the lower end of a two-sided bracket for Re_G in the box of Theorem 1. It is independent of the unreviewed proof |
+
+Source field (R2): the method is the classical energy method (Serrin; Joseph 1976); the tail argument is a Gershgorin-type bound for a block-tridiagonal form, and positive-definiteness of the finite blocks is checked by exact-pivot LDLᵀ in ball arithmetic (Sylvester's criterion).
+
+**Re-check of the main claim, same day** (two extended web searches: computer-assisted proofs of shear-flow exact coherent structures; rigorous upper bounds on Re_G). Nothing found that overlaps. New neighbouring items, none read beyond the search result:
+- J. Jaquette (NJIT), seminar at Princeton, 1 October 2026: computer-assisted proofs of **steady states of axisymmetric Navier–Stokes with swirl** in a periodic cylinder with no-slip walls and body forcing (Fourier–Zernike basis). Not a shear-flow coherent structure, but it is a no-slip steady-state CAP and the nearest new neighbour. Read before any plane-Couette scoping (A6).
+- arXiv:2609.27062, "A catalog of exact steady states in Kolmogorov flow": numerical.
+- Zenodo 10.5281/zenodo.23986033 (5 November 2026), stochastically forced shear, AI-written, unchecked: not overlapping.
+
+## Part H: proving that the Re = 250 state is unstable (2026-11-20; rules R1 and R2, before any analysis or code)
+
+**Question.** Has linear instability, or the number of unstable eigenvalues, been proved for an exact coherent structure of a shear flow? What methods exist for proving instability of a steady state obtained by a computer-assisted proof, and is there one that reuses what our proof has already computed?
+
+| Item | Finding (source read as stated) | Effect |
+|---|---|---|
+| Shear-flow coherent structures | Two extended web searches (computer-assisted instability / Morse index of Navier–Stokes steady states; verified Morse index by determinant or index arguments): nothing found. Consistent with part F: no existence proof of such a state was found either | **Open** |
+| Breden, Cadiot & Zurek, "Constructive existence proofs and stability of stationary solutions to parabolic PDEs using Gegenbauer polynomials", arXiv:2603.27198 (28 March 2026). Read: abstract page and search extract of the PDF | Existence by Newton–Kantorovich, then linear stability decided by enclosing the spectrum of the linearisation; one-dimensional parabolic problems; an example with Morse index 2. The extract says that after a Fourier-series proof of a steady state the Morse index is often straightforward to obtain, because the proof already controls the inverse of the linearisation sharply, and that for semilinear parabolic equations spectral instability implies nonlinear instability (they cite Henry's book, section 5.1; not checked by us at that source) | The standard route: count eigenvalues exactly. For us it would need eigenvalue exclusion over a half-plane with N = 4,640; not attempted now |
+| Lessard & Mireles James, "A functional analytic approach to validated numerics for eigenvalues of delay equations", J. Comput. Dyn. (2020), doi:10.3934/jcd.2020005. Read: abstract | Validated eigenvalue locations and validated counts (Morse index), by contour integration among other tools | Same route, different setting |
+| Hou et al., arXiv:2509.25116 (search extract only) | An exact unstable eigenpair proved near an approximate one, as part of a non-uniqueness proof for Navier–Stokes | The eigenpair route: a second Newton–Kantorovich problem. For us: a second inverse bound of the size of the first |
+| Lahmann & Plum, instability proof for the Orr–Sommerfeld equation with the Blasius profile (title seen in a reference list only; not read) | A computer-assisted instability proof for a shear-flow *linear* problem about a laminar profile | Neighbour, different object |
+
+**Sideways (R2).** The cheapest known instability criterion is not an eigenvalue computation but a sign: the Leray–Schauder index of a nondegenerate steady state is (−1)^β with β the number of real unstable eigenvalues, and for a finite-rank perturbation of an invertible operator that index is the sign of a finite determinant (the Weinstein–Aronszajn determinant). Source field: degree theory and perturbation determinants; both classical. Our proof already verifies that the N × N matrix A = G − μC is invertible and holds a verified approximate inverse R. **The sign of det A costs one verified LU factorisation of R and no new analysis of the operator.** If it is negative, the state has a real positive eigenvalue. If it is positive the criterion is silent.
+
+**Verdict.** Proceed with the determinant-sign criterion (`docs/INSTABILITY_PLAN.md`). It proves instability, not the index: it cannot see complex pairs and cannot give the count 5. The exact count stays on the list as the eigenvalue-exclusion problem.
+
+**Limit found at once.** The matrices A and R of the two cloud runs were not saved (the results packs hold the certificates and the scalars only). So the sign cannot be evaluated from the existing runs; it needs one more run of the pipeline with the sign step added.
+
+## Part I: re-check before paper version 3 (2026-11-26; rule R1)
+
+**Questions.** As in parts F and H: (a) an existence proof of an exact coherent structure of a three-dimensional shear flow; (b) a rigorous upper bound on a global-stability Reynolds number; (c) a proof of instability of such a state, or a determinant-sign criterion for instability of a steady Navier–Stokes solution obtained by a computer-assisted proof.
+
+**How.** Three extended web searches (one per question), result pages read as returned; two sources opened (arXiv abstract pages). A keyword search, not exhaustive, and it does not cover work that is not indexed.
+
+| Item | Finding | Effect |
+|---|---|---|
+| (a), (b) | Nothing found. Returned neighbours already in the ledger: Liu–Nakao–Oishi (arXiv:2101.03727), the 2D plane Poiseuille bounds (arXiv:2604.23915), Lima de Jesus Silva (arXiv:2609.16157) | Claims stay "to our knowledge" |
+| G. Cao-Labora, M. Colombo, M. Dolce, P. Ventura, "Instability of two-dimensional Taylor–Green vortices", arXiv:2601.23040 (30 January 2026). Read: abstract page | For linear Hamiltonian operators, unstable eigenvalues are the zeros of a holomorphic function given by the determinant of a finite-dimensional matrix; applied, with a computer-assisted argument, to the linearised **Euler** operator at the 2D Taylor–Green vortex | Nearest relative of our criterion in method (a finite determinant decides instability). Different equation and object; they locate eigenvalues, we use only a sign on the real axis. **To cite in version 3** |
+| M. Breden, M. Cadiot, A. Zurek, arXiv:2603.27198 (28 March 2026). Title, authors and date confirmed at the abstract page | As in part H: existence, then stability by enclosing the spectrum; one-dimensional parabolic problems | **To cite in version 3** as the standard route |
+| Ionescu, Jia, Palasek, part II of "On the non-uniqueness of solutions of the axi-symmetric swirl-free Navier–Stokes equations", arXiv:2611.27984 (search extract only) | Computer-assisted construction of a linearly unstable self-similar solution; the unstable eigenpair is corrected by a contraction argument | The eigenpair route, for self-similar profiles. Not a shear-flow state. Not cited: read as an extract only |
+| Hou et al., arXiv:2509.25116 (extract, as in part H) | Same route | Unchanged |
+
+**Verdict.** No overlap found with Theorems 1, 3 or 4. The determinant-sign idea is classical and has a recent relative for Euler; the paper must say so and not present the criterion as a new idea.
+

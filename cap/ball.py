@@ -1,11 +1,16 @@
 """Midpoint-radius ("ball") complex arrays with rigorous rounding-error accounting, and a ball FFT.
 
 Rounding model (documented assumptions, to be checked by the reviewer):
-  * IEEE-754 binary64, round-to-nearest, numpy elementwise ops (no FMA contraction in numpy ufuncs).
+  * IEEE-754 binary64, round-to-nearest, numpy elementwise ops.  CORRECTION 2026-11-19 (audit A0, comment only): an
+    earlier version of this line said "no FMA contraction in numpy ufuncs".  That is false: numpy 2.5.3 array loops
+    for complex multiplication use FMA on the AVX-512 machine tested (tests/test_audit_A0.py, T1).  No bound below
+    depends on it: see the complex-multiplication line.
   * Unit roundoff u = 2^-53.  For real ops: fl(a op b) = (a op b)(1 + e), |e| <= u (normal range).
   * Complex add/sub: componentwise, |fl(z+w) - (z+w)| <= u |z+w|.
-  * Complex mul (numpy: (ac-bd) + i(ad+bc)): |fl(zw) - zw| <= sqrt(5) u |z||w|  (Brent-Percival-Zimmermann 2007);
-    we use 4u|z||w|.
+  * Complex mul (numpy: (ac-bd) + i(ad+bc)): |fl(zw) - zw| <= sqrt(5) u |z||w|  (Brent-Percival-Zimmermann 2007)
+    without FMA.  With or without FMA on either product of each component, elementary bounds give
+    |fl(zw) - zw| <= (1 + sqrt2) u (1 + u) |z||w| < 2.42 u |z||w|   (docs/AUDIT_A0_2026-11-19.md, finding F1).
+    We use 4u|z||w|, with |z|, |w| from np.abs, which is assumed accurate to 4u (observed: 2.2u).
   * Underflow: absolute error <= 2^-1074 per op; covered by adding ETA to every radius.
   * Radius arithmetic is itself rounded (nonnegative terms, round-to-nearest): every radius expression below
     uses <= 8 ops, so the true value is <= computed * (1+u)^8 <= computed * (1 + 16u).  We inflate by INFL.

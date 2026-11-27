@@ -1,0 +1,18 @@
+band (12, 9, 3) functions 832
+harmonic 1, beta 1.0, Re 40: symmetry defect 4.3e-17; unstable 0, real 0: 
+harmonic 3, beta 1.0, Re 10: symmetry defect 1.3e-16; unstable 0, real 0: 
+harmonic 3, beta 1.0, Re 20: symmetry defect 1.3e-16; unstable 0, real 0: 
+harmonic 3, beta 1.0, Re 40: symmetry defect 1.3e-16; unstable 13, real 3: +0.2993+1.2465i, +0.2993-1.2465i, +0.2130+0.0000i, +0.1894+0.5434i, +0.1894-0.5434i, +0.1282+0.0000i
+harmonic 5, beta 1.0, Re 20: symmetry defect 2.2e-16; unstable 1, real 1: +0.0680+0.0000i
+harmonic 3, beta 2.0, Re 20: symmetry defect 2.6e-16; unstable 13, real 3: +0.5985+2.4930i, +0.5985-2.4930i, +0.4259+0.0000i, +0.3788+1.0869i, +0.3788-1.0869i, +0.2564+0.0000i
+band (12, 9, 3) functions 832
+  harmonic 5, Re 10: unstable 0, real 0:    [s_minus = 5.554, K_N ~ 8.33]
+  harmonic 5, Re 12: unstable 0, real 0:    [s_minus = 5.554, K_N ~ 9.13]
+  harmonic 5, Re 14: unstable 0, real 0:    [s_minus = 5.554, K_N ~ 9.86]
+  harmonic 5, Re 16: unstable 0, real 0:    [s_minus = 5.554, K_N ~ 10.54]
+  harmonic 3, Re 25: unstable 2, real 0: +0.0694+1.3332i, +0.0694-1.3332i   [s_minus = 3.332, K_N ~ 10.20]
+  harmonic 3, Re 30: unstable 7, real 1: +0.1680+1.2975i, +0.1680-1.2975i, +0.0485+0.0000i, +0.0208+0.5440i   [s_minus = 3.332, K_N ~ 11.18]
+band (16, 12, 4) functions 1856
+  harmonic 5, Re 14: unstable 0, real 0:    [s_minus = 5.554, K_N ~ 9.86]
+  harmonic 5, Re 16: unstable 0, real 0:    [s_minus = 5.554, K_N ~ 10.54]
+  harmonic 5, Re 20: unstable 1, real 1: +0.0214+0.0000i   [s_minus = 5.554, K_N ~ 11.78]

@@ -1,0 +1,4 @@
+T8 PASS  band (8,20,10), 3659 functions (253s): min <L_mu w,w>/||w||_H^2 = 2.253019e-03 (Lemma 1 needs >= c = 8.019191e-04); without the shift -3.204e-01 (negative: L is not coercive); max -(w,Sw)/||w||_L2^2 = 0.903231 (certified s_minus <= 1.164980); A_mu - A_0 equals mu x (L2 Gram on |k| < K_N) to 7.3e-11
+T2 PASS  1327785 lattice points of band (61, 63, 42): 0 violations of k2_lo <= |k|^2 <= k2_hi, 0 of the ky balls; smallest margins 10.74 u|k|^2 (lower) and 3.84 u|k|^2 (upper)
+T3 PASS  band (48, 35, 24): independent count 84366 against build_basis 84366 (run 2 logged 84366); |k| < K_N: 4640 (logged N = 4640); band (48,33,24): 79613 (run 1 logged 79613); orbits with a different count: 0 ; traces integer to 4.4e-16, projectors commute to 0.0e+00  (58s)
+AUDIT TESTS: all attacks failed to break anything

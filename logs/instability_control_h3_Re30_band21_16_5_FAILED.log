@@ -1,0 +1,22 @@
+[   0.0m] === control: U = sqrt2 sin(3 pi y/2) e_x, Re = 30, solve band (21, 16, 5); s_minus <= 3.332162, K_N = 10.4967, mu = 3.332166
+[   0.0m]    basis: 3903 functions on the solve band (21, 16, 5)  (2.9s)
+[   0.0m]    N = dim V_N = 780
+[   0.4m]    Galerkin matrix 3903 x 3903 assembled with 2 workers (19.3s)
+[   0.4m]    LU done (0.6s)
+[   0.4m]    1560 numerical columns solved (0.9s)
+[   6.8m]    certified 780 columns with 2 workers: max eps = 4.09e+01, max eta = 1.21e+02; 1.0 s and 0.12 GB per column-pair worker  (385.4s)
+[   6.8m]    rigorous N x N matrices assembled (1.5s)
+Traceback (most recent call last):
+  File "/home/claude/bundle/rigorous-ecs/scripts/instability_control.py", line 40, in <module>
+    CL, eta, info = scale.verified_CL(prob, s_up, workers=int(os.environ.get("CAP_WORKERS", "2")), log=P)
+                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/bundle/rigorous-ecs/scripts/../cap/scale.py", line 552, in verified_CL
+    CL, eta, pc = bounds(prob, B, idxN, Xi, Eta, Zeta, ce, c_arb, c, Pe=Pe, S2=S2, delta=delta, ebm=ebm, ebr=ebr, log=log)
+                  ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/bundle/rigorous-ecs/scripts/../cap/scale.py", line 511, in bounds
+    CL, pc = V.CL_fast2(GP, C, GX, GY, prob.mu, ce.eps, ce.etas, ce.etas, ce.eps * c * (1 + 4 * U), c_arb, vol, log=log)
+             ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/bundle/rigorous-ecs/scripts/../cap/verify.py", line 378, in CL_fast2
+    raise ValueError(f"G_P - mu C not verified invertible (||I - R A||_2 <= {f:.3e}; computed part {f0:.3e}, "
+                     f"column-error part {f1:.3e})")
+ValueError: G_P - mu C not verified invertible (||I - R A||_2 <= 1.109e+00; computed part 9.230e-09, column-error part 1.109e+00)
